@@ -18,7 +18,7 @@ Layer 2 — the views — is produced by **two independent mechanisms** that bot
 | | **Explicit** — Reporting Configuration | **Auto / Dynamic** — legacy |
 | --- | --- | --- |
 | Status | **Current, go-forward** | **Deprecated — scheduled for removal** |
-| Who decides a view exists | An administrator, on the Reporting Configuration tab | Nobody — one is created automatically on publish |
+| Who decides a view exists | An administrator, on the Reporting Configuration tab | Nobody; no new ones are created, and existing ones stay until removal |
 | Configuration store | `Reporting.ReportColumnsMaps` | `ReportKeys` / `ReportColumns` / `ReportViewName` on the definition row |
 | Column types | `NUMERIC`, `DECIMAL(18,2)`, `TIMESTAMP`, `BOOLEAN`, `TEXT` | `TEXT` for everything (plus one `integer` `TotalScore`) |
 | Value source at query time | Source data directly — `Submission`, `WorksheetInstances.CurrentValue`, `Flex.Answers` | The pre-flattened `ReportData` JSONB snapshot |
@@ -57,7 +57,7 @@ flowchart TD
     RAW -->|"raw columns available\ndirectly"| MB
     RAW -->|"source JSON\ndigested by"| CFG
     CFG -->|"generates stored views\nvia background job"| RSCHEMA
-    AUTO -.->|"auto-generates TEXT-only\nviews on publish"| RSCHEMA
+    AUTO -.->|"existing TEXT-only views\n(no new ones created)"| RSCHEMA
     CHEFS --> CFG
     WS --> CFG
     SS --> CFG
@@ -177,7 +177,7 @@ Column typing varies by provider: all five emit `TEXT` / `NUMERIC` / `DECIMAL(18
 
 ## Layer 2b — Auto-generated views (deprecated)
 
-**What it is:** A second, older mechanism that creates one `Reporting` view per CHEFS form version, per published worksheet, and per published scoresheet — with no configuration step. It reads a pipe-delimited key/column list stored on the definition row and emits one `TEXT` column per key, each a lookup into a pre-flattened `ReportData` JSONB snapshot on the instance row.
+**What it is:** A second, older mechanism that produced one `Reporting` view per CHEFS form version, per published worksheet, and per published scoresheet, with no configuration step. It no longer creates new views; the existing ones stay and keep receiving data. It reads a pipe-delimited key/column list stored on the definition row and emits one `TEXT` column per key, each a lookup into a pre-flattened `ReportData` JSONB snapshot on the instance row.
 
 | Source | View name pattern | Procedure |
 | --- | --- | --- |

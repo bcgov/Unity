@@ -6,7 +6,6 @@ namespace Unity.Flex.Reporting
 {
     public interface IScoresheetReportingFieldsSyncAppService : IApplicationService
     {
-        Task SyncQuestions(Guid? tenantId);
         Task SyncAnswers(Guid? tenantId);
     }
 }
