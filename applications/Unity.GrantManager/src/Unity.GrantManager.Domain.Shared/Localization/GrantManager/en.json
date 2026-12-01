@@ -117,6 +117,10 @@
     "ReviewerList:CleanGrowth": "Clean Growth",
     "ReviewerList:Subtotal": "Subtotal",
     "ReviewerList:CloneAssessment": "Clone Assessment",
+    "Assessment:AlreadyAssigned": "You already have an assessment for this application.",
+    "Assessment:FinalState": "You cannot create an assessment after the application has reached a final status.",
+    "Assessment:UnableToCheckCreation": "Unable to check assessment creation permissions. Refresh the page and try again.",
+    "GrantManager:StartAssessmentPermissionRequired": "You need the \"Start Assessment\" permission to create an assessment and move this application to Under Assessment.",
 
     "AssessmentResultAttachments:Id": "#",
     "AssessmentResultAttachments:DocumentName": "Document Name",
@@ -142,7 +146,6 @@
     "Enum:AssessmentAction.Complete": "Complete Assessment",
 
     "Permission:GrantManagerManagement": "Grant Manager Management",
-    "Permission:GrantManagerManagement.Default": "Default",
 
     "Permission:GrantApplicationManagement": "Grant Application Management",
     "Permission:GrantApplicationManagement.Dashboard.Default": "Dashboard",
@@ -154,6 +157,7 @@
     "Permission:GrantApplicationManagement.Dashboard.RequestedAmountPerSubsector": "View Total Funding Requested per Sub-Sector",
     "Permission:GrantApplicationManagement.Dashboard.RequestApprovedCount": "View Requested vs. Approved Funding",
     "Permission:GrantApplicationManagement.Applications.Default": "Applications",
+    "Permission:GrantApplicationManagement.StatusWorkflow.Default": "Status Workflow",
     "Permission:GrantApplicationManagement.Assignments.Default": "Assignment",
     "Permission:GrantApplicationManagement.Assignments.AssignInitial": "Initial Assignment",
     "Permission:GrantApplicationManagement.Reviews.Default": "Reviews",
@@ -163,10 +167,8 @@
     "Permission:GrantApplicationManagement.Assessments.Start": "Start Assessment",
     "Permission:GrantApplicationManagement.Assessments.Complete": "Complete Assessment",
     "Permission:GrantApplicationManagement.Approvals.Default": "Approvals",
-    "Permission:GrantApplicationManagement.Approvals.Complete": "Complete Approval",
+    "Permission:GrantApplicationManagement.Approvals.Complete": "Complete Approval/Decline",
     "Permission:GrantApplicationManagement.Approvals.DeferAfterApproval": "Defer After Approval",
-    "Permission:GrantApplicationManagement.Comments.Default": "Comments",
-    "Permission:GrantApplicationManagement.Comments.Add": "Add Application Comment",
     "Permission:GrantApplicationManagement.Organizations.Default": "Organizations",
     "Permission:GrantApplicationManagement.Organizations.ManageProfiles": "Manage Organization Profiles",
     "Permission:GrantManagerManagement.Intakes.Default": "Manage Intakes",
@@ -275,6 +277,10 @@
     "Unity.GrantManager.ApplicationManagement.Funding": "Funding Agreement",
     "Unity.GrantManager.ApplicationManagement.Funding.Agreement": "Contract",
     "Unity.GrantManager.ApplicationManagement.Funding.Agreement.Update": "Edit Contract",
+
+    "Unity.GrantManager.ApplicationManagement.Custom": "Custom",
+    "Unity.GrantManager.ApplicationManagement.Custom.ExistingTab.Update": "Edit custom fields in the existing tab",
+    "Unity.GrantManager.ApplicationManagement.Custom.SolitaryTab.Update": "Edit custom fields in the solitary tab",
 
     "Unity.GrantManager.ApplicationManagement.Payment": "Payment Info",
     "Unity.GrantManager.ApplicationManagement.Payment.Summary": "Payment Summary",

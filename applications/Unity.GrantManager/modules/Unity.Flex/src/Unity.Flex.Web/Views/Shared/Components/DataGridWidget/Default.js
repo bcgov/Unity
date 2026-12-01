@@ -292,14 +292,20 @@ $(function () {
         });
     }
 
+    function canEditTable(fieldId) {
+        return $(`#table-allow-edit-${fieldId}`).val() !== 'false';
+    }
+
     function configureButtons(fieldId) {
         let options = new Set(($(`#table-options-${fieldId}`).val()).split(','));
+        if (!canEditTable(fieldId)) options.delete('AddRecord');
         // Always include ColumnVisibility button regardless of options
         let availableOptions = actionButtons.filter(item => options.has(item.id) || item.id === 'ColumnVisibility');
         return availableOptions;
     }
 
     function getTableActions(fieldId) {
+        if (!canEditTable(fieldId)) return [];
         let options = new Set(($(`#table-options-${fieldId}`).val()).split(','));
         let actions = ['EDIT'];
         if (options.has('AddRecord')) actions.push('DELETE');
@@ -341,6 +347,11 @@ $(function () {
     }
 
     function editDataRow(button) {
+        if ($(button).closest('#preview').length > 0) {
+            abp.notify.info('Editing is not available in Preview mode.');
+            return;
+        }
+
         // Get the parent <tr> element of the button
         let row = $(button).closest('tr');
         let rowDataSet = row[0].dataset;

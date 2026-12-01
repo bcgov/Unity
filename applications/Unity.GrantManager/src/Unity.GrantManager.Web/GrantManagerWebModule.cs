@@ -58,7 +58,6 @@ using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Auditing;
 using Volo.Abp.Autofac;
-using Volo.Abp.Mapperly;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.Identity;
 using Volo.Abp.Localization;
@@ -144,6 +143,7 @@ public class GrantManagerWebModule : AbpModule
         // Pre-warm the EF Core query pipeline after startup (web host only, not DbMigrator)
         context.Services.Configure<DbWarmupOptions>(configuration.GetSection(DbWarmupOptions.SectionName));
         context.Services.AddHostedService<GrantManagerDbWarmupService>();
+        context.Services.AddHostedService<StatusWorkflowPermissionCacheCleanupService>();
 
         ConfgureFormsApiAuhentication(context);
         ConfigureAuthentication(context, configuration);

@@ -1,16 +1,16 @@
 # Auto-Generated Reporting Views (Dynamic) — **Deprecated**
 
-> **Status: deprecated, scheduled for removal.** This path predates the [Reporting Configuration](reporting-configuration.md) system and is retained only so that existing Metabase reports keep working. No new work should build on it. The removal plan is in [Deprecation](#deprecation) below.
+> **Status: deprecated, scheduled for removal.** This path predates the [Reporting Configuration](reporting-configuration.md) system. No new auto views are created: publishing a worksheet or scoresheet, or syncing a CHEFS form version, leaves its report fields empty and creates no view. Views that already exist stay in place and keep receiving data, so existing Metabase reports keep working. Reporting on new form versions, worksheets, and scoresheets is set up through Reporting Configuration. The removal plan is in [Deprecation](#deprecation) below.
 
 ## Overview
 
-The Auto (also called *Dynamic*) path creates one PostgreSQL view per **CHEFS form version**, per **published worksheet**, and per **published scoresheet**, with no administrator involvement. It works by:
+The Auto (also called *Dynamic*) path produced one PostgreSQL view per **CHEFS form version**, per **published worksheet**, and per **published scoresheet**, with no administrator involvement. Only the definitions that already have a view still use it. It works by:
 
 1. Flattening the source definition into a pipe-delimited list of **report keys** and matching **report columns**, stored on the definition row itself.
 2. Flattening each instance's answers into a `ReportData` JSONB snapshot keyed by those report keys.
 3. Calling a stored procedure that reads the key/column lists off the definition row and emits a view of `TEXT` columns, each one a lookup into `ReportData`.
 
-Everything is `TEXT`, every column name is derived from the source key, and the view is regenerated wholesale on publish.
+Everything is `TEXT` and every column name is derived from the source key. Steps 1 and 3 are no longer reachable from the application: existing definitions keep the keys and columns they were given, and their views are not regenerated. Step 2 still runs, which keeps the existing views current.
 
 ```mermaid
 flowchart LR
@@ -22,32 +22,28 @@ flowchart LR
     subgraph INST["Instance row"]
         RD["ReportData (jsonb)<br/>{ key: value }"]
     end
-    PUB["Publish / intake"] --> DEF
     SAVE["Instance saved"] --> INST
-    DEF --> PROC["Reporting.generate_*_view(id)"]
-    PROC --> V["Reporting.&quot;Worksheet-name&quot;<br/>all columns TEXT"]
+    DEF -.->|"keys and columns fixed<br/>when the view was created"| PROC["Reporting.generate_*_view(id)"]
+    PROC -.-> V["Reporting.&quot;Worksheet-name&quot;<br/>all columns TEXT"]
     INST -.->|"read at query time"| V
 
     style DEF fill:#f9ebea,stroke:#e74c3c
     style INST fill:#f9ebea,stroke:#e74c3c
 ```
 
-Every entry point is gated on the per-tenant `Unity.Reporting` feature (`FeatureConsts.Reporting`).
+`ReportData` generation on intake and the remaining sync services check the per-tenant `Unity.Reporting` feature (`FeatureConsts.Reporting`).
 
 ---
 
 ## The three generators
 
-| Source | Entry point | Fields generator | View trigger | Stored procedure |
-| --- | --- | --- | --- | --- |
-| CHEFS form version | `ApplicationFormVersionAppService.UpdateOrCreateApplicationFormVersion` | `ReportingFieldsGeneratorService.GenerateAndSetAsync` | ABP background job `SubmissionsDynamicViewGeneratorHandler` (1s delay) | `Reporting.generate_submissions_view(uuid)` |
-| Flex worksheet | `WorksheetAppService.PublishAsync` | `WorksheetReportingFieldsGeneratorService.GenerateAndSet` | local event `WorksheetsDynamicViewGeneratorEto` → `WorksheetsDynamicViewGeneratorHandler` | `Reporting.generate_worksheets_view(uuid)` |
-| Flex scoresheet | `ScoresheetAppService.PublishScoresheetAsync` | `ScoresheetReportingFieldsGeneratorService.GenerateAndSet` | local event `ScoresheetsDynamicViewGeneratorEto` → `ScoresheetsDynamicViewGeneratorHandler` | `Reporting.generate_scoresheets_view(uuid)` |
+These classes produced the existing views. No application code path calls the fields generators: `ApplicationFormVersionAppService.UpdateOrCreateApplicationFormVersion`, `WorksheetAppService.PublishAsync`, and `ScoresheetAppService.PublishScoresheetAsync` do not invoke them, and no sync service does either. The classes stay in the codebase until [Phase 2](#phase-2--remove-the-data-and-database-objects) deletes them.
 
-Notes on each:
-
-- **Form versions** only regenerate when `ReportViewName` is still empty — the call site is guarded by `string.IsNullOrEmpty(applicationFormVersion.ReportViewName)`. A form version that already has a view therefore never refreshes its keys or its view, even if the CHEFS schema is re-synced. It is also the only one of the three that raises a Teams notification on failure (`SubmissionsDynamicViewGeneratorHandler.NotifyTeamsAsync`).
-- **Worksheets and scoresheets** regenerate on every publish, via `ILocalEventBus.PublishAsync(..., onUnitOfWorkComplete: true)`. Both handlers wrap the whole operation in a `try`/`catch` that only logs — a failed view generation is invisible to the user.
+| Source | Fields generator | View trigger | Stored procedure |
+| --- | --- | --- | --- |
+| CHEFS form version | `ReportingFieldsGeneratorService.GenerateAndSetAsync` | ABP background job `SubmissionsDynamicViewGeneratorHandler` (1s delay) | `Reporting.generate_submissions_view(uuid)` |
+| Flex worksheet | `WorksheetReportingFieldsGeneratorService.GenerateAndSet` | local event `WorksheetsDynamicViewGeneratorEto` → `WorksheetsDynamicViewGeneratorHandler` | `Reporting.generate_worksheets_view(uuid)` |
+| Flex scoresheet | `ScoresheetReportingFieldsGeneratorService.GenerateAndSet` | local event `ScoresheetsDynamicViewGeneratorEto` → `ScoresheetsDynamicViewGeneratorHandler` | `Reporting.generate_scoresheets_view(uuid)` |
 
 ### View names
 
@@ -63,7 +59,7 @@ These names are used verbatim as PostgreSQL identifiers. They are mixed-case and
 
 ## Persisted state
 
-This is the data that feeds the auto views, and the data that Phase 2 of the deprecation removes.
+This is the data that feeds the auto views, and the data that Phase 2 of the deprecation removes. The definition columns are populated only on definitions that have an auto view and are empty on every other form version, worksheet, and scoresheet. The instance column is still written on every intake and save.
 
 ### Definition columns — `ReportKeys`, `ReportColumns`, `ReportViewName`
 
@@ -132,13 +128,13 @@ There is a `column_definitions` variable built in all three procedures that is n
 
 ## Maintenance / ops tooling
 
-Three IT-Admin-only application services exist to backfill drift. None have a UI; they are reachable through ABP's auto-generated API. Each takes an optional `tenantId` and otherwise loops every tenant, checking the `Unity.Reporting` feature per tenant.
+Three IT-Admin-only application services exist to backfill `ReportData` drift. None have a UI; they are reachable through ABP's auto-generated API. Each takes an optional `tenantId` and otherwise loops every tenant, checking the `Unity.Reporting` feature per tenant. None of them generates report fields or views.
 
-| Service | Methods | What it backfills |
+| Service | Method | What it backfills |
 | --- | --- | --- |
-| `FormsReportSyncServiceAppService` | `SyncFormVersionFields`, `SyncFormSubmissionData` | Form versions with an empty `ReportViewName`; submissions whose `ReportData` is empty or `{}` (batched 25 at a time) |
-| `WorksheetReportingFieldsSyncAppService` | `SyncFields`, `SyncData` | Published worksheets with an empty `ReportViewName`; `ReportData` for **all** worksheet instances |
-| `ScoresheetReportingFieldsSyncAppService` | `SyncQuestions`, `SyncAnswers` | Published scoresheets with an empty `ReportViewName`; scoresheet instance answers |
+| `FormsReportSyncServiceAppService` | `SyncFormSubmissionData` | Submissions whose `ReportData` is empty or `{}` (batched 25 at a time) |
+| `WorksheetReportingFieldsSyncAppService` | `SyncData` | `ReportData` for **all** worksheet instances |
+| `ScoresheetReportingFieldsSyncAppService` | `SyncAnswers` | `ReportData` for all scoresheet instances |
 
 All are `[Authorize(IdentityConsts.ITAdminPolicyName)]`.
 
@@ -161,7 +157,7 @@ These are the reasons the path is being retired, not incidental bugs to fix in p
 
 ## Deprecation
 
-The removal is phased so that the reporting team can migrate Metabase reports at their own pace. **Phase 1 stops new auto views and new auto data from appearing; Phase 2 removes the existing views and the columns that fed them.** Phase 2 must not start until the reporting team confirms every Metabase question and model has been re-pointed at an explicitly configured view.
+The removal is phased so that the reporting team can migrate Metabase reports at their own pace. **Phase 1 stops new auto views from appearing and keeps the existing ones fed; Phase 2 removes the existing views, the columns that fed them, and the generation code.** Phase 1 is in place. Phase 2 must not start until the reporting team confirms every Metabase question and model has been re-pointed at an explicitly configured view.
 
 ### Prerequisite: the explicit path does not depend on any of this
 
@@ -179,41 +175,19 @@ So dropping the Auto path's columns cannot break an explicitly configured view.
 
 ### Phase 1 — stop generating
 
-Goal: no new auto views are created, no new `ReportKeys` / `ReportColumns` / `ReportViewName` / `ReportData` values are written. Existing views and columns stay in place, so every current Metabase report keeps working unchanged.
+Goal: no new auto views are created and no new `ReportKeys` / `ReportColumns` / `ReportViewName` values are written. Existing views and columns stay in place, and `ReportData` keeps being generated, so every current Metabase report keeps working and keeps showing new submissions and assessments for the definitions it covers.
 
-**Remove the view-generation trigger from the three publish/intake paths:**
+What Phase 1 consists of:
 
-- `WorksheetAppService.PublishAsync` — drop the `reportingFieldsGeneratorService.GenerateAndSet(worksheet)` call and the `IReportingFieldsGeneratorService<Worksheet>` constructor dependency.
-- `ScoresheetAppService.PublishScoresheetAsync` — same for `IReportingFieldsGeneratorService<Scoresheet>`.
-- `ApplicationFormVersionAppService.UpdateOrCreateApplicationFormVersion` — drop the `reportingFieldsGeneratorService.GenerateAndSetAsync(...)` block (already carrying a "should be deprecated" comment) and the `IReportingFieldsGeneratorService` dependency.
+- `ApplicationFormVersionAppService.UpdateOrCreateApplicationFormVersion`, `WorksheetAppService.PublishAsync`, and `ScoresheetAppService.PublishScoresheetAsync` do not call the fields generators.
+- The sync services have no fields or view backfill; only the `ReportData` methods remain (see [Maintenance / ops tooling](#maintenance--ops-tooling)).
+- The `ReportData` path is untouched: `GenerateReportDataHandler`, `WorksheetsManager`, `ScoresheetsManager`, and their data generators. A definition with empty `ReportKeys` produces a `ReportData` value that no view reads.
 
-**Delete the generation code:**
+**What Phase 1 does *not* do:** it does not drop views, columns, or stored procedures, and it does not delete the generator classes. A form version, worksheet, or scoresheet that needs reporting gets a configured view through Reporting Configuration.
 
-| Project | Delete |
-| --- | --- |
-| `Unity.Flex.Application/Reporting/` | `WorksheetsDynamicViewGeneratorEto.cs`, `WorksheetsDynamicViewGeneratorHandler.cs`, `ScoresheetsDynamicViewGeneratorEto.cs`, `ScoresheetsDynamicViewGeneratorHandler.cs`, `DynamicViewGeneratorEto.cs` |
-| `Unity.Flex.Application/Reporting/FieldGenerators/` | the whole folder — `IReportingFieldsGenerator`, `IReportingFieldsGeneratorService`, `ReportingFieldsGenerator`, `ReportingFieldsGeneratorFactory`, `Worksheet`/`ScoresheetReportingFieldsGeneratorService`, `CustomFieldGenerators/`, `QuestionFieldGenerators/` |
-| `Unity.Flex.Application/Reporting/DataGenerators/` | the whole folder — factories, `ReportingDataGeneratorServiceBase`, `AnswerGenerators/`, `CustomFieldValueGenerators/` |
-| `Unity.Flex.Application/Reporting/` | `IReportableEntity.cs`, `ReportingExtensions.cs`, `WorksheetReportingFieldsSyncAppService.cs`, `ScoresheetReportingFieldsSyncAppService.cs` |
-| `Unity.Flex.Application.Contracts/Reporting/` | `IWorksheetReportingFieldsSyncAppService.cs`, `IScoresheetReportingFieldsSyncAppService.cs` |
-| `Unity.GrantManager.Application/Reporting/` | `SubmissionsDynamicViewGeneratorHandler.cs` (+ `SubmissionsDynamicViewGenerationArgs`), `FieldGenerators/`, `DataGenerators/`, `FormsReportSyncServiceAppService.cs` |
-| `Unity.GrantManager.Application.Contracts/Reporting/` | `IFormsReportSyncServiceAppService.cs` |
-| `Unity.GrantManager.Application/Intakes/Handlers/` | `GenerateReportDataHandler.cs` |
+**Consequence for existing reports:** an auto view covers one form version, worksheet, or scoresheet. A report built on, for example, `Form-X-V5` keeps working, but submissions to V6 never appear in it; that report moves to a configured view when the program needs V6 data.
 
-Keep `ReportingConsts` in both projects only if something else still references the delimiter or max length; otherwise delete both.
-
-> **Do not delete the `Reporting/Configuration/` folders.** `Unity.Flex.Application/Reporting/Configuration/` (`WorksheetsMetadataService`, `ScoresheetsMetadataService`, and the two field schema parsers) and `Unity.GrantManager.Application/Reporting/Configuration/` (`FormMetadataService`) belong to the **explicit** path — they are what `WorksheetFieldsProvider`, `ScoresheetFieldsProvider`, and `FormVersionFieldsProvider` call to read field metadata. They share a parent folder with the Auto path's code but nothing else.
-
-**Leave the properties in place for now.** `Worksheet` / `Scoresheet` / `ApplicationFormVersion` keep their three columns and the instances keep `ReportData`, now frozen at their last generated values. Removing `IReportableEntity<T>` means `SetReportingFields` goes away, so the properties become plain persisted state.
-
-**Callers that must be handled in the same change:**
-
-- `FormScoresheetOperationExecutor` (AI-generated scoresheets) reads and round-trips `ReportColumns`, `ReportKeys`, and `ReportViewName` through the AI payload, and `AIProviderPayloadValidator` *requires* all three properties to be present on a scoresheet payload. `AIPromptDataSeeder`'s scoresheet prompt template and `FormScoresheetResponse` also carry them. Phase 1 must either keep passing empty strings through, or — better — strip the three properties from the AI contract, the validator, the seeded prompt, and `FormScoresheetResponse` together. Note that changing the seeded prompt affects tenants with existing prompt rows; plan a data update alongside.
-- `GrantManagerApplicationMapperlyProfile`, `FlexApplicationMapperlyProfile`, `CreateWorksheetDto`, `WorksheetDto`, and `ApplicationFormVersionDto` expose the three properties; drop them from the DTOs and mappers if nothing external reads them (nothing in the Razor pages or JS does — verified by search).
-
-**What Phase 1 explicitly does *not* do:** it does not drop views, does not drop columns, does not drop the stored procedures. A tenant that has already generated auto views keeps them; they simply stop being refreshed.
-
-**Verification for Phase 1:** publish a worksheet and a scoresheet, and re-sync a CHEFS form version, on a tenant with the `Unity.Reporting` feature enabled. Confirm no new rows/values appear in `ReportKeys` / `ReportViewName`, no new views appear in `Reporting` (compare `pg_views` before/after), and no `generate_*s_view` calls appear in the logs.
+**Verification for Phase 1:** publish a worksheet and a scoresheet, and sync a new CHEFS form version, on a tenant with the `Unity.Reporting` feature enabled. Confirm `ReportKeys` / `ReportViewName` stay empty on the new rows and no new views appear in `Reporting` (compare `pg_views` before and after). Then submit against an older form version that has an auto view and confirm the new row appears in it.
 
 ---
 
@@ -230,7 +204,25 @@ WHERE schemaname = 'Reporting'
 
 Cross-check that list against the explicitly configured views, which are exactly the `ViewName` values in `Reporting."ReportColumnsMaps"` — anything in `pg_views` under `Reporting` that is *not* in that table is an auto view or an orphan.
 
-**Steps, in order, as a single tenant migration:**
+**Release 1, code only.** Deploy this before the migration: pods restart one at a time, and old pods still running during the rollout would fail against dropped columns.
+
+| Project | Delete |
+| --- | --- |
+| `Unity.Flex.Application/Reporting/` | `WorksheetsDynamicViewGeneratorEto.cs`, `WorksheetsDynamicViewGeneratorHandler.cs`, `ScoresheetsDynamicViewGeneratorEto.cs`, `ScoresheetsDynamicViewGeneratorHandler.cs`, `DynamicViewGeneratorEto.cs`, `IReportableEntity.cs`, `ReportingExtensions.cs`, `WorksheetReportingFieldsSyncAppService.cs`, `ScoresheetReportingFieldsSyncAppService.cs` |
+| `Unity.Flex.Application/Reporting/FieldGenerators/` | the whole folder |
+| `Unity.Flex.Application/Reporting/DataGenerators/` | the whole folder |
+| `Unity.Flex.Application.Contracts/Reporting/` | `IWorksheetReportingFieldsSyncAppService.cs`, `IScoresheetReportingFieldsSyncAppService.cs` |
+| `Unity.GrantManager.Application/Reporting/` | `SubmissionsDynamicViewGeneratorHandler.cs` (+ `SubmissionsDynamicViewGenerationArgs`), `FieldGenerators/`, `DataGenerators/`, `FormsReportSyncServiceAppService.cs` |
+| `Unity.GrantManager.Application.Contracts/Reporting/` | `IFormsReportSyncServiceAppService.cs` |
+| `Unity.GrantManager.Application/Intakes/Handlers/` | `GenerateReportDataHandler.cs` |
+
+Also remove the `ReportData` writes from `WorksheetsManager`, `ScoresheetsManager`, and `DataGridWriteService.GenerateReportDataForNewRowAsync` (`Unity.Flex.Web`), and the entity properties listed in steps 3 and 4 below. Keep `ReportingConsts` only if something else still references it.
+
+> **Do not delete the `Reporting/Configuration/` folders.** `Unity.Flex.Application/Reporting/Configuration/` (`WorksheetsMetadataService`, `ScoresheetsMetadataService`, and the two field schema parsers) and `Unity.GrantManager.Application/Reporting/Configuration/` (`FormMetadataService`) belong to the **explicit** path.
+
+`FormScoresheetOperationExecutor` (AI-generated scoresheets) round-trips `ReportColumns`, `ReportKeys`, and `ReportViewName` through the AI payload, and `AIProviderPayloadValidator` requires all three on a scoresheet payload. `AIPromptDataSeeder`'s scoresheet prompt template and `FormScoresheetResponse` carry them too. Strip them from all four together; changing the seeded prompt also needs a data update for tenants with existing prompt rows.
+
+**Release 2, as a single tenant migration:**
 
 1. **Drop the auto views.** Generated names are not predictable from the migration alone, so drop them by pattern in a `DO` block over the `pg_views` list above (`EXECUTE format('DROP VIEW IF EXISTS %I.%I', ...)`).
 2. **Drop the stored procedures:**
@@ -267,7 +259,7 @@ Cross-check that list against the explicitly configured views, which are exactly
 | | Phase 1 | Phase 2 |
 | --- | --- | --- |
 | Blocked on | Nothing — can ship immediately | Reporting team's Metabase migration complete |
-| Removes | Generation code and its call sites | Views, procedures, and all six tables' report columns |
-| Existing Metabase reports | Keep working (views frozen) | Break unless already re-pointed |
+| Removes | Fields-generator call sites and the fields/view sync methods | Generation code, views, procedures, and all six tables' report columns |
+| Existing Metabase reports | Keep working and keep receiving data for the versions they cover | Break unless already re-pointed |
 | Reversible | Yes (revert the commit) | No (data loss) |
 | Tenant migration needed | No | Yes |

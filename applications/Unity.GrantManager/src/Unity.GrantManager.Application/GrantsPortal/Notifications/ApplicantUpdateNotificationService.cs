@@ -143,6 +143,9 @@ public class ApplicantUpdateNotificationService(
             Priority = "normal",
             Tag = EmailTag,
             Status = EmailStatus.Initialized,
+            // Listed in Notifications as Classification = Applicant (no ApplicationId),
+            // Recipient = External, Email Type = Event Based.
+            Recipient = RecipientType.External,
             EmailType = EmailType.EventBased
         };
 

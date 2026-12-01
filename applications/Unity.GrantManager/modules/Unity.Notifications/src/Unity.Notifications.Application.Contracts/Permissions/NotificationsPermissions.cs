@@ -45,12 +45,19 @@ public static class NotificationsPermissions
         public const string NotificationsTab = "Notifications.Form.Tab";
         public const string ScheduleCreate = "Notifications.Form.Email.Schedule.Create";
         public const string ScheduleCancel = "Notifications.Form.Email.Schedule.Cancel";
+        public const string ScheduleDelete = "Notifications.Form.Email.Schedule.Delete";
     }
 
     public static class NotificationList
     {
         public const string Default = "Notifications.NotificationList";
         public const string View = "Notifications.NotificationList.View";
+    }
+
+    public static bool IsIndividualSchedulingPermission(string name)
+    {
+        return name is Email.Application.Schedule or Email.Application.CancelScheduled
+            or Email.Applicant.Schedule or Email.Applicant.CancelScheduled;
     }
 
     public static string[] GetAll()

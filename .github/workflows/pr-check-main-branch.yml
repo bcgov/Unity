@@ -69,21 +69,23 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: "9.0.x"
+          global-json-file: applications/Unity.GrantManager/global.json
 
       - name: Ensure TestResults folder exists
         run: mkdir -p TestResults
 
+      # Run from the solution folder so its global.json pins the SDK; a newer
+      # SDK preinstalled on the runner is otherwise used.
       - name: Run unit tests
+        working-directory: applications/Unity.GrantManager
         run: |
           NAME=$(basename "${{ matrix.project }}" .csproj)
-          TRX="TestResults/${NAME}.trx"
           echo "▶ Running: $NAME"
-          dotnet test "${{ matrix.project }}" \
+          dotnet test "$GITHUB_WORKSPACE/${{ matrix.project }}" \
             --logger "trx;LogFileName=${NAME}.trx" \
-            --results-directory TestResults
+            --results-directory "$GITHUB_WORKSPACE/TestResults"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: test-output-${{ strategy.job-index }}
           path: TestResults/
@@ -99,7 +101,7 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts/
       - name: Install ReportGenerator
@@ -135,7 +137,7 @@ jobs:
           echo "failed=$FAILED" >> $GITHUB_OUTPUT
           echo "skipped=$SKIPPED" >> $GITHUB_OUTPUT
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: merged-test-results
           path: merged/
@@ -149,7 +151,7 @@ jobs:
             echo "badge=![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen)" >> $GITHUB_OUTPUT
           fi
       - name: Post PR Comment
-        uses: peter-evans/create-or-update-comment@v4
+        uses: peter-evans/create-or-update-comment@v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body: |

@@ -1,7 +1,11 @@
 @using Unity.Flex.Web.Views.Shared.Components.WorksheetInstanceWidget
 @using Unity.GrantManager.Web.Views.Shared.Components.CustomTabWidget;
+@using Microsoft.AspNetCore.Authorization
+@using Unity.GrantManager.Flex
 
 @model CustomTabWidgetViewModel
+
+@inject IAuthorizationService AuthorizationService
 
 @{
     Layout = null;
@@ -12,8 +16,11 @@
         <div id="@($"custom-tab-title_{Model.Name}")" class="d-flex align-items-stretch justify-content-start" data-worksheet-name="{Model.Name}">
             <h6 class="ps-1 fw-bold">@($"{Model.Title}")</h6>
         </div>
-        <abp-button text="Save" id="@($"save_{Model.Name}_btn")" data-ui-worksheetId="@($"{Model.WorksheetId}")" data-ui-anchor="@($"{Model.UiAnchor}")" class="floating-save-btn custom-tab-save" icon-type="Other"
-                    icon="fa-regular fa-floppy-disk" button-type="Primary" disabled="true" />
+        @if (await AuthorizationService.IsGrantedAsync(CustomFieldPermissions.GetUpdatePermission(Model.UiAnchor)))
+        {
+            <abp-button text="Save" id="@($"save_{Model.Name}_btn")" data-ui-worksheetId="@($"{Model.WorksheetId}")" data-ui-anchor="@($"{Model.UiAnchor}")" class="floating-save-btn custom-tab-save" icon-type="Other"
+                        icon="fa-regular fa-floppy-disk" button-type="Primary" disabled="true" />
+        }
     </abp-column>
     <form id="@($"{Model.Name}_form")">
         @await Component.InvokeAsync(typeof(WorksheetInstanceWidget),

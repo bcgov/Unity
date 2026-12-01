@@ -1,5 +1,7 @@
-﻿using Unity.Notifications.Localization;
+﻿using Unity.Notifications.Features;
+using Unity.Notifications.Localization;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Features;
 using Volo.Abp.Localization;
 using Volo.Abp.SettingManagement;
 
@@ -24,6 +26,10 @@ public class NotificationsPermissionDefinitionProvider : PermissionDefinitionPro
         scheduleNotificationsPermissions.AddChild(
             NotificationsPermissions.Email.ScheduleCancel,
             L($"Permission:{NotificationsPermissions.Email.ScheduleCancel}"));
+
+        scheduleNotificationsPermissions.AddChild(
+            NotificationsPermissions.Email.ScheduleDelete,
+            L($"Permission:{NotificationsPermissions.Email.ScheduleDelete}"));
 
         var settingManagement = context.GetGroup(SettingManagementPermissions.GroupName);
         settingManagement.AddPermission(NotificationsPermissions.Settings, L("Permission:NotificationsPermissions.Settings"));
@@ -82,7 +88,11 @@ public static class EmailPermissionDefinitionExtensions
         var owner = email.AddUnityChild(view);
         foreach (var operation in operations)
         {
-            owner.AddUnityChild(operation);
+            var permission = owner.AddUnityChild(operation);
+            if (NotificationsPermissions.IsIndividualSchedulingPermission(operation))
+            {
+                permission.RequireFeatures(NotificationsFeatureConsts.IndividualScheduledNotification);
+            }
         }
     }
     public static PermissionDefinition AddUnityChild(this PermissionDefinition parent, string name)
