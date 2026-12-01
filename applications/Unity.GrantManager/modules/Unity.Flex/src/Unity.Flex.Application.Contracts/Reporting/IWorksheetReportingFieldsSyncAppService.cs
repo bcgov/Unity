@@ -6,7 +6,6 @@ namespace Unity.Flex.Reporting
 {
     public interface IWorksheetReportingFieldsSyncAppService : IApplicationService
     {
-        Task SyncFields(Guid? tenantId);
         Task SyncData(Guid? tenantId);
     }
 }

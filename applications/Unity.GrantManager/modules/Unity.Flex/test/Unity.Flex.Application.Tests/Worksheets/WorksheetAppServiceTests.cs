@@ -187,6 +187,8 @@ namespace Unity.Flex.Worksheets
             // Assert
             var worksheetPublished = await _worksheetRepository.GetAsync(worksheet.Id);
             worksheetPublished.Published.ShouldBeTrue();
+            worksheetPublished.ReportViewName.ShouldBeNullOrEmpty();
+            worksheetPublished.ReportKeys.ShouldBeNullOrEmpty();
         }
 
 

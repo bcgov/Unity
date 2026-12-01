@@ -72,7 +72,7 @@ Two parallel pipelines: one for **field metadata**, one for **instance data**.
 
 ### Reporting sync app services (maintenance/ops tooling)
 
-`IWorksheetReportingFieldsSyncAppService` (`SyncFields`, `SyncData`) and `IScoresheetReportingFieldsSyncAppService` (`SyncQuestions`, `SyncAnswers`) are both `[Authorize(IdentityConsts.ITAdminPolicyName)]`. They iterate all tenants (or one, via an optional `tenantId`) and backfill missing `ReportKeys` / reporting data for published worksheets/scoresheets lacking a `ReportViewName`, gated on the `Unity.Reporting` feature being enabled per tenant. These are ops/support tooling for fixing drift — not part of the live request path.
+`IWorksheetReportingFieldsSyncAppService` (`SyncData`) and `IScoresheetReportingFieldsSyncAppService` (`SyncAnswers`) are both `[Authorize(IdentityConsts.ITAdminPolicyName)]`. They iterate all tenants (or one, via an optional `tenantId`) and regenerate `ReportData` on worksheet/scoresheet instances, gated on the `Unity.Reporting` feature being enabled per tenant. Nothing generates `ReportKeys` or auto views any more; see [reporting-auto-generated-views.md](../reporting/reporting-auto-generated-views.md). These are ops/support tooling for fixing drift — not part of the live request path.
 
 ## Import / export
 
