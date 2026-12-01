@@ -343,7 +343,6 @@ namespace Unity.GrantManager.Permissions
                     .. Tags_CommonPermissions,
                     .. ApplicantManagement_CommonPermissions,
                     UnitySettingManagementPermissions.ConfigurePayments,
-                    UnitySettingManagementPermissions.BackgroundJobSettings,
                     AIPermissions.Configuration.ConfigureAI,
                 ], context.TenantId);
 

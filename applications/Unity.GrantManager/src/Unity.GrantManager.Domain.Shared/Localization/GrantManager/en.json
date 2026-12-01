@@ -184,7 +184,6 @@
     "Permission:GrantApplicationManagement.Approvals.BulkApplicationApproval": "Bulk Application Approval",
     "Permission:GrantApplicationManagement.AIReporting.Default": "AI Reporting",
     "Permission:SettingManagement": "Setting Management",
-    "Permission:BackgroundJobSettings": "Background Job Settings",
 
     "ApplicationForms": "Forms",
     "ApplicationForms:Description": "Description",
@@ -472,7 +471,6 @@
     "Setting:GrantManager.Locality.SectorFilter.DisplayName": "SectorFilter",
     "Setting:GrantManager.Locality.SectorFilter.Description": "Filter for the sector and subsector dropdown list of each tenant",
 
-    "Permission:UnitySettingManagementPermissions.BackgroundJobs": "Background Jobs",
     "Permission:UnitySettingManagementPermissions.UserInterface": "Application Tabs",
     "Permission:UnitySettingManagementPermissions.ConfigurePayments": "Configure Payments",
     "Permission:UnitySettingManagementPermissions.EditProgramDetails": "Edit Program Details",
