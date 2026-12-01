@@ -4,7 +4,7 @@
 
 ## The vision
 
-Today, Flex's only permissions are two coarse builder gates, `Flex.Worksheets` and `Flex.Scoresheets` (see [flex-web-ui.md](flex-web-ui.md#permissions-and-feature-gating)). A worksheet or scoresheet, once mounted to a UI anchor, is visible to anyone who can see that anchor's tab — gated only by the `Unity.Flex` tenant feature flag. There is no way to say "this section is only visible to assessors" or "this field is read-only for external reviewers" without writing host-side code.
+Today, Flex's only permissions are two coarse builder gates, `Flex.Worksheets` and `Flex.Scoresheets` (see [flex-web-ui.md](flex-web-ui.md#permissions-and-feature-gating)). A worksheet or scoresheet, once mounted to a UI anchor, is visible to anyone who can see that anchor's tab — gated only by coarse, all-or-nothing switches: the `Unity.Flex` tenant feature flag, and two host permissions that decide whether a user may edit custom field values at all — one for worksheets in their own custom tab, one for worksheets inside built-in tabs. There is no way to say "this section is only visible to assessors" or "this field is read-only for external reviewers" without writing host-side code.
 
 The grand vision is to make **permission-awareness a first-class part of the Worksheet/Scoresheet definition itself** — so a program admin building a form in the Configuration UI could attach a permission requirement directly to a worksheet, a section, or an individual field (and the scoresheet equivalents), the same way they already set a field's type, label, or required-ness. The rest of the system — rendering widgets, app services — would then respect that requirement automatically, without any host-side code change per program.
 

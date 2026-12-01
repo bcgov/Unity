@@ -32,6 +32,11 @@ namespace Unity.GrantManager.Permissions
             public const string Default = GroupName + ".Applications";
         }
 
+        public static class StatusWorkflow
+        {
+            public const string Default = GroupName + ".StatusWorkflow";
+        }
+
         public static class Assignments
         {
             public const string Default = GroupName + ".Assignments";
@@ -45,18 +50,18 @@ namespace Unity.GrantManager.Permissions
             public const string CompleteInitial = Default + ".CompleteInitial";
         }
 
+        public static class Assessments
+        {
+            public const string Start = GroupName + ".Assessments.Start";
+            public const string Complete = GroupName + ".Assessments.Complete";
+        }
+
         public static class Approvals
         {
             public const string Default = GroupName + ".Approvals";
             public const string Complete = Default + ".Complete";
             public const string BulkApplicationApproval = Default + ".BulkApplicationApproval";
             public const string DeferAfterApproval = Default + ".DeferAfterApproval";
-        }
-
-        public static class Comments
-        {
-            public const string Default = GroupName + ".Comments";
-            public const string Add = Default + ".Add";
         }
 
         public static class ApplicantInfo

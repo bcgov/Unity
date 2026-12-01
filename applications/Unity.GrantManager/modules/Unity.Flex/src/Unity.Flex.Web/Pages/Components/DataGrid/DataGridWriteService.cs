@@ -8,9 +8,11 @@ using Unity.Flex.WorksheetInstances;
 using Unity.Flex.Worksheets;
 using Unity.Flex.Worksheets.Definitions;
 using Unity.Flex.Worksheets.Values;
+using Unity.GrantManager.Flex;
 using Unity.Modules.Shared.Correlation;
 using Volo.Abp;
 using Volo.Abp.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Unity.Flex.Web.Pages.Flex
 {
@@ -19,6 +21,31 @@ namespace Unity.Flex.Web.Pages.Flex
         ICustomFieldValueAppService customFieldValueAppService,
         IWorksheetInstanceAppService worksheetInstanceAppService) : ApplicationService
     {
+        /// <summary>
+        /// Throws when the current user may not edit custom fields under the data grid's tab.
+        /// The tab is read from the stored value or worksheet instance when there is one, so a
+        /// tampered UI anchor cannot be used to reach a grid in another tab.
+        /// </summary>
+        internal async Task CheckCanEditAsync(Guid? valueId, Guid worksheetInstanceId, string? uiAnchor)
+        {
+            if (valueId.HasValue && valueId.Value != Guid.Empty)
+            {
+                var value = await customFieldValueAppService.GetAsync(valueId.Value);
+                worksheetInstanceId = value.WorksheetInstanceId;
+            }
+
+            if (worksheetInstanceId != Guid.Empty)
+            {
+                var instance = await worksheetInstanceAppService.GetDataByIdAsync(worksheetInstanceId);
+                if (instance != null)
+                {
+                    uiAnchor = instance.UiAnchor;
+                }
+            }
+
+            await AuthorizationService.CheckAsync(CustomFieldPermissions.GetUpdatePermission(uiAnchor));
+        }
+
         internal async Task<WriteDataRowResponse> WriteRowAsync(RowInputData rowInputData)
         {
             rowInputData.WorksheetInstanceId = await ValidateWorksheetInstanceId(rowInputData);

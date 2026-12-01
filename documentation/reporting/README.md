@@ -6,9 +6,9 @@ There are **two independent view-generation paths** in the codebase today:
 
 | | **Explicit** — Reporting Configuration | **Auto / Dynamic** — legacy |
 | --- | --- | --- |
-| Status | **Current, go-forward** | **Deprecated — scheduled for removal** |
-| Driven by | `Reporting.ReportColumnsMaps` table, filled in by an administrator | `ReportKeys` / `ReportColumns` / `ReportViewName` columns written automatically on publish |
-| Triggered by | An admin clicking **Generate View** on the Reporting Configuration tab | Publishing a worksheet/scoresheet, or syncing a CHEFS form version |
+| Status | **Current, go-forward** | **Deprecated — no new views created; existing views kept until removal** |
+| Driven by | `Reporting.ReportColumnsMaps` table, filled in by an administrator | `ReportKeys` / `ReportColumns` / `ReportViewName` columns on definitions that already have an auto view |
+| Triggered by | An admin clicking **Generate View** on the Reporting Configuration tab | Nothing; publishing or syncing creates no auto view. Existing views keep receiving `ReportData` |
 | View shape | Typed columns (`NUMERIC`, `TIMESTAMP`, `BOOLEAN`, `DECIMAL(18,2)`, `TEXT`) | Every column `TEXT` |
 | Reads from | Source data directly (`Submission`, `WorksheetInstances.CurrentValue`, `Flex.Answers`) | Pre-flattened `ReportData` JSONB snapshots |
 | Column names | Admin-controlled, sanitised, uniqueness-enforced | Auto-derived from the source key, truncated at 63 chars |
