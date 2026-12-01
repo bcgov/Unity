@@ -28,6 +28,13 @@ public class FormNotificationsApiControllerAuthorizationTests
     }
 
     [Fact]
+    public void Should_Authorize_Recipients_For_Email_Users_And_Template_Editors()
+    {
+        PoliciesOf(nameof(FormNotificationsApiController.GetRecipients))
+            .ShouldBe([NotificationsPolicies.EmailOrTemplate]);
+    }
+
+    [Fact]
     public void Should_Authorize_Schedule_Actions_With_Notification_Email_Permissions()
     {
         PoliciesOf(nameof(FormNotificationsApiController.GetForForm))
