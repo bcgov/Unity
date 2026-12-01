@@ -81,22 +81,13 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             settingManagement.AddPermission(UnitySettingManagementPermissions.EditProgramDetails, L("Permission:UnitySettingManagementPermissions.EditProgramDetails"));
 
             var emailingPermission = context.GetPermissionOrNull(SettingManagementPermissions.Emailing);
-            if (emailingPermission != null)
-            {
-                emailingPermission.IsEnabled = false;
-            }
+            emailingPermission?.IsEnabled = false;
 
             var emailingTestPermission = context.GetPermissionOrNull(SettingManagementPermissions.EmailingTest);
-            if (emailingTestPermission != null)
-            {
-                emailingTestPermission.IsEnabled = false;
-            }
+            emailingTestPermission?.IsEnabled = false;
 
             var timezonePermission = context.GetPermissionOrNull(SettingManagementPermissions.TimeZone);
-            if (timezonePermission != null)
-            {
-                timezonePermission.IsEnabled = false;
-            }
+            timezonePermission?.IsEnabled = false;
 
             //-- TAG MANAGEMENT
             var tagManagement = settingManagement.AddPermission(UnitySelector.SettingManagement.Tags.Default, L(UnitySelector.SettingManagement.Tags.Default));
@@ -195,7 +186,6 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             var upx_Applicant_Summary_Update_Assign             = upx_Applicant_Summary_Update.AddUnityChild(UnitySelector.Applicant.Summary.Update_AssignApplicant);
 
             var upx_Applicant_Contact                           = upx_Applicant.AddUnityChild(UnitySelector.Applicant.Contact.Default);
-            var upx_Applicant_Contact_Create                    = upx_Applicant_Contact.AddUnityChild(UnitySelector.Applicant.Contact.Create);
             var upx_Applicant_Contact_Update                    = upx_Applicant_Contact.AddUnityChild(UnitySelector.Applicant.Contact.Update);            
 
             var upx_Applicant_Authority                         = upx_Applicant.AddUnityChild(UnitySelector.Applicant.Authority.Default);

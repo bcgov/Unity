@@ -1,14 +1,11 @@
 ﻿using Shouldly;
-
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-
 using Unity.GrantManager.Applications;
-
+using Unity.GrantManager.Contacts;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Uow;
-
 using Xunit;
 using Xunit.Abstractions;
 
@@ -22,11 +19,13 @@ namespace Unity.GrantManager.GrantApplications;
 public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBase
 {
     private readonly IApplicationRepository _applicationRepository;
+    private readonly IRepository<ApplicationContact, Guid> _applicationContactRepository;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
     public ApplicationListRecordAlignmentTests(ITestOutputHelper outputHelper) : base(outputHelper)
     {
         _applicationRepository = GetRequiredService<IApplicationRepository>();
+        _applicationContactRepository = GetRequiredService<IRepository<ApplicationContact, Guid>>();
         _unitOfWorkManager = GetRequiredService<IUnitOfWorkManager>();
     }
 
@@ -46,6 +45,205 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
             requestedFields: null);
 
         listRecords.Count.ShouldBe(fullDetails.Count);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task GetApplicationListRecordsAsync_ReadsContactTwoFromApplicationContact()
+    {
+        using var uow = _unitOfWorkManager.Begin();
+        var application = (await _applicationRepository.WithFullDetailsAsync(0, int.MaxValue)).First();
+        var existing = await _applicationContactRepository.FirstOrDefaultAsync(c =>
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2);
+        if (existing != null)
+        {
+            await _applicationContactRepository.DeleteAsync(existing, autoSave: true);
+        }
+        await _applicationContactRepository.InsertAsync(new ApplicationContact
+        {
+            ApplicationId = application.Id,
+            ContactType = ApplicationContactOptionList.Contact2,
+            ContactName = "Contact Two",
+            ContactTitle = "Director",
+            ContactEmail = "two@example.com",
+            ContactWorkPhone = "555-0101",
+            ContactMobilePhone = "555-0102"
+        }, autoSave: true);
+
+        var records = await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["contact2Name", "contact2Title", "contact2Email", "contact2BusinessPhone", "contact2CellPhone"]);
+        var record = records.Single(item => item.Id == application.Id);
+        record.Contact2Name.ShouldBe("Contact Two");
+        record.Contact2Title.ShouldBe("Director");
+        record.Contact2Email.ShouldBe("two@example.com");
+        record.Contact2BusinessPhone.ShouldBe("555-0101");
+        record.Contact2CellPhone.ShouldBe("555-0102");
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task ContactTypes_UseMatchingActiveApplicantLinks_AndDisplayRoleLabels()
+    {
+        using var uow = _unitOfWorkManager.Begin();
+        var application = (await _applicationRepository.WithFullDetailsAsync(0, int.MaxValue)).First();
+        var contactRepository = GetRequiredService<IRepository<Contact, Guid>>();
+        var linkRepository = GetRequiredService<IRepository<ContactLink, Guid>>();
+        var appService = GetRequiredService<IGrantApplicationAppService>();
+
+        var existing = await _applicationContactRepository.GetListAsync(c => c.ApplicationId == application.Id);
+        foreach (var item in existing.Where(c => c.ContactType == ApplicationContactOptionList.ContactInformation
+                                                  || c.ContactType == ApplicationContactOptionList.Contact2))
+        {
+            await _applicationContactRepository.DeleteAsync(item, autoSave: true);
+        }
+
+        async Task<Contact> AddContact(string name)
+        {
+            return await contactRepository.InsertAsync(new Contact
+            {
+                Name = name, Title = "Director", Email = name + "@example.test",
+                WorkPhoneNumber = "123", MobilePhoneNumber = "456"
+            }, autoSave: true);
+        }
+
+        async Task AddLink(Contact contact, string role, bool primary, bool active)
+        {
+            await linkRepository.InsertAsync(new ContactLink
+            {
+                ContactId = contact.Id, RelatedEntityType = "Applicant", RelatedEntityId = application.ApplicantId,
+                Role = role, IsPrimary = primary, IsActive = active
+            }, autoSave: true);
+        }
+
+        foreach (var (type, name) in new[]
+        {
+            (ApplicationContactOptionList.ContactInformation, "list-contact-one"),
+            (ApplicationContactOptionList.Contact2, "list-contact-two")
+        })
+        {
+            await _applicationContactRepository.InsertAsync(new ApplicationContact
+            {
+                ApplicationId = application.Id, ContactType = type, ContactName = name,
+                ContactTitle = "Director", ContactEmail = name + "@example.test",
+                ContactWorkPhone = "123", ContactMobilePhone = "456"
+            }, autoSave: true);
+        }
+
+        var one = await AddContact("list-contact-one");
+        var two = await AddContact("list-contact-two");
+        await AddLink(one, "General", false, true);
+        await AddLink(one, "Primary", true, true);
+        await AddLink(two, "SigningAuthority", false, true);
+        await AddLink(two, "Financial", true, false);
+        await linkRepository.InsertAsync(new ContactLink
+        {
+            ContactId = two.Id, RelatedEntityType = "Other", RelatedEntityId = application.ApplicantId,
+            Role = "Financial", IsPrimary = true, IsActive = true
+        }, autoSave: true);
+        await linkRepository.InsertAsync(new ContactLink
+        {
+            ContactId = two.Id, RelatedEntityType = "Applicant", RelatedEntityId = Guid.NewGuid(),
+            Role = "Financial", IsPrimary = true, IsActive = true
+        }, autoSave: true);
+
+        var records = await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["contactType", "contact2Type"]);
+        var record = records.Single(item => item.Id == application.Id);
+        record.ContactType.ShouldBe("Primary");
+        record.Contact2Type.ShouldBe("SigningAuthority");
+
+        var result = await appService.GetListAsync(new GrantApplicationListInputDto
+        {
+            RequestedFields = ["contactType", "contact2Type"]
+        });
+        var dto = result.Items.Single(item => item.Id == application.Id);
+        dto.ContactType.ShouldBe("Primary Contact");
+        dto.Contact2Type.ShouldBe("Additional Signing Authority");
+
+        var onlyOne = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["contactType"])).Single(item => item.Id == application.Id);
+        onlyOne.ContactType.ShouldBe("Primary");
+        onlyOne.Contact2Type.ShouldBeNull();
+        var onlyTwo = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["CONTACT2TYPE"])).Single(item => item.Id == application.Id);
+        onlyTwo.ContactType.ShouldBeNull();
+        onlyTwo.Contact2Type.ShouldBe("SigningAuthority");
+        var neither = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["projectName"])).Single(item => item.Id == application.Id);
+        neither.ContactType.ShouldBeNull();
+        neither.Contact2Type.ShouldBeNull();
+
+        var primaryOne = (await linkRepository.GetListAsync(l => l.ContactId == one.Id && l.IsPrimary)).Single();
+        primaryOne.Role = "Custom legacy role";
+        await linkRepository.UpdateAsync(primaryOne, autoSave: true);
+        result = await appService.GetListAsync(new GrantApplicationListInputDto
+        {
+            RequestedFields = ["contactType"]
+        });
+        result.Items.Single(item => item.Id == application.Id).ContactType.ShouldBe("Custom legacy role");
+
+        var contact2Snapshot = (await _applicationContactRepository.GetListAsync(c =>
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2)).Single();
+        contact2Snapshot.ContactEmail = "different@example.test";
+        await _applicationContactRepository.UpdateAsync(contact2Snapshot, autoSave: true);
+        var withoutMatch = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["contact2Type"])).Single(item => item.Id == application.Id);
+        withoutMatch.Contact2Type.ShouldBeNull();
+        contact2Snapshot.ContactEmail = "list-contact-two@example.test";
+        await _applicationContactRepository.UpdateAsync(contact2Snapshot, autoSave: true);
+
+        var activeTwo = (await linkRepository.GetListAsync(l => l.ContactId == two.Id && l.IsActive
+            && l.RelatedEntityType == "Applicant" && l.RelatedEntityId == application.ApplicantId)).Single();
+        activeTwo.IsActive = false;
+        await linkRepository.UpdateAsync(activeTwo, autoSave: true);
+        var withoutActiveLink = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["contact2Type"])).Single(item => item.Id == application.Id);
+        withoutActiveLink.Contact2Type.ShouldBeNull();
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task ContactType_UsesApplicantAgentWhenApplicationContactIsMissing()
+    {
+        using var uow = _unitOfWorkManager.Begin();
+        var application = (await _applicationRepository.WithFullDetailsAsync(0, int.MaxValue)).First();
+        var appContacts = await _applicationContactRepository.GetListAsync(c =>
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.ContactInformation);
+        foreach (var item in appContacts)
+        {
+            await _applicationContactRepository.DeleteAsync(item, autoSave: true);
+        }
+
+        var agentRepository = GetRequiredService<IRepository<ApplicantAgent, Guid>>();
+        var agent = await agentRepository.FirstOrDefaultAsync(a => a.ApplicationId == application.Id);
+        if (agent == null)
+        {
+            agent = await agentRepository.InsertAsync(new ApplicantAgent
+            {
+                ApplicationId = application.Id, ApplicantId = application.ApplicantId
+            }, autoSave: true);
+        }
+        agent.Name = "fallback-contact";
+        agent.Title = "Manager";
+        agent.Email = "fallback@example.test";
+        agent.Phone = "123";
+        agent.Phone2 = "456";
+        await agentRepository.UpdateAsync(agent, autoSave: true);
+
+        var contact = await GetRequiredService<IRepository<Contact, Guid>>().InsertAsync(new Contact
+        {
+            Name = agent.Name, Title = agent.Title, Email = agent.Email,
+            WorkPhoneNumber = agent.Phone, MobilePhoneNumber = agent.Phone2
+        }, autoSave: true);
+        await GetRequiredService<IRepository<ContactLink, Guid>>().InsertAsync(new ContactLink
+        {
+            ContactId = contact.Id, RelatedEntityType = "Applicant", RelatedEntityId = application.ApplicantId,
+            Role = "Executive", IsActive = true
+        }, autoSave: true);
+
+        var record = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
+            requestedFields: ["contactType"])).Single(item => item.Id == application.Id);
+        record.ContactType.ShouldBe("Executive");
     }
 
     [Fact]
@@ -198,20 +396,26 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
             skipCount: 0,
             maxResultCount: int.MaxValue,
             requestedFields: null);
+        var applicationContacts = await _applicationContactRepository.GetListAsync(c =>
+            c.ContactType == ApplicationContactOptionList.ContactInformation);
+        var contactsByApplication = applicationContacts
+            .GroupBy(c => c.ApplicationId)
+            .ToDictionary(group => group.Key, group => group.First());
 
         foreach (var app in fullDetails)
         {
             var rec = listRecords.First(r => r.Id == app.Id);
+            contactsByApplication.TryGetValue(app.Id, out var contact);
 
-            rec.ContactFullName.ShouldBe(app.ApplicantAgent?.Name,
-                $"ContactFullName mismatch for Id={app.Id}");
-            rec.ContactTitle.ShouldBe(app.ApplicantAgent?.Title,
+            rec.ContactName.ShouldBe(contact?.ContactName ?? app.ApplicantAgent?.Name,
+                $"ContactName mismatch for Id={app.Id}");
+            rec.ContactTitle.ShouldBe(contact?.ContactTitle ?? app.ApplicantAgent?.Title,
                 $"ContactTitle mismatch for Id={app.Id}");
-            rec.ContactEmail.ShouldBe(app.ApplicantAgent?.Email,
+            rec.ContactEmail.ShouldBe(contact?.ContactEmail ?? app.ApplicantAgent?.Email,
                 $"ContactEmail mismatch for Id={app.Id}");
-            rec.ContactBusinessPhone.ShouldBe(app.ApplicantAgent?.Phone,
+            rec.ContactBusinessPhone.ShouldBe(contact?.ContactWorkPhone ?? app.ApplicantAgent?.Phone,
                 $"ContactBusinessPhone mismatch for Id={app.Id}");
-            rec.ContactCellPhone.ShouldBe(app.ApplicantAgent?.Phone2,
+            rec.ContactCellPhone.ShouldBe(contact?.ContactMobilePhone ?? app.ApplicantAgent?.Phone2,
                 $"ContactCellPhone mismatch for Id={app.Id}");
         }
     }
@@ -304,14 +508,14 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         var listRecords = await _applicationRepository.GetApplicationListRecordsAsync(
             skipCount: 0,
             maxResultCount: int.MaxValue,
-            requestedFields: new List<string> { "applicationTag" });
+            requestedFields: ["applicationTag"]);
 
         listRecords.ShouldNotBeEmpty();
 
         foreach (var rec in listRecords)
         {
-            rec.ContactFullName.ShouldBeNull(
-                $"ContactFullName should not be loaded when only 'applicationTag' is requested for Id={rec.Id}");
+            rec.ContactName.ShouldBeNull(
+                $"ContactName should not be loaded when only 'applicationTag' is requested for Id={rec.Id}");
             rec.OwnerPersonId.ShouldBeNull(
                 $"OwnerPersonId should not be loaded when only 'applicationTag' is requested for Id={rec.Id}");
         }
@@ -326,14 +530,14 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         var listRecords = await _applicationRepository.GetApplicationListRecordsAsync(
             skipCount: 0,
             maxResultCount: int.MaxValue,
-            requestedFields: new List<string> { "assignees" });
+            requestedFields: ["assignees"]);
 
         listRecords.ShouldNotBeEmpty();
 
         foreach (var rec in listRecords)
         {
-            rec.ContactFullName.ShouldBeNull(
-                $"ContactFullName should not be loaded when only 'assignees' is requested for Id={rec.Id}");
+            rec.ContactName.ShouldBeNull(
+                $"ContactName should not be loaded when only 'assignees' is requested for Id={rec.Id}");
             rec.OwnerPersonId.ShouldBeNull(
                 $"OwnerPersonId should not be loaded when only 'assignees' is requested for Id={rec.Id}");
         }
@@ -348,7 +552,7 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         var listRecords = await _applicationRepository.GetApplicationListRecordsAsync(
             skipCount: 0,
             maxResultCount: int.MaxValue,
-            requestedFields: new List<string> { "contactEmail" });
+            requestedFields: ["contactEmail"]);
 
         listRecords.ShouldNotBeEmpty();
 
@@ -374,7 +578,7 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         var listRecords = await _applicationRepository.GetApplicationListRecordsAsync(
             skipCount: 0,
             maxResultCount: int.MaxValue,
-            requestedFields: new List<string> { "Owner" });
+            requestedFields: ["Owner"]);
 
         listRecords.ShouldNotBeEmpty();
 
@@ -386,8 +590,8 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
                 $"Assignments should not be loaded when only 'Owner' is requested for Id={rec.Id}");
             rec.Links.ShouldBeEmpty(
                 $"Links should not be loaded when only 'Owner' is requested for Id={rec.Id}");
-            rec.ContactFullName.ShouldBeNull(
-                $"ContactFullName should not be loaded when only 'Owner' is requested for Id={rec.Id}");
+            rec.ContactName.ShouldBeNull(
+                $"ContactName should not be loaded when only 'Owner' is requested for Id={rec.Id}");
         }
     }
 
@@ -400,7 +604,7 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         var listRecords = await _applicationRepository.GetApplicationListRecordsAsync(
             skipCount: 0,
             maxResultCount: int.MaxValue,
-            requestedFields: new List<string>());
+            requestedFields: []);
 
         listRecords.ShouldNotBeEmpty();
 
@@ -412,8 +616,8 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
                 $"Assignments should not be loaded when requestedFields is empty for Id={rec.Id}");
             rec.Links.ShouldBeEmpty(
                 $"Links should not be loaded when requestedFields is empty for Id={rec.Id}");
-            rec.ContactFullName.ShouldBeNull(
-                $"ContactFullName should not be loaded when requestedFields is empty for Id={rec.Id}");
+            rec.ContactName.ShouldBeNull(
+                $"ContactName should not be loaded when requestedFields is empty for Id={rec.Id}");
             rec.OwnerPersonId.ShouldBeNull(
                 $"OwnerPersonId should not be loaded when requestedFields is empty for Id={rec.Id}");
         }

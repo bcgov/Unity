@@ -13,6 +13,7 @@ using Volo.Abp.DependencyInjection;
 using Xunit;
 using Unity.GrantManager.ApplicationForms;
 using Unity.GrantManager.Applications;
+using Unity.GrantManager.Web.Pages.ApplicantContact;
 
 namespace Unity.GrantManager.Components
 {
@@ -26,12 +27,29 @@ namespace Unity.GrantManager.Components
             lazyServiceProvider = fixture.Services.GetRequiredService<IAbpLazyServiceProvider>();
         }
 
+        [Theory]
+        [InlineData("SigningAuthority", "Additional Signing Authority")]
+        [InlineData("Primary", "Primary Contact")]
+        public void LegacyRolesAreAvailableOnlyForTheExistingContact(string role, string label)
+        {
+            var model = new ApplicantInfoViewModel();
+            model.ContactInfo.Role = role;
+            model.ContactInfoRoleOptions.ShouldContain(option => option.Value == role && option.Text == label);
+            model.Contact2RoleOptions.ShouldNotContain(option => option.Value == role);
+
+            var edit = new ApplicantContactModalViewModel { Role = role };
+            edit.EnsureRoleOptions();
+            edit.RoleOptions.ShouldContain(option => option.Value == role && option.Text == label);
+            new ApplicantContactModalViewModel().RoleOptions.ShouldNotContain(option => option.Value == role);
+        }
+
         [Fact]
         public async Task ContactInfoReturnsStatus()
         {
             // Arrange
             var contactInfo = new ContactInfoDto 
             { 
+                Role = "General",
                 Name = "John Doe", 
                 Title = "Doctor", 
                 Email = "john.doe@email.local", 
@@ -39,13 +57,14 @@ namespace Unity.GrantManager.Components
                 Phone2 = "+12501234567" 
             };
             
-            var signingAuthority = new SigningAuthorityDto
+            var contact2 = new ContactInfoDto
             {
-                SigningAuthorityFullName = "Sam D", 
-                SigningAuthorityTitle = "Director", 
-                SigningAuthorityEmail = "sam.d@email.local", 
-                SigningAuthorityBusinessPhone = "+12501234566", 
-                SigningAuthorityCellPhone = "+12501234566"
+                Role = "Executive",
+                Name = "Sam D", 
+                Title = "Director", 
+                Email = "sam.d@email.local", 
+                Phone = "+12501234566", 
+                Phone2 = "+12501234565"
             };
             
             var applicantInfoDto = new ApplicantInfoDto
@@ -53,7 +72,7 @@ namespace Unity.GrantManager.Components
                 ApplicantId = Guid.NewGuid(),
                 ApplicationFormId = Guid.NewGuid(),
                 ContactInfo = contactInfo,
-                SigningAuthority = signingAuthority,
+                Contact2 = contact2,
                 ApplicantAddresses = new()
                 {
                     new ApplicantAddressDto
@@ -118,11 +137,11 @@ namespace Unity.GrantManager.Components
             var expectedEmail = "john.doe@email.local";
             var expectedBusinessPhone = "+12501234567";
             var expectedCellPhone = "+12501234567";
-            var expectedSigningAuthorityFullName = "Sam D";
-            var expectedSigningAuthorityTitle = "Director";
-            var expectedSigningAuthorityEmail = "sam.d@email.local";
-            var expectedSigningAuthorityBusinessPhone = "+12501234566";
-            var expectedSigningAuthorityCellPhone = "+12501234566";
+            var expectedContact2Name = "Sam D";
+            var expectedContact2Title = "Director";
+            var expectedContact2Email = "sam.d@email.local";
+            var expectedContact2BusinessPhone = "+12501234566";
+            var expectedContact2CellPhone = "+12501234565";
             var expectedPhysicalAddressStreet = "some street";
             var expectedPhysicalAddressUnit = "some unit";
             var expectedPhysicalAddressCity = "some city";
@@ -138,11 +157,19 @@ namespace Unity.GrantManager.Components
             resultModel!.ContactInfo.Email.ShouldBe(expectedEmail);
             resultModel!.ContactInfo.Phone.ShouldBe(expectedBusinessPhone);
             resultModel!.ContactInfo.Phone2.ShouldBe(expectedCellPhone);
-            resultModel!.SigningAuthority.SigningAuthorityFullName.ShouldBe(expectedSigningAuthorityFullName);
-            resultModel!.SigningAuthority.SigningAuthorityTitle.ShouldBe(expectedSigningAuthorityTitle);
-            resultModel!.SigningAuthority.SigningAuthorityEmail.ShouldBe(expectedSigningAuthorityEmail);
-            resultModel!.SigningAuthority.SigningAuthorityBusinessPhone.ShouldBe(expectedSigningAuthorityBusinessPhone);
-            resultModel!.SigningAuthority.SigningAuthorityCellPhone.ShouldBe(expectedSigningAuthorityCellPhone);
+            resultModel!.ContactInfo.Role.ShouldBe("General");
+            resultModel!.Contact2Info.Role.ShouldBe("Executive");
+            resultModel!.ContactInfoRoleOptions.Count.ShouldBe(5);
+            resultModel!.ContactInfoRoleOptions.ShouldContain(option => option.Value == "AdditionalContact");
+            resultModel!.ContactInfoRoleOptions.ShouldContain(option => option.Value == "Contact2");
+            resultModel!.ContactInfoRoleOptions.ShouldContain(option => option.Value == "Executive");
+            resultModel!.ContactInfoRoleOptions.ShouldContain(option => option.Value == "Financial");
+            resultModel!.ContactInfoRoleOptions.ShouldContain(option => option.Value == "General");
+            resultModel!.Contact2Info.Name.ShouldBe(expectedContact2Name);
+            resultModel!.Contact2Info.Title.ShouldBe(expectedContact2Title);
+            resultModel!.Contact2Info.Email.ShouldBe(expectedContact2Email);
+            resultModel!.Contact2Info.Phone.ShouldBe(expectedContact2BusinessPhone);
+            resultModel!.Contact2Info.Phone2.ShouldBe(expectedContact2CellPhone);
 
             resultModel!.PhysicalAddress.Street.ShouldBe(expectedPhysicalAddressStreet);
             resultModel!.PhysicalAddress.City.ShouldBe(expectedPhysicalAddressCity);

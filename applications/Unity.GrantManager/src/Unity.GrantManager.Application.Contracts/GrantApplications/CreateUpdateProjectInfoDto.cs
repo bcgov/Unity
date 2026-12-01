@@ -24,15 +24,15 @@ public class CreateUpdateProjectInfoDto : CustomDataFieldDto
     public string? ElectoralDistrict { get; set; }
     public string? EconomicRegion { get; set; }
     public string? RegionalDistrict { get; set; }
-    public string? ContactFullName { get; set; }
+    public string? ContactName { get; set; }
     public string? ContactTitle { get; set; }
     public string? ContactEmail { get; set; }
     public string? ContactBusinessPhone { get; set; }
     public string? ContactCellPhone { get; set; }
-    public string? SigningAuthorityFullName { get; set; }
-    public string? SigningAuthorityTitle { get; set; }
-    public string? SigningAuthorityEmail { get; set; }
-    public string? SigningAuthorityBusinessPhone { get; set; }
-    public string? SigningAuthorityCellPhone { get; set; }
+    public string? Contact2Name { get; set; }
+    public string? Contact2Title { get; set; }
+    public string? Contact2Email { get; set; }
+    public string? Contact2BusinessPhone { get; set; }
+    public string? Contact2CellPhone { get; set; }
     public string? Place { get; set; }
 }

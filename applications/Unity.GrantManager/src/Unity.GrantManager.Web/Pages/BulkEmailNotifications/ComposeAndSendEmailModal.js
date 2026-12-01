@@ -573,7 +573,10 @@
                 return match;
             }
 
-            const mapTo = mapping.mapTo || mapping.MapTo;
+            let mapTo = mapping.mapTo || mapping.MapTo;
+            if (token === 'contact2_full_name' && (mapTo === 'contact2FullName' || mapTo === 'signingAuthorityFullName')) {
+                mapTo = 'contact2Name';
+            }
             let value = '';
             if (token === 'today_date') {
                 value = new Intl.DateTimeFormat('en-CA', {
@@ -1073,7 +1076,9 @@
                     token: mapping.token || mapping.Token
                 };
             })
-            .filter(function (mapping) { return Boolean(mapping.token); })
+            .filter(function (mapping) {
+                return Boolean(mapping.token) && mapping.token !== 'contact_full_name' && mapping.token !== 'contact2_full_name';
+            })
             .map(function (mapping) {
                 return {
                     type: 'menuitem',

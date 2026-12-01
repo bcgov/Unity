@@ -23,16 +23,16 @@ namespace Unity.GrantManager.GrantApplications
         public string? UnityApplicantId { get; set; }
         public int? FiscalDay { get; set; }
         public string? FiscalMonth { get; set; }
-        public string? ContactFullName { get; set; }
+        public string? ContactName { get; set; }
         public string? ContactTitle { get; set; }
         public string? ContactEmail { get; set; }
         public string? ContactBusinessPhone { get; set; }
         public string? ContactCellPhone { get; set; }
-        public string? SigningAuthorityFullName { get; set; }
-        public string? SigningAuthorityTitle { get; set; }
-        public string? SigningAuthorityEmail { get; set; }
-        public string? SigningAuthorityBusinessPhone { get; set; }
-        public string? SigningAuthorityCellPhone { get; set; }
+        public string? Contact2Name { get; set; }
+        public string? Contact2Title { get; set; }
+        public string? Contact2Email { get; set; }
+        public string? Contact2BusinessPhone { get; set; }
+        public string? Contact2CellPhone { get; set; }
         public string? PhysicalAddressStreet { get; set; }
         public string? PhysicalAddressStreet2 { get; set; }
         public string? PhysicalAddressUnit { get; set; }
@@ -60,7 +60,7 @@ namespace Unity.GrantManager.GrantApplications
 
         public ApplicantSummaryDto? ApplicantSummary { get; set; }
         public List<ApplicantAddressDto>? ApplicantAddresses { get; set; }
-        public SigningAuthorityDto? SigningAuthority { get; set; }
+        public ContactInfoDto? Contact2 { get; set; }
         public ContactInfoDto? ContactInfo { get; set; }
 
         public string? OrgName { get; set; }
@@ -77,16 +77,16 @@ namespace Unity.GrantManager.GrantApplications
         public string? UnityApplicantId { get; set; }
         public int? FiscalDay { get; set; }
         public string? FiscalMonth { get; set; }
-        public string? ContactFullName { get; set; }
+        public string? ContactName { get; set; }
         public string? ContactTitle { get; set; }
         public string? ContactEmail { get; set; }
         public string? ContactBusinessPhone { get; set; }
         public string? ContactCellPhone { get; set; }
-        public string? SigningAuthorityFullName { get; set; }
-        public string? SigningAuthorityTitle { get; set; }
-        public string? SigningAuthorityEmail { get; set; }
-        public string? SigningAuthorityBusinessPhone { get; set; }
-        public string? SigningAuthorityCellPhone { get; set; }
+        public string? Contact2Name { get; set; }
+        public string? Contact2Title { get; set; }
+        public string? Contact2Email { get; set; }
+        public string? Contact2BusinessPhone { get; set; }
+        public string? Contact2CellPhone { get; set; }
         public string? PhysicalAddressStreet { get; set; }
         public string? PhysicalAddressStreet2 { get; set; }
         public string? PhysicalAddressUnit { get; set; }

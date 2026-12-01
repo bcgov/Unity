@@ -70,6 +70,7 @@ public class ApplicantAddressSaveTests
             _addressRepository,
             Substitute.For<IOrgBookService>(),
             Substitute.For<IApplicantAgentRepository>(),
+            Substitute.For<Volo.Abp.Domain.Repositories.IRepository<ApplicationContact, Guid>>(),
             applicationRepository,
             addressManager);
     }

@@ -1308,8 +1308,8 @@ function initializeDraftEmailsWidget() {
                     emails.add(applicationDetails.contactEmail);
                 }
 
-                if (identifier.toLowerCase() === 'signingauthority' && applicationDetails?.signingAuthorityEmail) {
-                    emails.add(applicationDetails.signingAuthorityEmail);
+                if (['signingauthority', 'contact2'].includes(identifier.toLowerCase()) && applicationDetails?.contact2Email) {
+                    emails.add(applicationDetails.contact2Email);
                 }
             }
         });
@@ -1499,7 +1499,7 @@ function initializeDraftEmailsWidget() {
         if (!isApplicantEmail) {
             // Read saved addresses each time; Applicant Info can change without reloading this widget.
             applicationDetails = await loadApplicationDetails();
-            const recipients = [applicationDetails.contactEmail, applicationDetails.signingAuthorityEmail]
+            const recipients = [applicationDetails.contactEmail, applicationDetails.contact2Email]
                 .filter(email => typeof email === 'string' && email.trim())
                 .map(email => email.trim());
             defaultValues.emailTo = recipients
@@ -2164,7 +2164,11 @@ function initializeDraftEmailsWidget() {
         const templateData = {};
 
         mappingConfig.forEach(mapping => {
-            const { token, mapTo } = mapping;
+            const { token } = mapping;
+            let { mapTo } = mapping;
+            if (token === 'contact2_full_name' && (mapTo === 'contact2FullName' || mapTo === 'signingAuthorityFullName')) {
+                mapTo = 'contact2Name';
+            }
 
             if (!mapTo) {
                 templateData[token] = token === 'today_date' ? buildTodayDateSpan() : "";
@@ -3057,13 +3061,15 @@ function normalizeErrorMessage(message) {
 
 
 function buildVariablesMenuItems(config, editor) {
-    return (config || []).map(item => ({
-        type: 'menuitem',
-        text: item.name,
-        onAction: () => {
-            editor.insertContent(`{{${item.token}}}`);
-        }
-    }));
+    return (config || [])
+        .filter(item => item.token !== 'contact_full_name' && item.token !== 'contact2_full_name')
+        .map(item => ({
+            type: 'menuitem',
+            text: item.name,
+            onAction: () => {
+                editor.insertContent(`{{${item.token}}}`);
+            }
+        }));
 }
 
 /**

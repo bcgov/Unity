@@ -61,6 +61,12 @@ public class ApplicantContactModalViewModel
         {
             RoleOptions = CreateRoleOptions();
         }
+        var existingRole = ApplicantContactRoleOptions.ForExistingRole(Role)
+            .FirstOrDefault(option => option.Value == Role);
+        if (existingRole is not null && RoleOptions.All(option => option.Value != existingRole.Value))
+        {
+            RoleOptions.Add(new SelectListItem { Value = existingRole.Value, Text = existingRole.Label });
+        }
     }
 
     public static List<SelectListItem> CreateRoleOptions()
