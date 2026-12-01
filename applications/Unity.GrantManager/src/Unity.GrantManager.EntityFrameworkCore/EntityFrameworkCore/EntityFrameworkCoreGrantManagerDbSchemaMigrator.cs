@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Unity.GrantManager.Data;
+using Unity.Reporting.Domain.Configuration;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Security.Encryption;
 using Volo.Abp.TenantManagement;
@@ -127,6 +128,12 @@ public class EntityFrameworkCoreGrantManagerDbSchemaMigrator(
 
                     await CreateRoleIfNotExistsAsync(adminConnectionString, readOnlyRoleName, readOnlyPassword);
                     await GrantReadOnlyPrivilegesAsync(adminConnectionString, adminTenantConnectionString, dbName, readOnlyRoleName, roleName);
+                }
+                else
+                {
+                    // Tenants created before Tenant_Readonly existed still have a readonly role, made by hand.
+                    // Keep its grants current (new schemas and tables) without creating it or touching its password.
+                    await GrantExistingReadOnlyRoleAsync(tenant, adminConnectionString, adminTenantConnectionString, dbName, roleName);
                 }
 
                 /* The payments module is also migrated.
@@ -340,6 +347,44 @@ public class EntityFrameworkCoreGrantManagerDbSchemaMigrator(
             $$;
             """;
         await cmd.ExecuteNonQueryAsync();
+    }
+
+    private async Task GrantExistingReadOnlyRoleAsync(Tenant tenant, string adminConnectionString, string adminTenantConnectionString, string dbName, string ownerRoleName)
+    {
+        // Same resolution as reporting view grants: the saved TenantViewRole, otherwise {LicencePlate}_readonly.
+        var viewRoleManager = _serviceProvider.GetService<TenantViewRoleManager>();
+        var readOnlyRoleName = viewRoleManager != null
+            ? await viewRoleManager.ResolveAsync(tenant.Id)
+            : TenantViewRoleManager.GetLicencePlate(tenant) is { } plate ? $"{plate}_readonly" : null;
+
+        if (string.IsNullOrWhiteSpace(readOnlyRoleName)
+            || string.Equals(readOnlyRoleName, ownerRoleName, StringComparison.Ordinal))
+        {
+            _logger.LogWarning("Skipping readonly grants for tenant {TenantName}: no readonly role is configured.", tenant.Name);
+            return;
+        }
+
+        EnsureSafeIdentifier(readOnlyRoleName, "readonly role name");
+
+        if (!await IsGrantableRoleAsync(adminConnectionString, readOnlyRoleName))
+        {
+            _logger.LogWarning(
+                "Skipping readonly grants for tenant {TenantName}: role {RoleName} does not exist or is a superuser.",
+                tenant.Name, readOnlyRoleName);
+            return;
+        }
+
+        await GrantReadOnlyPrivilegesAsync(adminConnectionString, adminTenantConnectionString, dbName, readOnlyRoleName, ownerRoleName);
+    }
+
+    private static async Task<bool> IsGrantableRoleAsync(string adminConnectionString, string roleName)
+    {
+        await using var conn = new NpgsqlConnection(adminConnectionString);
+        await conn.OpenAsync();
+        await using var cmd = new NpgsqlCommand(
+            "SELECT 1 FROM pg_roles WHERE rolname = @roleName AND NOT rolsuper", conn);
+        cmd.Parameters.AddWithValue("roleName", roleName);
+        return await cmd.ExecuteScalarAsync() != null;
     }
 
     private static async Task GrantReadOnlyPrivilegesAsync(string adminConnectionString, string adminTenantConnectionString, string dbName, string roleName, string ownerRoleName)
