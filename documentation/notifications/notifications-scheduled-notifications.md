@@ -122,7 +122,7 @@ The tokens produced:
 |`decline_rationale`, `community`|`DeclineRational`, `Community`|
 |`project_name`, `project_summary`, `project_start_date`, `project_end_date`|Application project fields|
 |`signing_authority_full_name`, `signing_authority_title`|Application signing-authority fields|
-|`contact_full_name`, `contact_title`|`ApplicantAgent.Name`, `.Title`|
+|`contact_name`, `contact_title`|Application contact name and title|
 |`category`|`ApplicationForm.Category`|
 |`today_date`|`DateTime.Today` as `MMMM d, yyyy`|
 |`unity_application_id`|`UnityApplicationId`|

@@ -71,6 +71,31 @@ namespace Unity.GrantManager.Intakes
         [Browsable(true)]
         public string? ContactTitle { get; set; } = string.Empty;
 
+        [DisplayName("Contact2 Email")]
+        [MapFieldType("Email")]
+        [Browsable(true)]
+        public string? Contact2Email { get; set; } = string.Empty;
+
+        [DisplayName("Contact 2 Name")]
+        [MapFieldType("String")]
+        [Browsable(true)]
+        public string? Contact2Name { get; set; } = string.Empty;
+
+        [DisplayName("Contact2 Phone")]
+        [MapFieldType("Phone")]
+        [Browsable(true)]
+        public string? Contact2Phone { get; set; } = string.Empty;
+
+        [DisplayName("Contact2 Phone 2")]
+        [MapFieldType("Phone")]
+        [Browsable(true)]
+        public string? Contact2Phone2 { get; set; } = string.Empty;
+
+        [DisplayName("Contact2 Title")]
+        [MapFieldType("String")]
+        [Browsable(true)]
+        public string? Contact2Title { get; set; } = string.Empty;   
+
         [DisplayName("Economic Region")]
         [MapFieldType("String")]
         [Browsable(true)]
@@ -266,30 +291,7 @@ namespace Unity.GrantManager.Intakes
         [Browsable(true)]
         public string? SectorSubSectorIndustryDesc { get; set; }
 
-        [DisplayName("Signing Authority Full Name")]
-        [MapFieldType("String")]
-        [Browsable(true)]
-        public string? SigningAuthorityFullName { get; set; }
-
-        [DisplayName("Signing Authority Title")]
-        [MapFieldType("String")]
-        [Browsable(true)]
-        public string? SigningAuthorityTitle { get; set; }
-
-        [DisplayName("Signing Authority Email")]
-        [MapFieldType("Email")]
-        [Browsable(true)]
-        public string? SigningAuthorityEmail { get; set; }
-
-        [DisplayName("Signing Authority Business Phone")]
-        [MapFieldType("Phone")]
-        [Browsable(true)]
-        public string? SigningAuthorityBusinessPhone { get; set; }
-
-        [DisplayName("Signing Authority Cell Phone")]
-        [MapFieldType("Phone")]
-        [Browsable(true)]
-        public string? SigningAuthorityCellPhone { get; set; }
+    
 
         [DisplayName("Risk Ranking")]
         [MapFieldType("String")]

@@ -66,11 +66,18 @@ public partial class ApplicationToGrantApplicationDtoWebMapper : MapperBase<Appl
     [MapperIgnoreTarget(nameof(GrantApplicationDto.SubSector))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.SubStatusDisplayValue))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.StatusCode))]
-    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactFullName))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactType))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactTitle))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactEmail))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactBusinessPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactCellPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Type))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Name))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Title))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Email))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2BusinessPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2CellPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ApplicationTag))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.OrganizationName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.NonRegOrgName))]
@@ -97,11 +104,18 @@ public partial class ApplicationToGrantApplicationDtoWebMapper : MapperBase<Appl
     [MapperIgnoreTarget(nameof(GrantApplicationDto.SubSector))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.SubStatusDisplayValue))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.StatusCode))]
-    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactFullName))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactType))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactTitle))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactEmail))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactBusinessPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactCellPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Type))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Name))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Title))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Email))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2BusinessPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2CellPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ApplicationTag))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.OrganizationName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.NonRegOrgName))]
@@ -196,10 +210,10 @@ public partial class ContactInfoDtoToViewModelMapper : MapperBase<ContactInfoDto
 }
 
 [Mapper] 
-public partial class SigningAuthorityDtoToViewModelMapper : MapperBase<SigningAuthorityDto, SigningAuthorityViewModel> 
+public partial class ContactInfoDtoToContact2ViewModelMapper : MapperBase<ContactInfoDto, Contact2ViewModel> 
 { 
-    public override partial SigningAuthorityViewModel Map(SigningAuthorityDto source); 
-    public override partial void Map(SigningAuthorityDto source, SigningAuthorityViewModel destination); 
+    public override partial Contact2ViewModel Map(ContactInfoDto source); 
+    public override partial void Map(ContactInfoDto source, Contact2ViewModel destination); 
 }
 
 [Mapper]

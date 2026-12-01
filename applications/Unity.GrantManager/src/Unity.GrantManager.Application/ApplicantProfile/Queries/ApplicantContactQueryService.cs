@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,7 +26,6 @@ public class ApplicantContactQueryService(
     IContactLinkRepository contactLinkRepository,
     IRepository<ApplicationFormSubmission, Guid> applicationFormSubmissionRepository,
     IRepository<ApplicationContact, Guid> applicationContactRepository,
-    IRepository<ApplicantAgent, Guid> applicantAgentRepository,
     IRepository<Application, Guid> applicationRepository)
     : IApplicantContactQueryService, ITransientDependency
 {
@@ -84,14 +83,17 @@ public class ApplicantContactQueryService(
             join appContact in applicationContactsQuery on submission.ApplicationId equals appContact.ApplicationId
             join application in applicationsQuery on submission.ApplicationId equals application.Id
             where submission.OidcSub == subject
+                  && appContact.ContactType != ApplicationContactOptionList.ContactInformation
+                  && appContact.ContactType != ApplicationContactOptionList.Contact2
             select new ContactInfoItemDto
             {
                 ContactId = appContact.Id,
-                Name = appContact.ContactFullName,
+                Name = appContact.ContactName,
                 Title = appContact.ContactTitle,
                 Email = appContact.ContactEmail,
                 MobilePhoneNumber = appContact.ContactMobilePhone,
                 WorkPhoneNumber = appContact.ContactWorkPhone,
+                WorkPhoneExtension = appContact.ContactWorkPhoneExtension,
                 Role = GetMatchingRole(appContact.ContactType),
                 ContactType = "Application",
                 IsPrimary = false,
@@ -108,30 +110,44 @@ public class ApplicantContactQueryService(
     public async Task<List<ContactInfoItemDto>> GetApplicantAgentContactsBySubjectAsync(string subject)
     {
         var submissionsQuery = await applicationFormSubmissionRepository.GetQueryableAsync();
-        var agentsQuery = await applicantAgentRepository.GetQueryableAsync();
+        var contactsQuery = await applicationContactRepository.GetQueryableAsync();
         var applicationsQuery = await applicationRepository.GetQueryableAsync();
+        var linkedContactsQuery = await contactRepository.GetQueryableAsync();
+        var contactLinksQuery = await contactLinkRepository.GetQueryableAsync();
 
         var agentContacts = await (
             from submission in submissionsQuery
-            join agent in agentsQuery on submission.ApplicationId equals agent.ApplicationId
+            join contact in contactsQuery on submission.ApplicationId equals contact.ApplicationId
             join application in applicationsQuery on submission.ApplicationId equals application.Id
-            where submission.OidcSub == subject && agent.IsActive == true
+            where submission.OidcSub == subject
+                  && contact.ContactType == ApplicationContactOptionList.ContactInformation
             select new ContactInfoItemDto
             {
-                ContactId = agent.Id,
-                Name = agent.Name,
-                Title = agent.Title,
-                Email = agent.Email,
-                WorkPhoneNumber = agent.Phone,
-                WorkPhoneExtension = agent.PhoneExtension,
-                MobilePhoneNumber = agent.Phone2,
-                Role = agent.RoleForApplicant,
+                ContactId = contact.Id,
+                Name = contact.ContactName,
+                Title = contact.ContactTitle,
+                Email = contact.ContactEmail,
+                WorkPhoneNumber = contact.ContactWorkPhone,
+                WorkPhoneExtension = contact.ContactWorkPhoneExtension,
+                MobilePhoneNumber = contact.ContactMobilePhone,
+                Role = (from link in contactLinksQuery
+                        join linked in linkedContactsQuery on link.ContactId equals linked.Id
+                        where link.RelatedEntityType == ApplicantEntityType
+                              && link.RelatedEntityId == submission.ApplicantId
+                              && link.IsActive
+                              && linked.Name == contact.ContactName
+                              && linked.Title == contact.ContactTitle
+                              && linked.Email == contact.ContactEmail
+                              && linked.MobilePhoneNumber == contact.ContactMobilePhone
+                              && linked.WorkPhoneNumber == contact.ContactWorkPhone
+                        orderby link.IsPrimary descending
+                        select link.Role).FirstOrDefault(),
                 ContactType = "ApplicantAgent",
                 IsPrimary = false,
                 IsEditable = false,
-                ApplicationId = agent.ApplicationId,
+                ApplicationId = contact.ApplicationId,
                 ReferenceNo = application.ReferenceNo,
-                CreationTime = agent.CreationTime
+                CreationTime = contact.CreationTime
             }).ToListAsync();
 
         return agentContacts;
@@ -146,9 +162,34 @@ public class ApplicantContactQueryService(
             return dto;
         }
 
-        dto.Contacts.AddRange(await GetApplicantLinkedContactsAsync([applicantId], isEditable: true));
-        dto.Contacts.AddRange(await GetApplicationContactsByApplicantIdAsync(applicantId));
-        dto.Contacts.AddRange(await GetApplicantAgentContactsByApplicantIdAsync(applicantId));
+        var linkedContacts = await GetApplicantLinkedContactsAsync([applicantId], isEditable: true);
+        var applicationContacts = await GetApplicationContactsByApplicantIdAsync(applicantId);
+        dto.Contacts.AddRange(linkedContacts);
+        foreach (var contact in applicationContacts)
+        {
+            var isPrimaryContact = contact.Role == GetMatchingRole(ApplicationContactOptionList.ContactInformation);
+            var isContact2 = contact.Role == GetMatchingRole(ApplicationContactOptionList.Contact2);
+            var linkedContact = isPrimaryContact
+                ? linkedContacts.FirstOrDefault(linked => MatchesContactInformation(linked, contact))
+                : isContact2
+                    ? linkedContacts.FirstOrDefault(linked =>
+                        linked.Role is not null
+                        && (linked.Role.Length == 0
+                            || ApplicantContactRoleOptions.DisplayOptions.Any(option => option.Value == linked.Role))
+                        && MatchesContactInformation(linked, contact))
+                    : null;
+            if (linkedContact != null)
+            {
+                linkedContact.Role ??= contact.Role;
+                if (string.IsNullOrWhiteSpace(linkedContact.WorkPhoneExtension))
+                {
+                    linkedContact.WorkPhoneExtension = contact.WorkPhoneExtension;
+                }
+                continue;
+            }
+
+            dto.Contacts.Add(contact);
+        }
 
         ResolvePrimary(dto.Contacts);
 
@@ -216,11 +257,12 @@ public class ApplicantContactQueryService(
             .Select(appContact => new ContactInfoItemDto
             {
                 ContactId = appContact.Id,
-                Name = appContact.ContactFullName,
+                Name = appContact.ContactName,
                 Title = appContact.ContactTitle,
                 Email = appContact.ContactEmail,
                 MobilePhoneNumber = appContact.ContactMobilePhone,
                 WorkPhoneNumber = appContact.ContactWorkPhone,
+                WorkPhoneExtension = appContact.ContactWorkPhoneExtension,
                 Role = GetMatchingRole(appContact.ContactType),
                 ContactType = "Application",
                 IsPrimary = false,
@@ -241,61 +283,14 @@ public class ApplicantContactQueryService(
         return contacts;
     }
 
-    private async Task<List<ContactInfoItemDto>> GetApplicantAgentContactsByApplicantIdAsync(Guid applicantId)
+    // Contact #1 is also copied to Contacts when its primary applicant link is created.
+    private static bool MatchesContactInformation(ContactInfoItemDto linked, ContactInfoItemDto applicationContact)
     {
-        var agentsQuery = await applicantAgentRepository.GetQueryableAsync();
-        var applicationsQuery = await applicationRepository.GetQueryableAsync();
-
-        var agents = await agentsQuery
-            .Where(a => a.ApplicantId == applicantId && a.IsActive == true)
-            .Select(agent => new ContactInfoItemDto
-            {
-                ContactId = agent.Id,
-                Name = agent.Name,
-                Title = agent.Title,
-                Email = agent.Email,
-                WorkPhoneNumber = agent.Phone,
-                WorkPhoneExtension = agent.PhoneExtension,
-                MobilePhoneNumber = agent.Phone2,
-                Role = agent.RoleForApplicant,
-                ContactType = "ApplicantAgent",
-                IsPrimary = false,
-                IsEditable = false,
-                ApplicationId = agent.ApplicationId,
-                CreationTime = agent.CreationTime
-            }).ToListAsync();
-
-        if (agents.Count == 0)
-        {
-            return agents;
-        }
-
-        var applicationIds = agents
-            .Where(a => a.ApplicationId.HasValue)
-            .Select(a => a.ApplicationId!.Value)
-            .Distinct()
-            .ToList();
-
-        if (applicationIds.Count == 0)
-        {
-            return agents;
-        }
-
-        var applicationRefMap = await applicationsQuery
-            .Where(a => applicationIds.Contains(a.Id))
-            .Select(a => new { a.Id, a.ReferenceNo })
-            .ToDictionaryAsync(a => a.Id, a => a.ReferenceNo);
-
-        foreach (var agent in agents)
-        {
-            if (agent.ApplicationId.HasValue
-                && applicationRefMap.TryGetValue(agent.ApplicationId.Value, out var referenceNo))
-            {
-                agent.ReferenceNo = referenceNo;
-            }
-        }
-
-        return agents;
+        return linked.Name == applicationContact.Name
+            && linked.Title == applicationContact.Title
+            && linked.Email == applicationContact.Email
+            && linked.MobilePhoneNumber == applicationContact.MobilePhoneNumber
+            && linked.WorkPhoneNumber == applicationContact.WorkPhoneNumber;
     }
 
     /// <summary>
@@ -318,7 +313,7 @@ public class ApplicantContactQueryService(
 
     private static string GetMatchingRole(string contactType)
     {
-        return ApplicationContactOptionList.ContactTypeList.TryGetValue(contactType, out string? value)
+        return ApplicationContactOptionList.ContactTypeDisplayList.TryGetValue(contactType, out string? value)
                     ? value : contactType;
     }
 }

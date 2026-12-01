@@ -184,6 +184,32 @@ public class ContactCreateHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_WhenRoleIsMissing_ShouldUseGeneralRole()
+    {
+        ContactLink? savedLink = null;
+        _contactLinkRepository.InsertAsync(Arg.Any<ContactLink>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+            .Returns(ci =>
+            {
+                savedLink = ci.ArgAt<ContactLink>(0);
+                return savedLink;
+            });
+
+        var payload = CreatePayload(data: JObject.FromObject(new
+        {
+            name = "Jane Doe",
+            contactType = "Applicant",
+            applicantId = Guid.NewGuid(),
+            role = (string?)null,
+            isPrimary = false
+        }));
+
+        await _handler.HandleAsync(payload);
+
+        savedLink.ShouldNotBeNull();
+        savedLink.Role.ShouldBe("General");
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenIsPrimary_ShouldDemoteExistingPrimaryLinks()
     {
         // Arrange

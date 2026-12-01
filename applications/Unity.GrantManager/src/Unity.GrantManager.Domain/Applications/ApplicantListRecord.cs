@@ -32,4 +32,6 @@ public class ApplicantListRecord
     public string? SupplierNumber { get; set; }
     public string? SupplierName { get; set; }
     public string? SupplierStatus { get; set; }
+    public string? ContactType { get; set; }
+    public bool? ContactIsPrimary { get; set; }
 }

@@ -7,7 +7,10 @@ public class ContactInfoViewModel
 {
     public Guid? ApplicantAgentId { get; set; }
 
-    [Display(Name = "ApplicantInfoView:ApplicantInfo.ContactFullName")]
+    [Display(Name = "ApplicationContact:Type")]
+    public string? Role { get; set; }
+
+    [Display(Name = "ApplicantInfoView:ApplicantInfo.ContactName")]
     [MaxLength(600, ErrorMessage = "Must be a maximum of 600 characters")]
     public string? Name { get; set; }
 

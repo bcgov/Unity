@@ -103,7 +103,7 @@ These are the current application-template variables. They may include applicant
 | Approved amount | `approved_amount` | `Application.ApprovedAmount` | No |
 | Approval date | `approval_date` | `Application.FinalDecisionDate` | No |
 | Community | `community` | `Application.Community` | No |
-| Contact full name | `contact_full_name` | application applicant agent | No |
+| Contact name | `contact_name` | application contact (`CONTACT_INFORMATION`) name | No |
 | Contact title | `contact_title` | application applicant agent | No |
 | Decline rationale | `decline_rationale` | `Application.DeclineRational` | No |
 | Project name | `project_name` | `Application.ProjectName` | No |
@@ -111,14 +111,20 @@ These are the current application-template variables. They may include applicant
 | Project start date | `project_start_date` | `Application.ProjectStartDate` | No |
 | Project end date | `project_end_date` | `Application.ProjectEndDate` | No |
 | Fiscal year end | `fiscal_year_end` | `Application.Applicant.FiscalYearEnd` | No |
-| Signing authority full name | `signing_authority_full_name` | `Application.SigningAuthorityFullName` | No |
-| Signing authority title | `signing_authority_title` | `Application.SigningAuthorityTitle` | No |
+| Contact 2 name | `contact2_name` | `Application.Contact2Info.ContactFullName` | No |
+| Contact 2 title | `contact2_title` | `Application.Contact2Info.ContactTitle` | No |
 | Requested amount | `requested_amount` | `Application.RequestedAmount` | No |
 | Recommended amount | `recommended_amount` | `Application.RecommendedAmount` | No |
 | Unity application ID | `unity_application_id` | `Application.UnityApplicationId` | No |
 | Today’s date | `today_date` | runtime-generated | No |
 
-The exact existing token set should remain unchanged for Application templates to preserve existing template bodies.
+The Contact 2 migration replaces `{{contact_full_name}}` with `{{contact_name}}`,
+`{{contact2_full_name}}` and `{{signing_authority_full_name}}` with `{{contact2_name}}`,
+and `{{signing_authority_title}}` with `{{contact2_title}}` in application template HTML.
+It also renames matching Signing Authority field labels to Contact 2. Both old contact-name
+tokens remain supported for templates that have not yet been migrated. These changes apply
+to template HTML only, not subjects, recipient settings, or sent-email history. Editing the
+consolidated migration does not rerun it on a database where it has already been applied.
 
 ## Applicant Variables
 

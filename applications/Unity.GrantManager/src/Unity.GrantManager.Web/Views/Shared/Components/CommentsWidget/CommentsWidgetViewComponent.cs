@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -8,7 +7,6 @@ using System.Threading.Tasks;
 using Unity.AspNetCore.Mvc.UI.Theme.UX2.Renderers;
 using Unity.GrantManager.Comments;
 using Unity.GrantManager.GrantApplications;
-using Unity.GrantManager.Permissions;
 using Unity.Modules.Shared.Utils;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
@@ -28,20 +26,17 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.CommentsWidget
         private readonly CommentAppService _commentAppService;
         private readonly BrowserUtils _browserUtils;
         private readonly IIdentityUserIntegrationService _identityUserLookupAppService;
-        private readonly IAuthorizationService _authorizationService;
         private readonly IMarkdownRenderer _markdownRenderer;
         public string AllAssignees { get; set; } = string.Empty;
 
         public CommentsWidgetViewComponent(CommentAppService commentAppService,
             BrowserUtils browserUtils,
             IIdentityUserIntegrationService identityUserIntegrationService,
-            IAuthorizationService authorizationService,
             IMarkdownRenderer markdownRenderer)
         {
             _commentAppService = commentAppService;
             _browserUtils = browserUtils;
             _identityUserLookupAppService = identityUserIntegrationService;
-            _authorizationService = authorizationService;
             _markdownRenderer = markdownRenderer;
         }
 
@@ -52,8 +47,6 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.CommentsWidget
 
             var commentDtos = await _commentAppService.GetListAsync(new QueryCommentsByTypeDto() { OwnerId = ownerId, CommentType = commentType });
             var mappedComments = MapToCommentDisplay(commentDtos);
-
-            var canAddApplicationComments = await _authorizationService.IsGrantedAsync(GrantApplicationPermissions.Comments.Add);
 
             CommentsWidgetViewModel model = new()
             {
@@ -67,9 +60,7 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.CommentsWidget
                         Id = user.Id,
                         FullName = $"{user.Name} {user.Surname}",
                         Email = user.Email
-                    }).ToList(),
-                CanPinComments = canAddApplicationComments,
-                CanAddComments = commentType != CommentType.ApplicationComment || canAddApplicationComments
+                    }).ToList()
             };
 
             return View(model);

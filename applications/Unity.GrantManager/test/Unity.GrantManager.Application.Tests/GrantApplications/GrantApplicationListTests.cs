@@ -60,7 +60,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
         result.Count.ShouldBeGreaterThanOrEqualTo(1);
 
         // Agent fields should be null -- not requested
-        result.ShouldAllBe(r => r.ContactFullName == null);
+        result.ShouldAllBe(r => r.ContactName == null);
         result.ShouldAllBe(r => r.ContactEmail == null);
         result.ShouldAllBe(r => r.ContactTitle == null);
 
@@ -82,7 +82,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
         var result = await _applicationRepository.GetApplicationListRecordsAsync(
             skipCount: 0,
             maxResultCount: int.MaxValue,
-            requestedFields: ["contactFullName", "contactEmail"]);
+            requestedFields: ["contactName", "contactEmail"]);
 
         result.ShouldNotBeNull();
         result.Count.ShouldBeGreaterThanOrEqualTo(1);
@@ -107,7 +107,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
         result.ShouldNotBeNull();
         result.Count.ShouldBeGreaterThanOrEqualTo(1);
         result.ShouldAllBe(r => r.Tags != null);
-        result.ShouldAllBe(r => r.ContactFullName == null);
+        result.ShouldAllBe(r => r.ContactName == null);
         result.ShouldAllBe(r => r.OwnerFullName == null);
         result.ShouldAllBe(r => r.Assignments.Count == 0);
         result.ShouldAllBe(r => r.Links.Count == 0);
@@ -126,7 +126,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
 
         result.ShouldNotBeNull();
         result.Count.ShouldBeGreaterThanOrEqualTo(1);
-        result.ShouldAllBe(r => r.ContactFullName == null);
+        result.ShouldAllBe(r => r.ContactName == null);
         result.ShouldAllBe(r => r.Tags.Count == 0);
         result.ShouldAllBe(r => r.Assignments.Count == 0);
         result.ShouldAllBe(r => r.Links.Count == 0);
@@ -148,7 +148,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
         result.ShouldAllBe(r => r.Assignments != null);
         result.ShouldAllBe(r => r.Tags.Count == 0);
         result.ShouldAllBe(r => r.Links.Count == 0);
-        result.ShouldAllBe(r => r.ContactFullName == null);
+        result.ShouldAllBe(r => r.ContactName == null);
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
         result.ShouldAllBe(r => r.Links != null);
         result.ShouldAllBe(r => r.Tags.Count == 0);
         result.ShouldAllBe(r => r.Assignments.Count == 0);
-        result.ShouldAllBe(r => r.ContactFullName == null);
+        result.ShouldAllBe(r => r.ContactName == null);
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
     {
         var result = await _appService.GetListAsync(new GrantApplicationListInputDto
         {
-            RequestedFields = new List<string> { "contactFullName", "contactEmail" }
+            RequestedFields = new List<string> { "contactName", "contactEmail" }
         });
 
         result.ShouldNotBeNull();
@@ -277,7 +277,7 @@ public class GrantApplicationListTests : GrantManagerApplicationTestBase
         });
 
         result.ShouldNotBeNull();
-        result.Items.ShouldAllBe(dto => dto.ContactFullName == null);
+        result.Items.ShouldAllBe(dto => dto.ContactName == null);
         result.Items.ShouldAllBe(dto => dto.ContactEmail == null);
         result.Items.ShouldAllBe(dto => dto.ContactTitle == null);
     }

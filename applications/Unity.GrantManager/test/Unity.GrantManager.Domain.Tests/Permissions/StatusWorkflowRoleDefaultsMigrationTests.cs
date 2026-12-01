@@ -49,7 +49,7 @@ public class StatusWorkflowRoleDefaultsMigrationTests
             GrantApplicationPermissions.Approvals.Complete,
             GrantApplicationPermissions.Approvals.DeferAfterApproval,
             GrantApplicationPermissions.Approvals.BulkApplicationApproval,
-            GrantApplicationPermissions.Comments.Add
+            GrantApplicationPermissions.Applications.Default
         };
         foreach (var tenantId in new string?[] { null, Guid.NewGuid().ToString(), Guid.NewGuid().ToString() })
         {

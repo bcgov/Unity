@@ -19,6 +19,6 @@ public class ApplicantInfoDto : CustomDataFieldDto
 
     public ApplicantSummaryDto? ApplicantSummary { get; set; }
     public List<ApplicantAddressDto>? ApplicantAddresses { get; set; }
-    public SigningAuthorityDto? SigningAuthority { get; set; }
+    public ContactInfoDto? Contact2 { get; set; }
     public ContactInfoDto? ContactInfo { get; set; }
 }

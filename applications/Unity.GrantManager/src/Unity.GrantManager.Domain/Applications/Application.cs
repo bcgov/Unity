@@ -39,6 +39,13 @@ public class Application : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public virtual ApplicantAgent? ApplicantAgent { get; set; }
 
+    public Collection<ApplicationContact> ApplicationContacts { get; set; } = [];
+
+    /// <summary>Contact 2 from the loaded application contacts.</summary>
+    [NotMapped]
+    public ApplicationContact? Contact2Info =>
+        ApplicationContacts.FirstOrDefault(contact => contact.ContactType == ApplicationContactOptionList.Contact2);
+
     public Guid ApplicationStatusId { get; set; }
 
     public virtual ApplicationStatus ApplicationStatus
@@ -129,13 +136,6 @@ public class Application : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public Guid? OwnerId { get; set; }
     // Navigation Property - Application Status
     public virtual Person? Owner { get; set; }
-
-
-    public string? SigningAuthorityFullName { get; set; }
-    public string? SigningAuthorityTitle { get; set; }
-    public string? SigningAuthorityEmail { get; set; }
-    public string? SigningAuthorityBusinessPhone { get; set; }
-    public string? SigningAuthorityCellPhone { get; set; }
     public string? ContractNumber { get; set; }
     public DateTime? ContractExecutionDate { get; set; }
     public string? RiskRanking { get; set; }

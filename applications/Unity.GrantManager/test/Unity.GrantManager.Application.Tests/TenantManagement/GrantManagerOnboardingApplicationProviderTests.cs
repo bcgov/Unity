@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 using Shouldly;
 using Unity.GrantManager.Applications;
+using Unity.GrantManager.EntityFrameworkCore;
 using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Identity;
 using Unity.Modules.Shared.Specializations;
@@ -245,6 +248,22 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
         result.Select(c => c.Key).ShouldBe(["ProjectName", "RequestedAmount"], ignoreOrder: true);
     }
 
+    [Theory]
+    [InlineData("Contact2Name")]
+    [InlineData("Contact2FullName")]
+    [InlineData("SigningAuthorityFullName")]
+    public async Task GetMappedCoreFieldColumnsAsync_ShowsContactTwoNameForExistingMappings(string key)
+    {
+        var category = $"OnboardingTest-{Guid.NewGuid()}";
+        var formId = await CreateFormAsync(category);
+        await CreateFormVersionAsync(formId, version: 1, published: true,
+            submissionHeaderMapping: $"{{\"{key}\":\"name\"}}");
+
+        using var uow = _unitOfWorkManager.Begin();
+        var result = await _provider.GetMappedCoreFieldColumnsAsync(category);
+        result.Select(c => c.Key).ShouldBe(["Contact2Name"]);
+    }
+
     [Fact]
     [Trait("Category", "Integration")]
     public async Task GetMappedCoreFieldColumnsAsync_CombinesMappingsAcrossAllVersions()
@@ -284,7 +303,7 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
 
     [Fact]
     [Trait("Category", "Integration")]
-    public async Task GetMappedCoreFieldColumnsAsync_IncludesApplicantAgentBackedContactEmail()
+    public async Task GetMappedCoreFieldColumnsAsync_IncludesApplicationContactEmail()
     {
         var category = $"OnboardingTest-{Guid.NewGuid()}";
         var formId = await CreateFormAsync(category);
@@ -299,7 +318,7 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
 
     [Fact]
     [Trait("Category", "Integration")]
-    public async Task GetPagedListAndById_PopulateContactEmail_FromApplicantAgent()
+    public async Task GetPagedListAndById_PopulateContactEmail_FromApplicationContact()
     {
         var category = $"OnboardingTest-{Guid.NewGuid()}";
         var formId = await CreateFormAsync(category);
@@ -307,29 +326,100 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
             submissionHeaderMapping: """{"ContactEmail": "contactEmail"}""");
         var statusId = await CreateStatusAsync("Submitted", GrantApplicationState.ASSIGNED);
 
-        var withAgent = await CreateApplicationAsync(formId, statusId, "REF-AGENT", DateTime.UtcNow);
-        var applicantAgentRepository = GetRequiredService<IRepository<ApplicantAgent, Guid>>();
-        await applicantAgentRepository.InsertAsync(new ApplicantAgent
+        var withContact = await CreateApplicationAsync(formId, statusId, "REF-CONTACT", DateTime.UtcNow);
+        var applicationContactRepository = GetRequiredService<IRepository<ApplicationContact, Guid>>();
+        await applicationContactRepository.InsertAsync(new ApplicationContact
         {
-            ApplicantId = withAgent.ApplicantId,
-            ApplicationId = withAgent.Id,
-            Name = "Jane Contact",
-            Email = "jane.contact@example.com"
+            ApplicationId = withContact.Id,
+            ContactType = ApplicationContactOptionList.ContactInformation,
+            ContactName = "Jane Contact",
+            ContactEmail = "jane.contact@example.com"
         }, autoSave: true);
 
-        var withoutAgent = await CreateApplicationAsync(formId, statusId, "REF-NO-AGENT", DateTime.UtcNow);
+        var withoutContact = await CreateApplicationAsync(formId, statusId, "REF-NO-CONTACT", DateTime.UtcNow);
 
         using var uow = _unitOfWorkManager.Begin();
 
         var paged = await _provider.GetPagedListAsync(0, 10, sorting: null, category: category);
-        paged.Items.First(i => i.Id == withAgent.Id).CoreFieldValues["ContactEmail"].ShouldBe("jane.contact@example.com");
-        paged.Items.First(i => i.Id == withoutAgent.Id).CoreFieldValues["ContactEmail"].ShouldBeNull();
+        paged.Items.First(i => i.Id == withContact.Id).CoreFieldValues["ContactEmail"].ShouldBe("jane.contact@example.com");
+        paged.Items.First(i => i.Id == withoutContact.Id).CoreFieldValues["ContactEmail"].ShouldBeNull();
 
-        var byId = await _provider.GetByIdAsync(withAgent.Id);
+        var byId = await _provider.GetByIdAsync(withContact.Id);
         byId!.CoreFieldValues["ContactEmail"].ShouldBe("jane.contact@example.com");
 
-        var byIdNoAgent = await _provider.GetByIdAsync(withoutAgent.Id);
-        byIdNoAgent!.CoreFieldValues["ContactEmail"].ShouldBeNull();
+        var byIdNoContact = await _provider.GetByIdAsync(withoutContact.Id);
+        byIdNoContact!.CoreFieldValues["ContactEmail"].ShouldBeNull();
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task ContactTwoFields_UseTheTypedApplicationContactForDisplayAndFiltering()
+    {
+        var category = $"OnboardingTest-{Guid.NewGuid()}";
+        var formId = await CreateFormAsync(category);
+        await CreateFormVersionAsync(formId, version: 1, published: true,
+            submissionHeaderMapping: """{"Contact2Email":"email","Contact2Phone":"phone","Contact2Phone2":"mobile"}""");
+        var statusId = await CreateStatusAsync("Submitted", GrantApplicationState.ASSIGNED);
+        var application = await CreateApplicationAsync(formId, statusId, "REF-CONTACT2", DateTime.UtcNow);
+        var contacts = GetRequiredService<IRepository<ApplicationContact, Guid>>();
+        await contacts.InsertAsync(new ApplicationContact
+        {
+            ApplicationId = application.Id,
+            ContactType = ApplicationContactOptionList.ContactInformation,
+            ContactName = "Contact One",
+            ContactEmail = "one@example.com"
+        }, autoSave: true);
+        await contacts.InsertAsync(new ApplicationContact
+        {
+            ApplicationId = application.Id,
+            ContactType = ApplicationContactOptionList.Contact2,
+            ContactName = "Contact Two",
+            ContactEmail = "two@example.com",
+            ContactWorkPhone = "555-0101",
+            ContactMobilePhone = "555-0102"
+        }, autoSave: true);
+        var other = await CreateApplicationAsync(formId, statusId, "REF-OTHER", DateTime.UtcNow.AddMinutes(1));
+        await contacts.InsertAsync(new ApplicationContact
+        {
+            ApplicationId = other.Id,
+            ContactType = ApplicationContactOptionList.Contact2,
+            ContactName = "Other",
+            ContactEmail = "alpha@example.com"
+        }, autoSave: true);
+
+        using var uow = _unitOfWorkManager.Begin();
+        var result = await _provider.GetPagedListAsync(0, 10, "Contact2Email asc", category,
+            staticColumnFilters: [new ColumnFilterDto { Name = "Contact2Email", Value = "two@" }]);
+        result.TotalCount.ShouldBe(1);
+        result.Items.Single().Id.ShouldBe(application.Id);
+        result.Items.Single().CoreFieldValues["Contact2Email"].ShouldBe("two@example.com");
+        result.Items.Single().CoreFieldValues["Contact2Phone"].ShouldBe("555-0101");
+        result.Items.Single().CoreFieldValues["Contact2Phone2"].ShouldBe("555-0102");
+
+        var sorted = await _provider.GetPagedListAsync(0, 10, "Contact2Email desc", category);
+        sorted.Items.Select(item => item.Id).ShouldBe([application.Id, other.Id]);
+    }
+
+    [Fact]
+    public void ContactTwoFields_FilterAndSortTranslateToPostgreSql()
+    {
+        var options = new DbContextOptionsBuilder<GrantTenantDbContext>()
+            .UseNpgsql("Host=localhost;Database=metadata_only;Username=metadata_only")
+            .Options;
+        using var context = new GrantTenantDbContext(options);
+        var fields = OnboardingCoreFieldRegistry.Fields.Where(f => f.Key.StartsWith("Contact2", StringComparison.Ordinal));
+
+        foreach (var field in fields)
+        {
+            field.SortExpression.ShouldNotBeNull();
+            var sql = context.Applications.IgnoreQueryFilters()
+                .Where($"{field.EfPath} != null && {field.EfPath}.ToLower().Contains(@0)", "test")
+                .OrderBy(field.SortExpression)
+                .ToQueryString();
+
+            sql.ShouldContain("\"ApplicationContact\"");
+            sql.ShouldContain("ORDER BY");
+        }
     }
 
     [Fact]

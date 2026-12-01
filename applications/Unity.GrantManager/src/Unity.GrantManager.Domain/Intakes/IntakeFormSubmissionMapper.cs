@@ -86,7 +86,7 @@ namespace Unity.GrantManager.Intakes
 
         private static IntakeMapping ApplyConfigurationMapping(string submissionHeaderMapping, dynamic data)
         {
-            var configMap = JsonConvert.DeserializeObject<dynamic>(submissionHeaderMapping)!;
+            var configMap = JsonConvert.DeserializeObject<JObject>(submissionHeaderMapping);
             IntakeMapping intakeMapping = ApplyDefaultConfigurationMapping(data);
 
             if (configMap != null)
@@ -94,6 +94,15 @@ namespace Unity.GrantManager.Intakes
                 foreach (JProperty property in configMap.Properties())
                 {
                     var dataKey = property.Name;
+                    if (dataKey == "Contact2FullName" || dataKey == "SigningAuthorityFullName")
+                    {
+                        if (configMap.ContainsKey(nameof(IntakeMapping.Contact2Name)) ||
+                            (dataKey == "SigningAuthorityFullName" && configMap.ContainsKey("Contact2FullName")))
+                        {
+                            continue;
+                        }
+                        dataKey = nameof(IntakeMapping.Contact2Name);
+                    }
                     var intakeProperty = property.Value.ToString();
                     var dataValue = data.SelectToken(intakeProperty)?.ToString();
 

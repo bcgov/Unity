@@ -18,6 +18,7 @@ using Unity.AI.Responses;
 using Unity.AI.Settings;
 using Unity.Flex.WorksheetInstances;
 using Unity.Flex.Worksheets;
+using Unity.GrantManager.ApplicantProfile;
 using Unity.GrantManager.Applicants;
 using Unity.GrantManager.ApplicationForms;
 using Unity.GrantManager.Applications;
@@ -54,7 +55,7 @@ public class GrantApplicationAppService(
     IApplicationFormSubmissionRepository applicationFormSubmissionRepository,
     IApplicantRepository applicantRepository,
     IApplicationFormRepository applicationFormRepository,
-    IApplicantAgentRepository applicantAgentRepository,
+    IRepository<ApplicationContact, Guid> applicationContactRepository,
     IApplicantAddressRepository applicantAddressRepository,
     IApplicantSupplierAppService applicantSupplierService,
     IPaymentRequestAppService paymentRequestService,
@@ -171,11 +172,12 @@ public class GrantApplicationAppService(
                 RegionalDistrict = rec.RegionalDistrict,
                 OwnerId = rec.OwnerId,
                 DefaultSiteId = rec.DefaultSiteId,
-                SigningAuthorityFullName = rec.SigningAuthorityFullName,
-                SigningAuthorityTitle = rec.SigningAuthorityTitle,
-                SigningAuthorityEmail = rec.SigningAuthorityEmail,
-                SigningAuthorityBusinessPhone = rec.SigningAuthorityBusinessPhone,
-                SigningAuthorityCellPhone = rec.SigningAuthorityCellPhone,
+                Contact2Type = ApplicantContactRoleOptions.GetLabel(rec.Contact2Type),
+                Contact2Name = rec.Contact2Name,
+                Contact2Title = rec.Contact2Title,
+                Contact2Email = rec.Contact2Email,
+                Contact2BusinessPhone = rec.Contact2BusinessPhone,
+                Contact2CellPhone = rec.Contact2CellPhone,
                 ContractNumber = rec.ContractNumber,
                 ContractExecutionDate = rec.ContractExecutionDate,
                 RiskRanking = rec.RiskRanking,
@@ -223,8 +225,9 @@ public class GrantApplicationAppService(
                 Sector = rec.ApplicantSector,
                 SubSector = rec.ApplicantSubSector,
 
-                // From ApplicantAgent
-                ContactFullName = rec.ContactFullName,
+                // From ApplicationContact (Contact Information)
+                ContactType = ApplicantContactRoleOptions.GetLabel(rec.ContactType),
+                ContactName = rec.ContactName,
                 ContactTitle = rec.ContactTitle,
                 ContactEmail = rec.ContactEmail,
                 ContactBusinessPhone = rec.ContactBusinessPhone,
@@ -354,15 +357,28 @@ public class GrantApplicationAppService(
         appDto.StatusCode = application.ApplicationStatus.StatusCode;
         appDto.Status = application.ApplicationStatus.InternalStatus;
 
-        if (application.ApplicantAgent != null)
+        var contactInfo = await applicationContactRepository.FirstOrDefaultAsync(c =>
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.ContactInformation);
+        if (contactInfo != null)
         {
-            appDto.ContactFullName = application.ApplicantAgent.Name;
+            appDto.ContactName = contactInfo.ContactName;
+            appDto.ContactEmail = contactInfo.ContactEmail;
+            appDto.ContactTitle = contactInfo.ContactTitle;
+            appDto.ContactBusinessPhone = contactInfo.ContactWorkPhone;
+            appDto.ContactCellPhone = contactInfo.ContactMobilePhone;
+        }
+        else if (application.ApplicantAgent != null)
+        {
+            appDto.ContactName = application.ApplicantAgent.Name;
             appDto.ContactEmail = application.ApplicantAgent.Email;
             appDto.ContactTitle = application.ApplicantAgent.Title;
             appDto.ContactBusinessPhone = application.ApplicantAgent.Phone;
             appDto.ContactCellPhone = application.ApplicantAgent.Phone2;
         }
 
+        var contact2 = await applicationContactRepository.FirstOrDefaultAsync(c =>
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2);
+        ApplicationContactDtoMapper.SetContact2(appDto, contact2);
         if (application.Applicant != null)
         {
             appDto.OrganizationName = application.Applicant.OrgName;
@@ -473,7 +489,7 @@ public class GrantApplicationAppService(
         }
 
         await applicationRepository.UpdateAsync(application);
-        return ObjectMapper.Map<Application, GrantApplicationDto>(application);
+        return await MapApplicationWithContact2Async(application);
     }
 
     [Authorize(UnitySelector.Review.AssessmentResults.Update.Default)]
@@ -482,7 +498,7 @@ public class GrantApplicationAppService(
         var application = await applicationRepository.GetAsync(id);
         application.ExternalStatusVisibility = externalStatusVisibility;
         await applicationRepository.UpdateAsync(application);
-        return ObjectMapper.Map<Application, GrantApplicationDto>(application);
+        return await MapApplicationWithContact2Async(application);
     }
 
     private async Task PublishCustomFieldsAsync(Guid applicationId, UpdateProjectInfoDto dto)
@@ -692,7 +708,7 @@ public class GrantApplicationAppService(
 
         await applicationRepository.UpdateAsync(application);
 
-        return ObjectMapper.Map<Application, GrantApplicationDto>(application);
+        return await MapApplicationWithContact2Async(application);
     }
 
     private static void SanitizeProjectInfoDisabledInputs(CreateUpdateProjectInfoDto input, Application application)
@@ -725,7 +741,7 @@ public class GrantApplicationAppService(
         }
 
         await applicationRepository.UpdateAsync(application);
-        return ObjectMapper.Map<Application, GrantApplicationDto>(application);
+        return await MapApplicationWithContact2Async(application);
     }
 
     private static void ApplyExplicitNulls(PartialUpdateDto<UpdateProjectInfoDto> input, Application application)
@@ -854,7 +870,7 @@ public class GrantApplicationAppService(
         }
 
         await applicationRepository.UpdateAsync(application);
-        return ObjectMapper.Map<Application, GrantApplicationDto>(application);
+        return await MapApplicationWithContact2Async(application);
     }
 
     /// <summary>
@@ -881,36 +897,6 @@ public class GrantApplicationAppService(
                 await applicantSupplierService.UpdateApplicantSupplierNumberAsync(application.ApplicantId, supplierNumber, applicationId);
             }
         }
-    }
-
-    protected internal async Task<ApplicantAgent?> CreateOrUpdateApplicantAgentAsync(Application application, ContactInfoDto? input)
-    {
-        if (input == null
-            || !await AuthorizationService.IsGrantedAnyAsync(UnitySelector.Applicant.Contact.Create, UnitySelector.Applicant.Contact.Update))
-        {
-            return null;
-        }
-
-        var applicantAgent = await applicantAgentRepository
-            .FirstOrDefaultAsync(a => a.ApplicantId == application.ApplicantId)
-            ?? new ApplicantAgent
-            {
-                ApplicantId = application.ApplicantId,
-                ApplicationId = application.Id
-            };
-
-        applicantAgent.Name = input.Name ?? string.Empty;
-        applicantAgent.Phone = input.Phone ?? string.Empty;
-        applicantAgent.Phone2 = input.Phone2 ?? string.Empty;
-        applicantAgent.Email = input.Email ?? string.Empty;
-        applicantAgent.Title = input.Title ?? string.Empty;
-
-        if (applicantAgent.Id == Guid.Empty)
-        {
-            return await applicantAgentRepository.InsertAsync(applicantAgent);
-        }
-
-        return await applicantAgentRepository.UpdateAsync(applicantAgent);
     }
 
     protected virtual async Task PublishCustomFieldUpdatesAsync(Guid applicationId,
@@ -1037,6 +1023,31 @@ public class GrantApplicationAppService(
         }
     }
 
+    private async Task<GrantApplicationDto> MapApplicationWithContact2Async(Application application)
+    {
+        var result = ObjectMapper.Map<Application, GrantApplicationDto>(application);
+        var contact = await applicationContactRepository.FirstOrDefaultAsync(c =>
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2);
+        ApplicationContactDtoMapper.SetContact2(result, contact);
+        return result;
+    }
+
+    private async Task PopulateContact2Async(List<GrantApplicationDto> applications)
+    {
+        if (applications.Count == 0) return;
+
+        var ids = applications.Select(application => application.Id).ToList();
+        var contacts = await applicationContactRepository.GetListAsync(c =>
+            ids.Contains(c.ApplicationId) && c.ContactType == ApplicationContactOptionList.Contact2);
+        var byApplication = contacts.GroupBy(contact => contact.ApplicationId)
+            .ToDictionary(group => group.Key, group => group.First());
+        foreach (var application in applications)
+        {
+            byApplication.TryGetValue(application.Id, out var contact);
+            ApplicationContactDtoMapper.SetContact2(application, contact);
+        }
+    }
+
     public async Task<List<GrantApplicationDto>> GetApplicationListAsync(List<Guid> applicationIds)
     {
         var applications = await
@@ -1045,7 +1056,9 @@ public class GrantApplicationAppService(
             .Where(s => applicationIds.Contains(s.Id))
             .ToListAsync();
 
-        return ObjectMapper.Map<List<Application>, List<GrantApplicationDto>>(applications);
+        var results = ObjectMapper.Map<List<Application>, List<GrantApplicationDto>>(applications);
+        await PopulateContact2Async(results);
+        return results;
     }
 
     public async Task<IList<GrantApplicationDto>> GetApplicationDetailsListAsync(List<Guid> applicationIds)
@@ -1082,6 +1095,7 @@ public class GrantApplicationAppService(
             appDtos.Add(appDto);
         }
 
+        await PopulateContact2Async(appDtos);
         return [.. appDtos];
     }
 
@@ -1239,7 +1253,7 @@ public class GrantApplicationAppService(
                 ApplicationStatusId = onboardingApplication.ApplicationStatusId
             };
             await PublishApplicationChangedEventAfterCommitAsync(applicationChangedEvent, unitOfWorkManager);
-            return ObjectMapper.Map<Application, GrantApplicationDto>(onboardingApplication);
+            return await MapApplicationWithContact2Async(onboardingApplication);
         }
 
         // AUTHORIZATION HANDLING
@@ -1268,7 +1282,7 @@ public class GrantApplicationAppService(
             unitOfWorkManager
         );
 
-        return ObjectMapper.Map<Application, GrantApplicationDto>(application);
+        return await MapApplicationWithContact2Async(application);
     }
 
     private Task PublishApplicationChangedEventAfterCommitAsync(

@@ -797,11 +797,11 @@ function getDeclineRationaleColumn(columnIndex) {
     };
 }
 
-function getContactFullNameColumn(columnIndex) {
+function getContactNameColumn(columnIndex) {
     return {
         title: 'Contact Full Name',
-        name: 'contactFullName',
-        data: 'contactFullName',
+        name: 'contactName',
+        data: 'contactName',
         className: 'data-table-header',
         render: function (data) {
             return data ?? '';
@@ -875,11 +875,11 @@ function getSectorSubSectorIndustryDescColumn(columnIndex) {
     };
 }
 
-function getSigningAuthorityFullNameColumn(columnIndex) {
+function getContact2NameColumn(columnIndex) {
     return {
-        title: 'Signing Authority Full Name',
-        name: 'signingAuthorityFullName',
-        data: 'signingAuthorityFullName',
+        title: 'Contact 2 Name',
+        name: 'contact2Name',
+        data: 'contact2Name',
         className: 'data-table-header',
         render: function (data) {
             return data ?? '';
@@ -888,11 +888,11 @@ function getSigningAuthorityFullNameColumn(columnIndex) {
     };
 }
 
-function getSigningAuthorityTitleColumn(columnIndex) {
+function getContact2TitleColumn(columnIndex) {
     return {
-        title: 'Signing Authority Title',
-        name: 'signingAuthorityTitle',
-        data: 'signingAuthorityTitle',
+        title: 'Contact 2 Title',
+        name: 'contact2Title',
+        data: 'contact2Title',
         className: 'data-table-header',
         render: function (data) {
             return data ?? '';
@@ -901,11 +901,11 @@ function getSigningAuthorityTitleColumn(columnIndex) {
     };
 }
 
-function getSigningAuthorityEmailColumn(columnIndex) {
+function getContact2EmailColumn(columnIndex) {
     return {
-        title: 'Signing Authority Email',
-        name: 'signingAuthorityEmail',
-        data: 'signingAuthorityEmail',
+        title: 'Contact 2 Email',
+        name: 'contact2Email',
+        data: 'contact2Email',
         className: 'data-table-header',
         render: function (data) {
             return data ?? '';
@@ -914,11 +914,11 @@ function getSigningAuthorityEmailColumn(columnIndex) {
     };
 }
 
-function getSigningAuthorityBusinessPhoneColumn(columnIndex) {
+function getContact2BusinessPhoneColumn(columnIndex) {
     return {
-        title: 'Signing Authority Business Phone',
-        name: 'signingAuthorityBusinessPhone',
-        data: 'signingAuthorityBusinessPhone',
+        title: 'Contact 2 Business Phone',
+        name: 'contact2BusinessPhone',
+        data: 'contact2BusinessPhone',
         className: 'data-table-header',
         render: function (data) {
             return data ?? '';
@@ -927,11 +927,11 @@ function getSigningAuthorityBusinessPhoneColumn(columnIndex) {
     };
 }
 
-function getSigningAuthorityCellPhoneColumn(columnIndex) {
+function getContact2CellPhoneColumn(columnIndex) {
     return {
-        title: 'Signing Authority Cell Phone',
-        name: 'signingAuthorityCellPhone',
-        data: 'signingAuthorityCellPhone',
+        title: 'Contact 2 Cell Phone',
+        name: 'contact2CellPhone',
+        data: 'contact2CellPhone',
         className: 'data-table-header',
         render: function (data) {
             return data ?? '';
@@ -1122,17 +1122,17 @@ function getColumns(formatter, l) {
         getBusinessNumberColumn(columnIndex++, l),
         getDueDiligenceStatusColumn(columnIndex++),
         getDeclineRationaleColumn(columnIndex++),
-        getContactFullNameColumn(columnIndex++),
+        getContactNameColumn(columnIndex++),
         getContactTitleColumn(columnIndex++),
         getContactEmailColumn(columnIndex++),
         getContactBusinessPhoneColumn(columnIndex++),
         getContactCellPhoneColumn(columnIndex++),
         getSectorSubSectorIndustryDescColumn(columnIndex++),
-        getSigningAuthorityFullNameColumn(columnIndex++),
-        getSigningAuthorityTitleColumn(columnIndex++),
-        getSigningAuthorityEmailColumn(columnIndex++),
-        getSigningAuthorityBusinessPhoneColumn(columnIndex++),
-        getSigningAuthorityCellPhoneColumn(columnIndex++),
+        getContact2NameColumn(columnIndex++),
+        getContact2TitleColumn(columnIndex++),
+        getContact2EmailColumn(columnIndex++),
+        getContact2BusinessPhoneColumn(columnIndex++),
+        getContact2CellPhoneColumn(columnIndex++),
         getPlaceColumn(columnIndex++),
         getRiskRankingColumn(columnIndex++),
         getNotesColumn(columnIndex++),
@@ -1214,6 +1214,14 @@ $(function () {
         dt: $('#ApplicantSubmissionsTable'),
         defaultVisibleColumns: defaultVisibleColumns,
         listColumns: listColumns,
+        savedColumnNameAliases: {
+            contact2FullName: 'contact2Name',
+            signingAuthorityFullName: 'contact2Name',
+            signingAuthorityTitle: 'contact2Title',
+            signingAuthorityEmail: 'contact2Email',
+            signingAuthorityBusinessPhone: 'contact2BusinessPhone',
+            signingAuthorityCellPhone: 'contact2CellPhone'
+        },
         maxRowsPerPage: 10,
         defaultSortColumn: defaultSortOrderColumn,
         dataEndpoint: mockDataService.getList,

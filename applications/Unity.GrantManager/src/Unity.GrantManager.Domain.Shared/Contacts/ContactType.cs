@@ -8,8 +8,8 @@ public static class ContactTypes
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum ApplicantContactTypes
     {
-        [Display(Name = "Signing Authority")]
-        SIGNING_AUTHORITY,
+        [Display(Name = "Contact 2")]
+        CONTACT2,
 
         [Display(Name = "Contact Person")]
         CONTACT_PERSON,

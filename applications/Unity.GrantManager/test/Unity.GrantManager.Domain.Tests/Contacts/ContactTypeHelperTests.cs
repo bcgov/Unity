@@ -33,15 +33,15 @@ namespace Unity.GrantManager.Domain.Tests.Contacts
         }
 
         [Fact]
-        public void GetApplicantContactTypes_ContainsSigningAuthority()
+        public void GetApplicantContactTypes_ContainsContact2()
         {
             // Act
             var result = ContactTypeHelper.GetApplicantContactTypes();
 
             // Assert
-            var signingAuthority = result.Find(x => x.Value == "SIGNING_AUTHORITY");
-            Assert.NotNull(signingAuthority);
-            Assert.Equal("Signing Authority", signingAuthority.Display);
+            var contact2 = result.Find(x => x.Value == "CONTACT2");
+            Assert.NotNull(contact2);
+            Assert.Equal("Contact 2", contact2.Display);
         }
 
         [Fact]
@@ -63,7 +63,7 @@ namespace Unity.GrantManager.Domain.Tests.Contacts
             var result = ContactTypeHelper.GetApplicantContactTypes();
 
             // Assert
-            Assert.Contains(result, x => x.Value == "SIGNING_AUTHORITY");
+            Assert.Contains(result, x => x.Value == "CONTACT2");
             Assert.Contains(result, x => x.Value == "CONTACT_PERSON");
             Assert.Contains(result, x => x.Value == "OFFICER");
             Assert.Contains(result, x => x.Value == "SUBMITTER");
@@ -80,7 +80,7 @@ namespace Unity.GrantManager.Domain.Tests.Contacts
             // Assert
             var expectedDisplayNames = new[]
             {
-                "Signing Authority",
+                "Contact 2",
                 "Contact Person",
                 "Officer",
                 "Submitter",
