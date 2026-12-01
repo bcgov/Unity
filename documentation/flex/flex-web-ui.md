@@ -8,7 +8,7 @@
 - **`ScoresheetConfiguration/Index.cshtml(.cs)`** + modals `ScoresheetModal`, `SectionModal`, `QuestionModal`, `CloneScoresheetModal`, `PublishScoresheetModal` — the equivalent builder for scoresheets → sections → questions.
 - **`Components/DataGrid/`** (`DataGridReadService`, `DataGridWriteService`, `EditDataRowModal`) — supports the `DataGrid` custom-field type (a repeating-row grid field).
 
-These Razor Pages are hosted **inside** the main app's Configuration Management screen, not as a standalone area: `Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.cshtml` + `ScoresheetConfiguration.js` embed/link to them. `ConfigurationManagement/Index.cshtml.cs` requires `UnitySettingManagementPermissions.UserInterface` and computes per-section visibility flags — `ShowCustomFields` and `ShowScoresheets` both resolve to `await featureChecker.IsEnabledAsync("Unity.Flex")`.
+These Razor Pages are hosted **inside** the main app's Configuration Management screen, not as a standalone area: `Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.cshtml` + `ScoresheetConfiguration.js` embed/link to them. `ConfigurationManagement/Index.cshtml.cs` requires the `AnySettingManagementPermission` policy (any permission in the `SettingManagement` permission group, labelled "Tenant Management", see `SettingManagementAccessChecker`) and computes per-section visibility flags — `ShowCustomFields` and `ShowScoresheets` both resolve to `await featureChecker.IsEnabledAsync("Unity.Flex")`.
 
 ## Runtime/fill-in side — rendering and capturing instance data
 
@@ -33,7 +33,7 @@ Flex has **no permission definitions of its own** — `FlexMenus.cs` is an empty
 
 | Layer | Gate |
 |---|---|
-| Configuration Management page (builders) | Host permission `UnitySettingManagementPermissions.UserInterface` |
+| Configuration Management page (builders) | Host policy `AnySettingManagementPermission`: any permission in the `SettingManagement` permission group, labelled "Tenant Management" |
 | Custom Fields / Scoresheets sections within it | ABP tenant feature `"Unity.Flex"` |
 | Reporting sync app services (IT tooling) | `[Authorize(IdentityConsts.ITAdminPolicyName)]` |
 | Everything else in the Flex module | No explicit `[Authorize]` — relies on the caller (host app service or Razor Page) already having checked the relevant host permission |

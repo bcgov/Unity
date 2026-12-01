@@ -83,6 +83,7 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             grantApplicationPermissionsGroup.AddApplication_Custom_Permissions();
 
             var settingManagement = context.GetGroup(SettingManagementPermissions.GroupName);
+            settingManagement.DisplayName = L("Permission:SettingManagement");
             settingManagement.AddPermission(UnitySettingManagementPermissions.UserInterface, L("Permission:UnitySettingManagementPermissions.UserInterface"));
             settingManagement.AddPermission(UnitySettingManagementPermissions.ConfigurePayments, L("Permission:UnitySettingManagementPermissions.ConfigurePayments"));
             settingManagement.AddPermission(UnitySettingManagementPermissions.EditProgramDetails, L("Permission:UnitySettingManagementPermissions.EditProgramDetails"));

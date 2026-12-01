@@ -183,7 +183,7 @@
     "Permission:Metabase.Access": "Metabase access",
     "Permission:GrantApplicationManagement.Approvals.BulkApplicationApproval": "Bulk Application Approval",
     "Permission:GrantApplicationManagement.AIReporting.Default": "AI Reporting",
-    "Permission:SettingManagement": "Setting Management",
+    "Permission:SettingManagement": "Tenant Management",
 
     "ApplicationForms": "Forms",
     "ApplicationForms:Description": "Description",
