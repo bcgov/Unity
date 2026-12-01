@@ -87,7 +87,7 @@ jobs:
             --logger "trx;LogFileName=${NAME}.trx" \
             --results-directory "$GITHUB_WORKSPACE/TestResults"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: test-output-${{ strategy.job-index }}
           path: TestResults/
@@ -103,7 +103,7 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts/
       - name: Install ReportGenerator
@@ -139,7 +139,7 @@ jobs:
           echo "failed=$FAILED" >> $GITHUB_OUTPUT
           echo "skipped=$SKIPPED" >> $GITHUB_OUTPUT
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: merged-test-results
           path: merged/
@@ -153,7 +153,7 @@ jobs:
             echo "badge=![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen)" >> $GITHUB_OUTPUT
           fi
       - name: Post PR Comment
-        uses: peter-evans/create-or-update-comment@v4
+        uses: peter-evans/create-or-update-comment@v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body: |
