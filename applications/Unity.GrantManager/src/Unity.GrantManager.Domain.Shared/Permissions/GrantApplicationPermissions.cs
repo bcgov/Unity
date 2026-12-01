@@ -53,12 +53,6 @@ namespace Unity.GrantManager.Permissions
             public const string DeferAfterApproval = Default + ".DeferAfterApproval";
         }
 
-        public static class Comments
-        {
-            public const string Default = GroupName + ".Comments";
-            public const string Add = Default + ".Add";
-        }
-
         public static class ApplicantInfo
         {
             public const string Default = GroupName + ".ApplicantInfo";

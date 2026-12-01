@@ -63,10 +63,6 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             statusVisibilityPermissions.AddUnityChild(UnitySelector.Application.Status.Unpublish);
             statusVisibilityPermissions.AddUnityChild(UnitySelector.Application.Status.BulkPublish);
 
-            // Comments
-            var appCommentPermissions = grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.Comments.Default, L("Permission:GrantApplicationManagement.Comments.Default"));
-            appCommentPermissions.AddChild(GrantApplicationPermissions.Comments.Add, L("Permission:GrantApplicationManagement.Comments.Add"));
-
             //-- REVIEW & ASSESSMENT PERMISSIONS
             grantApplicationPermissionsGroup.AddApplication_ReviewAndAssessment_Permissions();
 

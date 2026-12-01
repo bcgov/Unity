@@ -190,7 +190,6 @@ namespace Unity.GrantManager.Permissions
                     .. ApplicationAccess_CommonPermissions,
                     GrantApplicationPermissions.Reviews.StartInitial,
                     GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
                     GrantManagerPermissions.Organizations.Default,
                     GrantManagerPermissions.Organizations.ManageProfiles,
                     IdentitySeedPermissions.Users.Default,
@@ -235,7 +234,6 @@ namespace Unity.GrantManager.Permissions
                     .. ApplicationAccess_CommonPermissions,
                     GrantApplicationPermissions.Reviews.StartInitial,
                     GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
@@ -253,7 +251,6 @@ namespace Unity.GrantManager.Permissions
                     .. ApplicationAccess_CommonPermissions,
                     GrantApplicationPermissions.Reviews.StartInitial,
                     GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
@@ -272,7 +269,6 @@ namespace Unity.GrantManager.Permissions
                     .. ApplicationAccess_CommonPermissions,
                     GrantApplicationPermissions.Reviews.StartInitial,
                     GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
                     GrantManagerPermissions.Organizations.Default,
                     GrantManagerPermissions.Organizations.ManageProfiles,
                     GrantApplicationPermissions.Approvals.BulkApplicationApproval,
@@ -305,7 +301,6 @@ namespace Unity.GrantManager.Permissions
                     .. ApplicationAccess_CommonPermissions,
                     GrantApplicationPermissions.Approvals.Complete,
                     GrantApplicationPermissions.Approvals.DeferAfterApproval,
-                    GrantApplicationPermissions.Comments.Add,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
