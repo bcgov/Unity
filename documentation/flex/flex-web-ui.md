@@ -8,7 +8,7 @@
 - **`ScoresheetConfiguration/Index.cshtml(.cs)`** + modals `ScoresheetModal`, `SectionModal`, `QuestionModal`, `CloneScoresheetModal`, `PublishScoresheetModal` — the equivalent builder for scoresheets → sections → questions.
 - **`Components/DataGrid/`** (`DataGridReadService`, `DataGridWriteService`, `EditDataRowModal`) — supports the `DataGrid` custom-field type (a repeating-row grid field).
 
-These Razor Pages are hosted **inside** the main app's Configuration Management screen, not as a standalone area: `Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.cshtml` + `ScoresheetConfiguration.js` embed/link to them. `ConfigurationManagement/Index.cshtml.cs` requires the `AnySettingManagementPermission` policy (any permission in the `SettingManagement` permission group, labelled "Tenant Management", see `SettingManagementAccessChecker`) and computes per-section visibility flags — `ShowCustomFields` and `ShowScoresheets` both resolve to `await featureChecker.IsEnabledAsync("Unity.Flex")`.
+These Razor Pages are hosted **inside** the main app's Configuration Management screen, not as a standalone area: `Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.cshtml` + `ScoresheetConfiguration.js` embed/link to them. `ConfigurationManagement/Index.cshtml.cs` requires the `AnySettingManagementPermission` policy (any permission in the `SettingManagement` permission group, labelled "Tenant Management", see `SettingManagementAccessChecker`) and computes per-section visibility flags — `ShowCustomFields` requires the `"Unity.Flex"` feature and the `Flex.Worksheets` permission, `ShowScoresheets` the feature and `Flex.Scoresheets`.
 
 ## Runtime/fill-in side — rendering and capturing instance data
 
@@ -29,13 +29,16 @@ Per type: Text, TextArea, Numeric, Currency, Date, DateTime (via a generic `Defa
 
 ## Permissions and feature gating
 
-Flex has **no permission definitions of its own** — `FlexMenus.cs` is an empty stub with no menu items registered. Access control is entirely delegated to the host application:
+Flex's permissions gate **building** worksheets and scoresheets, not filling them in. `FlexPermissionDefinitionProvider` adds them to the host's `SettingManagement` permission group (labelled "Tenant Management"): `Flex.Worksheets` ("Worksheet", with child `Flex.Worksheets.Delete`, "Delete") and `Flex.Scoresheets` ("Scoresheet"). `FlexMenus.cs` is an empty stub with no menu items registered.
 
 | Layer | Gate |
 |---|---|
-| Configuration Management page (builders) | Host policy `AnySettingManagementPermission`: any permission in the `SettingManagement` permission group, labelled "Tenant Management" |
-| Custom Fields / Scoresheets sections within it | ABP tenant feature `"Unity.Flex"` |
+| Configuration Management page (builders) | Host policy `AnySettingManagementPermission`: any permission in the `SettingManagement` permission group |
+| Custom Fields section within it | ABP tenant feature `"Unity.Flex"` + `Flex.Worksheets` |
+| Scoresheets section within it | ABP tenant feature `"Unity.Flex"` + `Flex.Scoresheets` |
+| Worksheet configuration: `WorksheetAppService` create/edit/clone/publish/archive/resequence/import/export, `WorksheetSectionAppService` and `CustomFieldAppService` mutations, `Pages/WorksheetConfiguration/*` | `[Authorize(FlexPermissions.Worksheets.Default)]`; `WorksheetAppService.DeleteAsync` requires `Flex.Worksheets.Delete` |
+| Scoresheet configuration: `ScoresheetAppService` create/update/clone/delete/order/archive/publish/import/export, `SectionAppService` and `QuestionAppService` mutations, `Pages/ScoresheetConfiguration/*` | `[Authorize(FlexPermissions.Scoresheets.Default)]` |
+| Runtime use: reading definitions (`Get*`), worksheet instances, custom field values, scoresheet instances | Authenticated only — never the configuration permissions, so users filling in worksheets on the application details page or scoring assessments need neither. `FlexConfigurationPermissionTests` pins both lists |
 | Reporting sync app services (IT tooling) | `[Authorize(IdentityConsts.ITAdminPolicyName)]` |
-| Everything else in the Flex module | No explicit `[Authorize]` — relies on the caller (host app service or Razor Page) already having checked the relevant host permission |
 
 A tenant can therefore turn the entire Flex-driven UI off by disabling the `"Unity.Flex"` feature; see [flex-integration.md](flex-integration.md#assessment--scoresheet-scoring) for how the assessment flow falls back to a legacy mechanism in that case.

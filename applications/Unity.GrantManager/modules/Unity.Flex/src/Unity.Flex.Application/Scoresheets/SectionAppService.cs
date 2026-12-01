@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Unity.Flex.Permissions;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,7 +17,8 @@ namespace Unity.Flex.Scoresheets
             return ObjectMapper.Map<ScoresheetSection, ScoresheetSectionDto>(await sectionRepository.GetAsync(id));
         }
 
-        public async Task<ScoresheetSectionDto> UpdateAsync(Guid id, EditSectionDto dto)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task<ScoresheetSectionDto> UpdateAsync(Guid id, EditSectionDto dto)
         {
             (Scoresheet scoresheet, ScoresheetSection section) = await GetScoresheetAndSectionAsync(id);
 
@@ -24,7 +26,8 @@ namespace Unity.Flex.Scoresheets
             return ObjectMapper.Map<ScoresheetSection, ScoresheetSectionDto>(section);
         }
 
-        public async Task DeleteAsync(Guid id)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task DeleteAsync(Guid id)
         {
             await sectionRepository.DeleteAsync(id);
         }

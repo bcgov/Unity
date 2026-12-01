@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Unity.AI.Permissions;
+using Unity.Flex.Permissions;
 using Unity.GrantManager.ApplicantPortal;
 using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Permissions;
@@ -63,8 +64,11 @@ public class IndexModel(
         ShowPaymentSettings = ShowPayments
             && await permissionChecker.IsGrantedAsync(UnitySelector.Payment.Summary.Default);
 
-        ShowCustomFields = await featureChecker.IsEnabledAsync("Unity.Flex");
-        ShowScoresheets = await featureChecker.IsEnabledAsync("Unity.Flex");
+        bool isFlexEnabled = await featureChecker.IsEnabledAsync("Unity.Flex");
+        ShowCustomFields = isFlexEnabled
+            && await permissionChecker.IsGrantedAsync(FlexPermissions.Worksheets.Default);
+        ShowScoresheets = isFlexEnabled
+            && await permissionChecker.IsGrantedAsync(FlexPermissions.Scoresheets.Default);
 
         ShowTags = await permissionChecker.IsGrantedAsync(UnitySelector.SettingManagement.Tags.Default);
 
@@ -74,7 +78,8 @@ public class IndexModel(
         ShowProgramDetails = await permissionChecker.IsGrantedAsync(UnitySettingManagementPermissions.EditProgramDetails);
 
         // Applicant portal statuses and messages are tenant data
-        ShowApplicantPortal = CurrentTenant.Id != null;
+        ShowApplicantPortal = CurrentTenant.Id != null
+            && await permissionChecker.IsGrantedAsync(UnitySettingManagementPermissions.ApplicantPortal);
 
         if (ShowApplicantPortal)
         {

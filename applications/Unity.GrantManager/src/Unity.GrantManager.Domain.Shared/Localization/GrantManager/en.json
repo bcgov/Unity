@@ -474,6 +474,7 @@
     "Permission:UnitySettingManagementPermissions.UserInterface": "Application Tabs",
     "Permission:UnitySettingManagementPermissions.ConfigurePayments": "Configure Payments",
     "Permission:UnitySettingManagementPermissions.EditProgramDetails": "Edit Program Details",
+    "Permission:UnitySettingManagementPermissions.ApplicantPortal": "Applicant Portal",
 
     "Setting:GrantManager.UI.PageTitle": "Application Tabs Configuration",
     "Setting:GrantManager.UI.Tabs.Applicant.Description": "Toggle visibility of the Applicant Info tab for the tenant",
