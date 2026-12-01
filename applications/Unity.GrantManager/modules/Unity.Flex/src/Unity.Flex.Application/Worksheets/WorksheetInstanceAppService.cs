@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Unity.Flex.Domain.WorksheetInstances;
 using Unity.Flex.Domain.Services;
+using Unity.GrantManager.Flex;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 
@@ -31,6 +32,8 @@ namespace Unity.Flex.WorksheetInstances
 
         public virtual async Task UpdateAsync(PersistWorksheetIntanceValuesDto dto)
         {
+            await AuthorizationService.CheckAsync(CustomFieldPermissions.GetUpdatePermission(dto.UiAnchor));
+
             await worksheetsManager.PersistWorksheetData(ObjectMapper.Map<PersistWorksheetIntanceValuesDto, PersistWorksheetIntanceValuesEto>(dto));
         }
 
@@ -68,6 +71,7 @@ namespace Unity.Flex.WorksheetInstances
                 Id = wi.Id,
                 CorrelationId = wi.CorrelationId,
                 WorksheetId = wi.WorksheetId,
+                UiAnchor = wi.UiAnchor,
                 CurrentValue = wi.CurrentValue,
                 CreationTime = wi.CreationTime
             }).ToList();
@@ -84,6 +88,7 @@ namespace Unity.Flex.WorksheetInstances
                 Id = wi.Id,
                 CorrelationId = wi.CorrelationId,
                 WorksheetId = wi.WorksheetId,
+                UiAnchor = wi.UiAnchor,
                 CurrentValue = wi.CurrentValue,
                 CreationTime = wi.CreationTime
             };

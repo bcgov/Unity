@@ -50,6 +50,7 @@ namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
             uint row,
             Guid worksheetInstanceId)
         {
+            await dataGridWriteService.CheckCanEditAsync(valueId, worksheetInstanceId, null);
             await dataGridWriteService.DeleteRowAsync(valueId, row, worksheetInstanceId);
             return new OkObjectResult(new { row, worksheetInstanceId });
         }

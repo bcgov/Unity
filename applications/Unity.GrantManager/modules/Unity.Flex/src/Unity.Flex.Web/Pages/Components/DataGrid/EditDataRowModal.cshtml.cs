@@ -71,6 +71,8 @@ public class EditDataRowModalModel(DataGridWriteService dataGridWriteService,
         string uiAnchor,
         string columnOrder = "")
     {
+        await dataGridWriteService.CheckCanEditAsync(valueId, worksheetInstanceId, uiAnchor);
+
         Row = row;
         ValueId = valueId;
         FieldId = fieldId;
@@ -130,6 +132,8 @@ public class EditDataRowModalModel(DataGridWriteService dataGridWriteService,
 
     public async Task<IActionResult> OnPostAsync()
     {
+        await dataGridWriteService.CheckCanEditAsync(ValueId, WorksheetInstanceId, UiAnchor);
+
         var keyValuePairs = StripDynamicFieldPrefix(GetKeyValuePairs(Request.Form));
         var presentationSettings = new PresentationSettings() { BrowserOffsetMinutes = browserUtils.GetBrowserOffset() };
 

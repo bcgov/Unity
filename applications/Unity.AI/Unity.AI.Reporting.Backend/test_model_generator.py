@@ -236,5 +236,52 @@ class PreviewModelTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.run_query.call_count, 2)
 
 
+class ConfiguredViewsOnlyTests(unittest.TestCase):
+    """A tenant whose Reporting schema holds only Reporting Configuration views
+    (no auto-generated Form-/Worksheet-/Scoresheet- views) is fully discoverable
+    and its form views resolve for SQL building."""
+
+    CONFIGURED = {
+        "applications_v1": "formversion",
+        "assessment_ws": "worksheet",
+        "review_ss": "scoresheet",
+        "all_versions": "formversion_consolidated",
+    }
+
+    def setUp(self):
+        self.gen = DataModelGenerator()
+        self.metadata = {"tables": [
+            {"schema": "Reporting", "name": name, "fields": [{"name": "Col1"}]}
+            for name in self.CONFIGURED
+        ] + [{"schema": "Reporting", "name": "ReportColumnsMaps", "fields": []}]}
+        self.gen.schema = SimpleNamespace(
+            get_metadata=mock.Mock(return_value=self.metadata),
+            get_report_columns_maps_info=mock.Mock(
+                return_value=(set(self.CONFIGURED), dict(self.CONFIGURED))
+            ),
+            batch_check_view_data=mock.Mock(
+                side_effect=lambda names, db_id, tenant_id: {n: True for n in names}
+            ),
+        )
+
+    def test_discovers_every_configured_view_by_correlation_provider(self):
+        views = {v["view_name"]: v for v in self.gen.discover_views(1, "t")}
+
+        self.assertEqual(set(views), set(self.CONFIGURED))
+        self.assertEqual(views["applications_v1"]["source_type"], "form_view")
+        self.assertEqual(views["assessment_ws"]["source_type"], "worksheet_view")
+        self.assertEqual(views["review_ss"]["source_type"], "scoresheet_view")
+        self.assertEqual(views["all_versions"]["source_type"], "other_view")
+        self.assertTrue(all(v["has_labels"] for v in views.values()))
+
+    def test_configured_form_view_resolves_without_form_version_groups(self):
+        groups = self.gen._group_form_versions(self.metadata)
+        versions, base = self.gen._resolve_form_versions("applications_v1", self.metadata, groups)
+
+        self.assertEqual(groups, {})
+        self.assertEqual(versions, ["applications_v1"])
+        self.assertEqual(base, "applications_v1")
+
+
 if __name__ == "__main__":
     unittest.main()

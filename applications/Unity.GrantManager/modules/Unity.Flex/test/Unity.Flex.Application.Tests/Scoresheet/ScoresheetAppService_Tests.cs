@@ -129,5 +129,18 @@ namespace Unity.Flex.Scoresheet
             updatedScoresheet.Id.ShouldBeEquivalentTo(scoresheet.Id);
             updatedScoresheet.Title.ShouldBeEquivalentTo(scoresheetTitle);
         }
+
+        [Fact]
+        public async Task Should_NotSetAutoReportingFields_When_ScoresheetPublished()
+        {
+            var scoresheet = await _scoresheetAppService.CreateAsync(new CreateScoresheetDto { Title = "Publish Scoresheet" });
+
+            await _scoresheetAppService.PublishScoresheetAsync(scoresheet.Id);
+            var publishedScoresheet = await _scoresheetRepository.GetAsync(scoresheet.Id);
+
+            publishedScoresheet.Published.ShouldBeTrue();
+            publishedScoresheet.ReportViewName.ShouldBeNullOrEmpty();
+            publishedScoresheet.ReportKeys.ShouldBeNullOrEmpty();
+        }
     }
 }

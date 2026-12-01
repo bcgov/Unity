@@ -6,7 +6,6 @@ namespace Unity.GrantManager.Reporting
 {
     public interface IFormsReportSyncServiceAppService : IApplicationService
     {
-        Task SyncFormVersionFields(Guid? tenantId);
         Task SyncFormSubmissionData(Guid? tenantId);
     }
 }

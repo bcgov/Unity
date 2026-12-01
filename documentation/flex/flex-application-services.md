@@ -36,7 +36,7 @@ Handlers live in `Unity.Flex.Application/Handlers/`:
 |---|---|---|---|
 | `CreateScoresheetInstanceHandler` | `CreateScoresheetInstanceEto` | Calls `IScoresheetInstanceAppService.CreateAsync` | `GrantApplicationAppService`, when an application's form has a `ScoresheetId` and `Unity.Flex` is enabled — at creation and at resubmission/status-change |
 | `CreateWorksheetInstanceByFieldValuesHandler` | `CreateWorksheetInstanceByFieldValuesEto` | Calls `WorksheetsManager.CreateWorksheetDataByFields`; if the worksheet requires collection (`worksheet.RequiresCollection()`), also calls `worksheetInstance.CollectAsync(...)` | `CustomFieldsIntakeSubmissionMapper`, on CHEFS intake form submission |
-| `PersistWorksheetInstanceValuesHandler` | `PersistWorksheetIntanceValuesEto` | Delegates to `WorksheetsManager.PersistWorksheetData` | `GrantApplicationAppService`, when custom field values are saved from the UI |
+| `PersistWorksheetInstanceValuesHandler` | `PersistWorksheetIntanceValuesEto` | Delegates to `WorksheetsManager.PersistWorksheetData`, unless the current user lacks the custom field edit permission for the event's UI anchor (`CustomFieldPermissions.GetUpdatePermission`) — then it logs a warning and skips the values so the rest of the tab still saves | `GrantApplicationAppService`, `ApplicationApplicantAppService` and `PaymentInfoAppService`, when a built-in tab saves the custom field values shown inside it |
 | `PersistScoresheetInstanceHandler` | `PersistScoresheetInstanceEto` | Loads the `ScoresheetInstance` via repository, finds/creates the matching `Answer`, sets its value via `ValueConverter.Convert`, saves. *(Code comment flags this as tech debt — should go through the app service, not the repository, directly.)* | — |
 | `PersistScoresheetSectionInstanceHandler` | `PersistScoresheetSectionInstanceEto` | Delegates to `ScoresheetsManager.PersistScoresheetData` | `AssessmentScoresheetService`, when an assessor saves a scoresheet section, and when AI-generated scoresheet answers are copied into an assessment |
 
@@ -72,7 +72,7 @@ Two parallel pipelines: one for **field metadata**, one for **instance data**.
 
 ### Reporting sync app services (maintenance/ops tooling)
 
-`IWorksheetReportingFieldsSyncAppService` (`SyncFields`, `SyncData`) and `IScoresheetReportingFieldsSyncAppService` (`SyncQuestions`, `SyncAnswers`) are both `[Authorize(IdentityConsts.ITAdminPolicyName)]`. They iterate all tenants (or one, via an optional `tenantId`) and backfill missing `ReportKeys` / reporting data for published worksheets/scoresheets lacking a `ReportViewName`, gated on the `Unity.Reporting` feature being enabled per tenant. These are ops/support tooling for fixing drift — not part of the live request path.
+`IWorksheetReportingFieldsSyncAppService` (`SyncData`) and `IScoresheetReportingFieldsSyncAppService` (`SyncAnswers`) are both `[Authorize(IdentityConsts.ITAdminPolicyName)]`. They iterate all tenants (or one, via an optional `tenantId`) and regenerate `ReportData` on worksheet/scoresheet instances, gated on the `Unity.Reporting` feature being enabled per tenant. Nothing generates `ReportKeys` or auto views any more; see [reporting-auto-generated-views.md](../reporting/reporting-auto-generated-views.md). These are ops/support tooling for fixing drift — not part of the live request path.
 
 ## Import / export
 
