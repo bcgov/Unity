@@ -476,7 +476,7 @@
 
     "Permission:UnitySettingManagementPermissions.UserInterface": "Application Tabs",
     "Permission:UnitySettingManagementPermissions.ConfigurePayments": "Payments",
-    "Permission:UnitySettingManagementPermissions.EditProgramDetails": "Edit Program Details",
+    "Permission:UnitySettingManagementPermissions.EditProgramDetails": "Program Details",
     "Permission:UnitySettingManagementPermissions.ApplicantPortal": "Applicant Portal",
 
     "Setting:GrantManager.UI.PageTitle": "Application Tabs Configuration",
