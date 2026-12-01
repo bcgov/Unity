@@ -59,7 +59,7 @@
                     }
 
                     <div class="field-content">
-                    <fieldset @(fieldDef?.IsDisabled == true ? "disabled" : "") class="p-0 border-0 m-0">
+                    <fieldset @(fieldDef?.IsDisabled == true || (!Model.CanEdit && field.Type != CustomFieldType.DataGrid) ? "disabled" : "") class="p-0 border-0 m-0">
                         @try
                         {
                             @switch (field.Type)
