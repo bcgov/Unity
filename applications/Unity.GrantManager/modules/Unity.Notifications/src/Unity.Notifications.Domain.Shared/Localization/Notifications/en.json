@@ -43,7 +43,7 @@
     "Permission:Notifications.Email.Applicant.DeleteDraft": "Delete Applicant Email Drafts",
     "Permission:Notifications.Email.Applicant.CancelScheduled": "Cancel Scheduled Applicant Emails",
     "Permission:Notifications.Email.Applicant.SendBulk": "Send Bulk Applicant Emails",
-    "Permission:Notifications.Form.Tab": "Form Notifications Tab",
+    "Permission:Notifications.Form.Tab": "Manage Notifications",
     "Permission:Notifications.Form.Email.Schedule.Create": "Create Form Scheduled Email",
     "Permission:Notifications.Form.Email.Schedule.Delete": "Delete Form Scheduled Email",
     "Permission:Notifications.Form.Email.Schedule.Cancel": "Cancel Form Scheduled Email",

@@ -1,4 +1,6 @@
 ﻿using Unity.GrantManager.Localization;
+using Unity.Notifications.Localization;
+using Unity.Notifications.Permissions;
 using Unity.Reporting.Localization;
 using Unity.Reporting.Permissions;
 using Volo.Abp.Authorization.Permissions;
@@ -32,6 +34,23 @@ public class GrantManagerPermissionDefinitionProvider : PermissionDefinitionProv
             LocalizableString.Create<ReportingResource>("Permission:Reporting.Configuration.Update"));
         reportingPermissions.AddChild(ReportingPermissions.Configuration.Delete,
             LocalizableString.Create<ReportingResource>("Permission:Reporting.Configuration.Delete"));
+
+        // Move notification permissions under the application form permissions to ensure proper hierarchical organization
+        var scheduleNotificationsPermissions = applicationFormPermissions.AddChild(
+                NotificationsPermissions.Email.NotificationsTab,
+                LocalizableString.Create<NotificationsResource>($"Permission:{NotificationsPermissions.Email.NotificationsTab}"));
+
+        scheduleNotificationsPermissions.AddChild(
+            NotificationsPermissions.Email.ScheduleCreate,
+            LocalizableString.Create<NotificationsResource>($"Permission:{NotificationsPermissions.Email.ScheduleCreate}"));
+
+        scheduleNotificationsPermissions.AddChild(
+            NotificationsPermissions.Email.ScheduleCancel,
+            LocalizableString.Create<NotificationsResource>($"Permission:{NotificationsPermissions.Email.ScheduleCancel}"));
+
+        scheduleNotificationsPermissions.AddChild(
+            NotificationsPermissions.Email.ScheduleDelete,
+            LocalizableString.Create<NotificationsResource>($"Permission:{NotificationsPermissions.Email.ScheduleDelete}"));
     }
 
     private static LocalizableString L(string name)
