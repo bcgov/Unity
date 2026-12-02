@@ -162,6 +162,14 @@ This companion function (`Reporting.calculate_scoresheet_total_score(instance_id
 - **SelectList questions**: applies the `numeric_value` from the selected option
 - **Text / TextArea questions**: contributes 0 to the total
 
+Question definitions in `Flex.Questions.Definition` must be JSON objects, not
+JSON strings containing escaped objects. `DefinitionResolver` preserves object
+JSON supplied as a `JsonElement` or an already-serialized string. Apply the tenant
+migration `20261202180000_UnwrapScoresheetQuestionDefinitions` to repair previously
+double-encoded definitions before rendering configuration or calculating scores.
+The migration preserves all object properties, leaves existing objects unchanged,
+and fails explicitly if an encoded definition cannot be decoded to an object.
+
 ---
 
 ## Data Type Mapping
