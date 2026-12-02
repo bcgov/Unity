@@ -1838,7 +1838,8 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
 
                     b.Property<string>("ContactName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("ContactFullName");
 
                     b.Property<string>("ContactMobilePhone")
                         .HasColumnType("text");
