@@ -1,5 +1,5 @@
 ﻿using System.Threading.Tasks;
-using Unity.GrantManager.Permissions;
+using Unity.Modules.Shared;
 using Volo.Abp.SettingManagement;
 using Volo.Abp.SettingManagement.Web.Pages.SettingManagement;
 
@@ -10,7 +10,7 @@ public class ApplicationUiSettingPageContributor : SettingPageContributorBase
     public override Task ConfigureAsync(SettingPageCreationContext context)
     {
         RequiredFeatures(SettingManagementFeatures.Enable);
-        RequiredPermissions(UnitySettingManagementPermissions.UserInterface);        
+        RequiredPermissions(UnitySelector.TenantManagement.Default);
         return Task.CompletedTask;
     }
 }

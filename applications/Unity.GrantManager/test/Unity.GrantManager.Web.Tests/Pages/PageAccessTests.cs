@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -8,7 +6,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
-using Unity.GrantManager.Permissions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.GrantManager.Web.Filters;
 using Unity.GrantManager.Web.Menus;
 using Unity.GrantManager.Web.Pages.Account;
@@ -92,7 +91,7 @@ public class PageAccessTests
     [Fact]
     public async Task Login_WithOnlyConfigurationAccess_ShouldOpenConfiguration()
     {
-        _permissions.IsGrantedAsync(UnitySettingManagementPermissions.UserInterface).Returns(true);
+        _permissions.IsGrantedAsync(UnitySelector.TenantManagement.Default).Returns(true);
 
         (await CreateNavigation().GetLandingPageAsync()).ShouldBe("/ConfigurationManagement");
     }

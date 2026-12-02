@@ -19,7 +19,7 @@ using Volo.Abp.Features;
 
 namespace Unity.GrantManager.Web.Pages.ConfigurationManagement;
 
-[Authorize(UnitySettingManagementPermissions.UserInterface)]
+[Authorize(UnitySelector.TenantManagement.Default)]
 public class IndexModel(
     IPaymentConfigurationAppService paymentConfigurationAppService,
     IApplicationStatusService applicationStatusService,

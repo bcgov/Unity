@@ -274,6 +274,11 @@ public static partial class UnitySelector
         }
     }
 
+    public static partial class TenantManagement
+    {
+        public const string Default = "Unity.GrantManager.TenantManagement";
+    }
+
     public static partial class SettingManagement
     {
         public static class Tags

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Unity.GrantManager.Permissions;
+using Unity.Modules.Shared;
 using Unity.Modules.Shared.Permissions;
 using Unity.Payments.Web.Menus;
 using Unity.TenantManagement.Web.Navigation;
@@ -57,7 +57,7 @@ public class UserNavigationService(
         }
 
         // Configuration is available from the toolbar rather than the main navigation.
-        return await permissionChecker.IsGrantedAsync(UnitySettingManagementPermissions.UserInterface)
+        return await permissionChecker.IsGrantedAsync(UnitySelector.TenantManagement.Default)
             ? "/ConfigurationManagement"
             : null;
     }

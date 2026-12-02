@@ -199,6 +199,7 @@ namespace Unity.GrantManager.Permissions
                     GrantManagerPermissions.ApplicationForms.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
 
+                    UnitySelector.TenantManagement.Default,
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
@@ -270,6 +271,7 @@ namespace Unity.GrantManager.Permissions
                     GrantApplicationPermissions.Approvals.BulkApplicationApproval,
                     GrantApplicationPermissions.Approvals.DeferAfterApproval,
 
+                    UnitySelector.TenantManagement.Default,
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
@@ -319,7 +321,7 @@ namespace Unity.GrantManager.Permissions
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
 
-
+                    UnitySelector.TenantManagement.Default,
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
