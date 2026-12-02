@@ -5,12 +5,6 @@ public static class GrantManagerPermissions
 {
     public const string GroupName = "GrantManagerManagement";
 
-    public static class Organizations
-    {
-        public const string Default = GroupName + ".Organizations";
-        public const string ManageProfiles = Default + ".ManageProfiles";
-    }
-
     public static class Intakes
     {
         public const string Default = GroupName + ".Intakes";
@@ -20,6 +14,7 @@ public static class GrantManagerPermissions
     public static class ApplicationForms
     {
         public const string Default = GroupName + ".ApplicationForms";
+        public const string UserInterface = Default + ".UserInterface";
         public const string Delete = Default + ".Delete";
     }
 
@@ -27,12 +22,6 @@ public static class GrantManagerPermissions
     {
         public const string Default = GroupName + ".Endpoints";
         public const string ManageEndpoints = Default + ".ManageEndpoints";
-    }
-
-    public static class NotificationScheduler
-    {
-        public const string Default = GroupName + ".NotificationScheduler";
-        public const string ManageSchedules = Default + ".ManageSchedules";
     }
 
     /// <summary>

@@ -15,22 +15,6 @@ public class NotificationsPermissionDefinitionProvider : PermissionDefinitionPro
 
         notificationsPermissionsGroup.AddNotifications_Email_Permissions();
 
-        var scheduleNotificationsPermissions = notificationsPermissionsGroup.AddPermission(
-                NotificationsPermissions.Email.NotificationsTab,
-                L($"Permission:{NotificationsPermissions.Email.NotificationsTab}"));
-
-        scheduleNotificationsPermissions.AddChild(
-            NotificationsPermissions.Email.ScheduleCreate,
-            L($"Permission:{NotificationsPermissions.Email.ScheduleCreate}"));
-
-        scheduleNotificationsPermissions.AddChild(
-            NotificationsPermissions.Email.ScheduleCancel,
-            L($"Permission:{NotificationsPermissions.Email.ScheduleCancel}"));
-
-        scheduleNotificationsPermissions.AddChild(
-            NotificationsPermissions.Email.ScheduleDelete,
-            L($"Permission:{NotificationsPermissions.Email.ScheduleDelete}"));
-
         var settingManagement = context.GetGroup(SettingManagementPermissions.GroupName);
         var notificationSettings = settingManagement.AddPermission(NotificationsPermissions.Settings, L("Permission:NotificationsPermissions.Settings"));
 
