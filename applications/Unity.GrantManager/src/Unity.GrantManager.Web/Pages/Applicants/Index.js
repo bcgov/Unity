@@ -68,9 +68,7 @@ $(function () {
             getStartedOperatingDateColumn(columnIndex++),
             getIsDuplicatedColumn(columnIndex++),            
             getCreationTimeColumn(columnIndex++),
-            getLastModificationTimeColumn(columnIndex++),
-            getContactTypeColumn(columnIndex++),
-            getContactIsPrimaryColumn(columnIndex++)
+            getLastModificationTimeColumn(columnIndex++)
         ];
         
         // Map columns with targets and orderData, but exclude select column from orderData
@@ -415,35 +413,6 @@ $(function () {
         }
     }
 
-    function getContactTypeColumn(columnIndex) {
-        return {
-            title: 'Contact Type',
-            data: 'contactType',
-            name: 'contactType',
-            className: 'data-table-header',
-            visible: false,
-            render: function (data, type) {
-                const value = data ?? '';
-                return type === 'display' ? dtTextRenderer.display(value) : value;
-            },
-            index: columnIndex
-        }
-    }
-
-    function getContactIsPrimaryColumn(columnIndex) {
-        return {
-            title: 'Is Primary',
-            data: 'contactIsPrimary',
-            name: 'contactIsPrimary',
-            className: 'data-table-header',
-            visible: false,
-            render: function (data) {
-                return convertToYesNo(data);
-            },
-            index: columnIndex
-        }
-    }
-
     // For stateRestore label in modal
     let languageSetValues = {
         buttons: {
@@ -620,6 +589,13 @@ $(function () {
         fixedHeaders: true,
         dataTableName: 'ApplicantsTable',
         dynamicButtonContainerId: 'dynamicButtonContainerId',
+        onStateLoadParams: function (settings, data) {
+            if (Array.isArray(data?.order)) {
+                data.order = data.order.filter(([column]) =>
+                    column !== 'contactType' && column !== 'contactIsPrimary'
+                    && (typeof column !== 'number' || column < settings.aoColumns.length));
+            }
+        },
         // Add state handling to validate and clear corrupted states
         stateSaveCallback: function(settings, data) {
             try {

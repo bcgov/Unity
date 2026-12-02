@@ -237,29 +237,6 @@ namespace Unity.GrantManager.Repositories
                 .ToListAsync();
 
             var dbContext = await GetDbContextAsync();
-            var applicantIds = records.Select(record => record.Id).ToList();
-            if (applicantIds.Count > 0)
-            {
-                var contactLinks = await dbContext.ContactLinks
-                    .AsNoTracking()
-                    .Where(link => link.RelatedEntityType == "Applicant"
-                        && link.IsActive && applicantIds.Contains(link.RelatedEntityId))
-                    .GroupBy(link => link.RelatedEntityId)
-                    .Select(group => group.OrderBy(link => link.CreationTime).ThenBy(link => link.Id)
-                        .Select(link => new { link.RelatedEntityId, link.Role, link.IsPrimary })
-                        .First())
-                    .ToDictionaryAsync(link => link.RelatedEntityId);
-
-                foreach (var record in records)
-                {
-                    if (contactLinks.TryGetValue(record.Id, out var link))
-                    {
-                        record.ContactType = link.Role;
-                        record.ContactIsPrimary = link.IsPrimary;
-                    }
-                }
-            }
-
             var supplierIds = records
                 .Where(record => record.SupplierId.HasValue)
                 .Select(record => record.SupplierId!.Value)

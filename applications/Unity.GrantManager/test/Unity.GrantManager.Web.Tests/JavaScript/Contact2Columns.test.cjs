@@ -210,21 +210,10 @@ test('Grant Applications offers contact type columns that refresh their data', (
     }
 });
 
-test('Applicants offers contact type and primary columns', () => {
+test('Applicants does not offer contact type and primary columns', () => {
     const options = applicantsOptions();
-    const type = options.listColumns.find(column => column.name === 'contactType');
-    const primary = options.listColumns.find(column => column.name === 'contactIsPrimary');
-    assert.equal(type.title, 'Contact Type');
-    assert.equal(type.data, 'contactType');
-    assert.equal(type.render('Primary Contact', 'display'), 'escaped:Primary Contact');
-    assert.equal(type.render('Primary Contact', 'filter'), 'Primary Contact');
-    assert.equal(primary.title, 'Is Primary');
-    assert.equal(primary.data, 'contactIsPrimary');
-    assert.equal(primary.render(true), 'Yes');
-    assert.equal(primary.render(false), 'No');
-    assert.equal(primary.render(null), '');
-    assert.equal(options.defaultVisibleColumns.includes(type.name), false);
-    assert.equal(options.defaultVisibleColumns.includes(primary.name), false);
+    assert.equal(options.listColumns.some(column => column.name === 'contactType'), false);
+    assert.equal(options.listColumns.some(column => column.name === 'contactIsPrimary'), false);
 });
 
 test('Applicant submissions column options display Contact 2 fields', () => {
@@ -265,25 +254,25 @@ function loadSavedColumnState(options, savedColumns, order = [], liveColumns = e
     const state = { columns: savedColumns, order };
     configuration.stateLoadParams({
         aoColumns: liveColumns,
-        oInit: {}
+        oInit: { onStateLoadParams: options.onStateLoadParams }
     }, state);
     return state;
 }
 
-test('Applicants keeps existing saved columns when contact columns are added', () => {
+test('Applicants restores saved views after contact columns are removed', () => {
     const options = applicantsOptions();
     const state = loadSavedColumnState(options, [
-        { name: 'applicantName', visible: true, search: { search: 'example' } }
-    ], [[1, 'asc']], [
-        { name: 'applicantName', bVisible: true },
-        { name: 'contactType', bVisible: false },
-        { name: 'contactIsPrimary', bVisible: false }
+        { name: 'applicantName', visible: true, search: { search: 'example' } },
+        { name: 'contactType', visible: true },
+        { name: 'contactIsPrimary', visible: true }
+    ], [[0, 'asc'], [1, 'desc'], ['contactIsPrimary', 'asc']], [
+        { name: 'applicantName', bVisible: true }
     ]);
+    assert.equal(state.columns.length, 1);
     assert.equal(state.columns[0].visible, true);
     assert.equal(state.columns[0].search.search, 'example');
-    assert.equal(state.columns[1].visible, false);
-    assert.equal(state.columns[2].visible, false);
-    assert.equal(state.order[0][0], 1);
+    assert.equal(state.order.length, 1);
+    assert.equal(state.order[0][0], 0);
 });
 
 for (const [label, getOptions] of [

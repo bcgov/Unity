@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Unity.GrantManager.ApplicantProfile;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Intakes;
@@ -850,8 +849,6 @@ public class ApplicantAppService(IApplicantRepository applicantRepository,
                 SupplierNumber = applicant.SupplierNumber,
                 SupplierName = applicant.SupplierName,
                 SupplierStatus = applicant.SupplierStatus,
-                ContactType = ApplicantContactRoleOptions.GetLabel(applicant.ContactType),
-                ContactIsPrimary = applicant.ContactIsPrimary,
         }).ToList();
         // Use items.Count while client side datatables are used. When going to server
         // side actually query the correct amount with paging enabled.
