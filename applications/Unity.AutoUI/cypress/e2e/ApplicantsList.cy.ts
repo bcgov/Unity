@@ -3,11 +3,22 @@
 import { loginIfNeeded } from "../support/auth";
 import { NavigationPage } from "../pages/NavigationPage";
 
-describe("Applicants list", () => {
+describe("Applicants list", { retries: 0 }, () => {
   const navigation = new NavigationPage();
   const table = "#ApplicantsTable";
   const rows = `${table} tbody tr`;
   const checkboxes = `${rows} .checkbox-select.chkbox`;
+
+  function clearSelectedRows(remaining: number): void {
+    if (remaining === 0) return;
+    cy.get("body").then(($body) => {
+      if ($body.find(`${checkboxes}:checked`).length > 0) {
+        cy.get(`${checkboxes}:checked`).first().uncheck({ force: true });
+        clearSelectedRows(remaining - 1);
+      }
+    });
+  }
+
   const columnLabels = [
     "Applicant Name", "Applicant ID", "Organization Name", "Organization Number",
     "Organization Status", "Organization Type", "Status", "Red-Stop",
@@ -101,7 +112,12 @@ describe("Applicants list", () => {
       }
     });
 
-    cy.get(".select-all-applicants").first().uncheck({ force: true });
+    clearSelectedRows(3);
+    cy.get(`${checkboxes}:checked`).should("not.exist");
+    cy.window().should((win) => {
+      const selected = (win as any).jQuery(table).DataTable().rows({ selected: true }).count();
+      expect(selected, "selected applicant rows").to.eq(0);
+    });
     cy.get("#openApplicant").should("have.class", unavailable);
     cy.get("#mergeApplicants").should("have.class", "d-none");
   });
@@ -132,18 +148,27 @@ describe("Applicants list", () => {
   });
 
   it("filters by an applicant shown in the current environment", () => {
-    cy.get(`${rows} a[href^="/GrantApplicants/Details?ApplicantId="]`)
-      .first()
-      .invoke("text")
-      .then((name) => {
-        const searchTerm = name.trim();
-        expect(searchTerm, "applicant name to search").not.to.be.empty;
-        cy.get("#search").should("be.visible").clear().type(searchTerm);
-        cy.get(rows).should("have.length.at.least", 1);
-        cy.get(rows).first().should("contain.text", searchTerm);
-        cy.get("#search").clear();
-        cy.get(rows).should("have.length.at.least", 2);
-      });
+    cy.get(rows).then(($initialRows) => {
+      const initialCount = $initialRows.length;
+      const noMatch = `cypress-no-applicant-${Date.now()}`;
+      expect($initialRows.text(), "no-match query absent from displayed applicants").not.to.include(noMatch);
+      cy.get(`${rows} a[href^="/GrantApplicants/Details?ApplicantId="]`)
+        .first().invoke("text").then((name) => {
+          const searchTerm = name.trim();
+          expect(searchTerm, "applicant name to search").not.to.be.empty;
+          cy.get("#search").should("be.visible").clear().type(searchTerm);
+          cy.get(rows).should("have.length.at.least", 1);
+          cy.get(rows).first().should("contain.text", searchTerm);
+          cy.get("#search").clear().type(noMatch);
+          cy.window().should((win) => {
+            const filtered = (win as any).jQuery(table).DataTable().rows({ search: "applied" }).count();
+            expect(filtered, "no applicants match the search").to.eq(0);
+          });
+          cy.get(`${rows} .dt-empty`).should("exist");
+          cy.get("#search").clear();
+          cy.get(rows).should("have.length", initialCount);
+        });
+    });
   });
 
   it("changes the page length and uses pagination when more than one page exists", () => {

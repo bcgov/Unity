@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
   "mode": "report-only",
-  "generatedAt": "2026-12-02T00:16:23.016Z",
+  "generatedAt": "2026-12-02T00:41:06.117Z",
   "summary": {
-    "total": 408,
+    "total": 407,
     "matched": 180,
     "missing": 41,
-    "unverified": 86,
+    "unverified": 85,
     "exempt": 101,
     "syntax": {
-      "css": 408,
+      "css": 407,
       "xpath": 0
     }
   },
@@ -22,7 +22,7 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:112"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:119"
       ],
       "applicationMatches": []
     },
@@ -131,9 +131,9 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:46",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:51",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:66"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:57",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:62",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:77"
       ],
       "applicationMatches": []
     },
@@ -145,7 +145,7 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:156"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:181"
       ],
       "applicationMatches": []
     },
@@ -157,8 +157,8 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:150",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:155"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:175",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:180"
       ],
       "applicationMatches": []
     },
@@ -170,7 +170,7 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:157"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:182"
       ],
       "applicationMatches": []
     },
@@ -182,7 +182,7 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:161"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:186"
       ],
       "applicationMatches": []
     },
@@ -194,7 +194,7 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:167"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:192"
       ],
       "applicationMatches": []
     },
@@ -434,18 +434,6 @@
       "applicationMatches": []
     },
     {
-      "selector": ".select-all-applicants",
-      "kind": "css",
-      "syntaxKind": "css",
-      "ownership": "unclassified",
-      "status": "unverified",
-      "missingTokens": [],
-      "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:104"
-      ],
-      "applicationMatches": []
-    },
-    {
       "selector": ".select-all-applications",
       "kind": "css",
       "syntaxKind": "css",
@@ -656,7 +644,7 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:128"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:144"
       ],
       "applicationMatches": []
     },
@@ -668,9 +656,9 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:69",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:73",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:24",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:76",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:80",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:35",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:73",
         "applications/Unity.AutoUI/cypress/pages/LoginPage.ts:15",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:16",
@@ -855,7 +843,7 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:49"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:56"
       ],
       "applicationMatches": []
     },
@@ -879,8 +867,8 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:137",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:34"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:144",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:40"
       ],
       "applicationMatches": []
     },
@@ -1011,7 +999,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:119"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:126"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml",
@@ -1026,7 +1014,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:120"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:127"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml",
@@ -1041,7 +1029,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:123"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:130"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml",
@@ -1056,7 +1044,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:114"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:121"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantContacts/Default.cshtml",
@@ -1071,7 +1059,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:113"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:120"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantContacts/Default.cshtml",
@@ -1086,7 +1074,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:135"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:142"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantHistory/Default.cshtml",
@@ -1255,7 +1243,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:121"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:137"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListMerge.cshtml",
@@ -1270,7 +1258,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:105"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:112"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.cshtml",
@@ -1285,7 +1273,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:107"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:114"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.cshtml"
@@ -1299,7 +1287,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:106"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:113"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.cshtml",
@@ -1314,7 +1302,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:184"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:191"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.cshtml",
@@ -1329,7 +1317,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:182"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:189"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.cshtml",
@@ -1362,7 +1350,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:87"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:94"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Index.cshtml",
@@ -1380,7 +1368,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:128"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:135"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantSubmissions/Default.cshtml"
@@ -1394,7 +1382,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:129"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:136"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.js",
@@ -2320,7 +2308,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:167"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:174"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateAuditHistoryModal.cshtml",
@@ -2516,9 +2504,9 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:125",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:129",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:81",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:141",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:145",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:92",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:92"
       ],
       "applicationMatches": [
@@ -2894,7 +2882,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:96"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:103"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.cshtml",
@@ -2979,8 +2967,8 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:45",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:82"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:56",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:93"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/modules/Unity.AI/src/Unity.AI.Web/Pages/Prompts/Index.cshtml",
@@ -3344,7 +3332,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:147"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:154"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateFundingHistoryModal.cshtml",
@@ -3503,7 +3491,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:157"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:164"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateIssueTrackingModal.cshtml",
@@ -3567,7 +3555,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:100",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:107",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:101"
       ],
       "applicationMatches": [
@@ -3587,10 +3575,10 @@
       "usedBy": [
         "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:100",
         "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:106",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:120",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:80",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:89",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:95"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:111",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:122",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:136",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:91"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantInfo/Default.js",
@@ -3839,8 +3827,8 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:105",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:111"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:121",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:127"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.cshtml",
@@ -3855,9 +3843,9 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:77",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:86",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:92"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:103",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:88",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:97"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.cshtml",
@@ -3955,7 +3943,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:183"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:190"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.cshtml"
@@ -3969,7 +3957,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:122"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:129"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml"
@@ -3983,7 +3971,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:121"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:128"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml"
@@ -4163,7 +4151,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:176"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:183"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateReportsHistoryModal.cshtml",
@@ -4287,8 +4275,9 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:141",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:144",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:159",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:162",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:168",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:35",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:47",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:54",
@@ -4359,8 +4348,8 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:126",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:127"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:142",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:143"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/modules/Unity.Theme.UX2/src/Unity.Theme.UX2/wwwroot/themes/ux2/plugins/filterRow.js"
@@ -4478,7 +4467,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:130"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:137"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantSubmissions/Default.cshtml",
@@ -4684,9 +4673,9 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:70",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:74",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:25",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:77",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:81",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:36",
         "applications/Unity.AutoUI/cypress/pages/LoginPage.ts:16",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:17"
       ],
@@ -4789,7 +4778,7 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:131",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:147",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:55",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:82"
       ],
@@ -4828,7 +4817,7 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:91"
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:98"
       ],
       "applicationMatches": []
     },
@@ -4852,10 +4841,11 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:71",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:77",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:26",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:31",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:78",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:84",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:14",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:37",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:42",
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:102",
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:163",
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:193",
@@ -5100,8 +5090,8 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:130",
-        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:83",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:146",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:94",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:42",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:81"
       ],

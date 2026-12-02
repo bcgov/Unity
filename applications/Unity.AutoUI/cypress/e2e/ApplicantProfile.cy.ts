@@ -23,6 +23,12 @@ describe("Applicant profile in Default Grants Program", { retries: 0 }, () => {
     });
   }
 
+  function refreshHistoryGrid(grid: string): void {
+    cy.window().then({ timeout: 30000 }, (win) => new Cypress.Promise<void>((resolve) => {
+      (win as any).jQuery(`#${grid}Table`).DataTable().ajax.reload(() => resolve());
+    }));
+  }
+
   function ensureHistoryRow(
     grid: string,
     field: string,
@@ -35,6 +41,7 @@ describe("Applicant profile in Default Grants Program", { retries: 0 }, () => {
     cy.window().should((win) => {
       expect((win as any).jQuery.fn.dataTable.isDataTable(`#${grid}Table`)).to.eq(true);
     });
+    refreshHistoryGrid(grid);
     cy.window().then((win) => {
       const table = () => (win as any).jQuery(`#${grid}Table`).DataTable();
       const hasMarker = () => table().rows().data().toArray()
@@ -57,7 +64,7 @@ describe("Applicant profile in Default Grants Program", { retries: 0 }, () => {
         expect(JSON.stringify(request.body).includes(marker), `${grid} submitted marker`).to.eq(true);
         expect(response?.statusCode, `${grid} save status`).to.eq(204);
       });
-      cy.window().then(() => table().ajax.reload());
+      refreshHistoryGrid(grid);
       cy.window().should(() => {
         expect(hasMarker(), `${grid} row saved for chosen applicant`).to.eq(true);
       });
