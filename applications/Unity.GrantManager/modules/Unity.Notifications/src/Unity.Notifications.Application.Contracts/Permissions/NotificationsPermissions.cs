@@ -65,3 +65,11 @@ public static class NotificationsPermissions
         return ReflectionHelper.GetPublicConstantsRecursively(typeof(NotificationsPermissions));
     }
 }
+
+// Template lookups (template list, names, variables, recipients, template attachments) serve both email
+// users and the template editor. Edit Email Templates sits under Tenant Management -> Notifications, not
+// under Email, so a template editor may not hold Notifications.Email. Registered in the Web module.
+public static class NotificationsPolicies
+{
+    public const string EmailOrTemplate = "Notifications.Email.EmailOrTemplatePolicy";
+}

@@ -1,3 +1,5 @@
+using Unity.Flex.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -5,6 +7,7 @@ using Unity.Flex.Scoresheets;
 
 namespace Unity.Flex.Web.Pages.ScoresheetConfiguration;
 
+[Authorize(FlexPermissions.Scoresheets.Default)]
 public class PublishScoresheetModalModel : FlexPageModel
 {
     private readonly IScoresheetAppService _scoresheetAppService;

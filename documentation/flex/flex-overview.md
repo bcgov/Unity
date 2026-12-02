@@ -50,12 +50,12 @@ Unity.Flex.Web                       (Razor Pages admin builder + ViewComponents
 
 Other modules that reference Flex types (seen in test-bin output): `Unity.Notifications`, `Unity.Payments`, `Unity.Reporting`.
 
-## Feature flag, not permission
+## Feature flag and configuration permissions
 
-Unity.Flex has **no dedicated ABP permission definitions of its own** (`FlexMenus.cs` is an empty stub). Access is entirely delegated to the host application:
+Unity.Flex's only permissions gate the builders (`FlexMenus.cs` is an empty stub); rendering and filling in worksheets and scoresheets is controlled by the host application:
 
-- The whole Configuration Management screen (where the worksheet/scoresheet builders live) requires the host's `UnitySettingManagementPermissions.UserInterface` permission.
-- Each builder section's visibility is gated purely by the ABP **tenant feature** `"Unity.Flex"` being enabled (`IFeatureChecker.IsEnabledAsync("Unity.Flex")`) — checked throughout the host module before publishing any Flex-related event, and in the host's `ConfigurationManagement/Index.cshtml.cs`.
-- The only explicit `[Authorize]` inside the Flex module itself guards the two Reporting sync app services (`IdentityConsts.ITAdminPolicyName`) — IT-admin-only maintenance/backfill tooling, not part of normal end-user flow.
+- The whole Configuration Management screen (where the worksheet/scoresheet builders live) is open to anyone granted at least one permission in the ABP `SettingManagement` permission group (labelled "Tenant Management" in the permissions dialog) (`SettingManagementAccessChecker`, policy `AnySettingManagementPermission`).
+- Each builder section needs the ABP **tenant feature** `"Unity.Flex"` (`IFeatureChecker.IsEnabledAsync("Unity.Flex")`, also checked throughout the host module before publishing any Flex-related event) plus its own permission: `Flex.Worksheets` ("Worksheet") for Custom Fields, `Flex.Scoresheets` ("Scoresheet") for Scoresheets. Both are defined in `FlexPermissionDefinitionProvider` under the `SettingManagement` group and enforced on the configuration app service methods and `WorksheetConfiguration`/`ScoresheetConfiguration` pages — not on the runtime methods used on the application details page and in assessments (see [flex-web-ui.md](flex-web-ui.md#permissions-and-feature-gating)).
+- The two Reporting sync app services are IT-admin-only (`IdentityConsts.ITAdminPolicyName`) — maintenance/backfill tooling, not part of normal end-user flow.
 
 This means a tenant can be switched off Flex entirely via the feature flag; the host module falls back to a legacy, hardcoded scoresheet mechanism when it is disabled (see [flex-integration.md](flex-integration.md#assessment--scoresheet-scoring)).

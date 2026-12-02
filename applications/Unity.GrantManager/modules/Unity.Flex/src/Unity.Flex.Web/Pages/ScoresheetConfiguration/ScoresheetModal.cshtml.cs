@@ -1,3 +1,5 @@
+using Unity.Flex.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -7,6 +9,7 @@ using Volo.Abp.Validation;
 
 namespace Unity.Flex.Web.Pages.ScoresheetConfiguration;
 
+[Authorize(FlexPermissions.Scoresheets.Default)]
 public class ScoresheetModalModel : FlexPageModel
 {
     private readonly IScoresheetAppService _scoresheetAppService;

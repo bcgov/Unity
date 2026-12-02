@@ -32,7 +32,12 @@ public class NotificationsPermissionDefinitionProvider : PermissionDefinitionPro
             L($"Permission:{NotificationsPermissions.Email.ScheduleDelete}"));
 
         var settingManagement = context.GetGroup(SettingManagementPermissions.GroupName);
-        settingManagement.AddPermission(NotificationsPermissions.Settings, L("Permission:NotificationsPermissions.Settings"));
+        var notificationSettings = settingManagement.AddPermission(NotificationsPermissions.Settings, L("Permission:NotificationsPermissions.Settings"));
+
+        // Edit Email Templates: the templates tab sits inside the Notifications section of Configuration Management.
+        notificationSettings.AddChild(
+            NotificationsPermissions.Email.Template.Default,
+            L($"Permission:{NotificationsPermissions.Email.Template.Default}"));
 
         var notificationListPermissions = notificationsPermissionsGroup.AddPermission(
                 NotificationsPermissions.NotificationList.Default,
@@ -78,9 +83,6 @@ public static class EmailPermissionDefinitionExtensions
             NotificationsPermissions.Email.Applicant.Schedule,
             NotificationsPermissions.Email.Applicant.DeleteDraft,
             NotificationsPermissions.Email.Applicant.CancelScheduled);
-
-        // Manage Email Templates
-        email.AddUnityChild(NotificationsPermissions.Email.Template.Default);
     }
 
     private static void AddOwnerPermissions(PermissionDefinition email, string view, params string[] operations)

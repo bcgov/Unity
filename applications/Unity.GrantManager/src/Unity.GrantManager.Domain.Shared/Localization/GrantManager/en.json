@@ -186,8 +186,7 @@
     "Permission:Metabase.Access": "Metabase access",
     "Permission:GrantApplicationManagement.Approvals.BulkApplicationApproval": "Bulk Application Approval",
     "Permission:GrantApplicationManagement.AIReporting.Default": "AI Reporting",
-    "Permission:SettingManagement": "Setting Management",
-    "Permission:BackgroundJobSettings": "Background Job Settings",
+    "Permission:SettingManagement": "Tenant Management",
 
     "ApplicationForms": "Forms",
     "ApplicationForms:Description": "Description",
@@ -332,7 +331,7 @@
     "Unity.GrantManager.ApplicantManagement.Attachments.Upload": "Upload Attachments",
     "Unity.GrantManager.ApplicantManagement.Attachments.EditLabel": "Edit Attachment Label",
 
-    "Unity.GrantManager.SettingManagement.Tags": "Manage Tags",
+    "Unity.GrantManager.SettingManagement.Tags": "Tags",
     "Unity.GrantManager.SettingManagement.Tags.Create": "Create Tag",
     "Unity.GrantManager.SettingManagement.Tags.Update": "Edit Tag",
     "Unity.GrantManager.SettingManagement.Tags.Delete": "Delete Tag",
@@ -474,10 +473,10 @@
     "Setting:GrantManager.Locality.SectorFilter.DisplayName": "SectorFilter",
     "Setting:GrantManager.Locality.SectorFilter.Description": "Filter for the sector and subsector dropdown list of each tenant",
 
-    "Permission:UnitySettingManagementPermissions.BackgroundJobs": "Background Jobs",
     "Permission:UnitySettingManagementPermissions.UserInterface": "Application Tabs",
-    "Permission:UnitySettingManagementPermissions.ConfigurePayments": "Configure Payments",
-    "Permission:UnitySettingManagementPermissions.EditProgramDetails": "Edit Program Details",
+    "Permission:UnitySettingManagementPermissions.ConfigurePayments": "Payments",
+    "Permission:UnitySettingManagementPermissions.EditProgramDetails": "Program Details",
+    "Permission:UnitySettingManagementPermissions.ApplicantPortal": "Applicant Portal",
 
     "Setting:GrantManager.UI.PageTitle": "Application Tabs Configuration",
     "Setting:GrantManager.UI.Tabs.Applicant.Description": "Toggle visibility of the Applicant Info tab for the tenant",
