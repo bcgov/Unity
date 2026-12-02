@@ -28,7 +28,7 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
             migrationBuilder.Sql(
                 """
                 INSERT INTO "ApplicationContact"
-                    ("Id", "ApplicationId", "ContactType", "ContactName", "ContactTitle",
+                    ("Id", "ApplicationId", "ContactType", "ContactFullName", "ContactTitle",
                      "ContactEmail", "ContactMobilePhone", "ContactWorkPhone", "ContactWorkPhoneExtension", "TenantId",
                      "ExtraProperties", "ConcurrencyStamp", "CreationTime", "CreatorId",
                      "LastModificationTime", "LastModifierId")
@@ -55,7 +55,7 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                   AND contact."TenantId" IS NOT DISTINCT FROM agent."TenantId"
                   AND contact."ContactType" = 'CONTACT_INFORMATION'
                   AND contact."ContactWorkPhoneExtension" IS NULL
-                  AND contact."ContactName" = COALESCE(agent."Name", '')
+                  AND contact."ContactFullName" = COALESCE(agent."Name", '')
                   AND contact."ContactTitle" IS NOT DISTINCT FROM agent."Title"
                   AND contact."ContactEmail" IS NOT DISTINCT FROM agent."Email"
                   AND contact."ContactMobilePhone" IS NOT DISTINCT FROM agent."Phone2"
@@ -90,7 +90,7 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                 WHERE link."Id" = matching_roles."Id";
 
                 INSERT INTO "ApplicationContact"
-                    ("Id", "ApplicationId", "ContactType", "ContactName", "ContactTitle",
+                    ("Id", "ApplicationId", "ContactType", "ContactFullName", "ContactTitle",
                      "ContactEmail", "ContactMobilePhone", "ContactWorkPhone", "TenantId",
                      "ExtraProperties", "ConcurrencyStamp", "CreationTime", "CreatorId",
                      "LastModificationTime", "LastModifierId")
