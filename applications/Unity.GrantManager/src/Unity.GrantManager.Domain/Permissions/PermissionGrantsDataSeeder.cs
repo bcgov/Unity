@@ -189,8 +189,6 @@ namespace Unity.GrantManager.Permissions
             [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.ProgramManager),
                     .. ApplicationAccess_CommonPermissions,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
                     IdentitySeedPermissions.Users.Default,
                     IdentitySeedPermissions.Users.Create,
                     IdentitySeedPermissions.Users.Update,
@@ -267,8 +265,6 @@ namespace Unity.GrantManager.Permissions
                 [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.TeamLead),
                     .. ApplicationAccess_CommonPermissions,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
@@ -317,8 +313,6 @@ namespace Unity.GrantManager.Permissions
                     UnitySettingManagementPermissions.ApplicantPortal,
                     FlexPermissions.Worksheets.Default,
                     FlexPermissions.Scoresheets.Default,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
 
