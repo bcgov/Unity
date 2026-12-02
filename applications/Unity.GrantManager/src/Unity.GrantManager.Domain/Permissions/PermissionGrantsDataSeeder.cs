@@ -202,7 +202,7 @@ namespace Unity.GrantManager.Permissions
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
                     GrantManagerPermissions.ApplicationForms.Delete,
-                    UnitySettingManagementPermissions.UserInterface,
+                    GrantManagerPermissions.ApplicationForms.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
                     UnitySettingManagementPermissions.ApplicantPortal,
 
@@ -308,14 +308,13 @@ namespace Unity.GrantManager.Permissions
                 [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.SystemAdmin),
                     .. ApplicationAccess_CommonPermissions,
-                    UnitySettingManagementPermissions.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
                     UnitySettingManagementPermissions.ApplicantPortal,
                     FlexPermissions.Worksheets.Default,
                     FlexPermissions.Scoresheets.Default,
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
-
+                    GrantManagerPermissions.ApplicationForms.UserInterface,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,

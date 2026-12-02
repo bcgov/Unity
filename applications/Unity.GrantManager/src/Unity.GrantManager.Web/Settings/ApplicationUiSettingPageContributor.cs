@@ -10,7 +10,7 @@ public class ApplicationUiSettingPageContributor : SettingPageContributorBase
     public override Task ConfigureAsync(SettingPageCreationContext context)
     {
         RequiredFeatures(SettingManagementFeatures.Enable);
-        RequiredPermissions(UnitySettingManagementPermissions.UserInterface);        
+        RequiredPermissions(GrantManagerPermissions.ApplicationForms.UserInterface);
         return Task.CompletedTask;
     }
 }

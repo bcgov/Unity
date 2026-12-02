@@ -171,6 +171,7 @@
     "Permission:GrantApplicationManagement.Approvals.DeferAfterApproval": "Defer After Approval",
     "Permission:GrantManagerManagement.Intakes.Default": "Manage Intakes",
     "Permission:GrantManagerManagement.ApplicationForms.Default": "Manage Forms",
+    "Permission:GrantManagerManagement.ApplicationForms.UserInterface": "Manage User Interface",
     "Permission:GrantManagerManagement.ApplicationForms.Delete": "Delete Forms",
     "ApplicationForms:DeleteForm": "Delete Form",
     "ApplicationForms:DeleteConfirmation": "Delete form \"{0}\"? It will be hidden from the Forms list and new parent-form selections, and its configuration screens will no longer be accessible. Existing applications, submissions, payments, and integrations will continue unchanged.",
@@ -347,7 +348,7 @@
     "GrantManager:TagNameUnchanged": "New tag cannot be the same as the original tag.",
     "GrantManager:ContactNotFound": "The contact could not be found. Refresh the page and try again.",
     "GrantManager:AddressNotFound": "The address could not be found. Refresh the page and try again.",
-    "GrantManager:AssessmentUserAssignmentAlreadyExists":"Business Exception: You cannot create two assessments on an application for the same user.",
+    "GrantManager:AssessmentUserAssignmentAlreadyExists": "Business Exception: You cannot create two assessments on an application for the same user.",
     "GrantManager:CantCreateAssessmentForFinalStateApplication": "Business Exception: You cannot create an assessment for an application in final state.",
     "GrantManager:PayableFormRequiresHierarchy": "Please select a form hierarchy before saving a payable form.",
     "GrantManager:ChildFormRequiresParentForm": "Please select a parent form when the form hierarchy is set to Child.",
@@ -661,7 +662,7 @@
     "ApplicantContacts:ColumnName": "Name",
     "ApplicantContacts:ColumnPhone": "Phone (Work)",
     "ApplicantContacts:ColumnSubmission": "Submission #",
-    
+
     "ApplicantAddresses:ColumnAddressType": "Address Type",
     "ApplicantAddresses:ColumnAddress": "Address",
     "ApplicantAddresses:ColumnUnit": "Unit",
