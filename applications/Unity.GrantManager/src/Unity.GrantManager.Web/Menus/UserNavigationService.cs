@@ -6,7 +6,6 @@ using Unity.GrantManager.Permissions;
 using Unity.Modules.Shared.Permissions;
 using Unity.Payments.Web.Menus;
 using Unity.TenantManagement.Web.Navigation;
-using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.Users;
 
@@ -17,7 +16,7 @@ namespace Unity.GrantManager.Web.Menus;
 public class UserNavigationService(
     IMenuManager menuManager,
     ICurrentUser currentUser,
-    IPermissionChecker permissionChecker)
+    SettingManagementAccessChecker settingManagementAccessChecker)
 {
     public const string NoAccessUrl = "/Account/NoGrantPrograms";
 
@@ -57,7 +56,7 @@ public class UserNavigationService(
         }
 
         // Configuration is available from the toolbar rather than the main navigation.
-        return await permissionChecker.IsGrantedAsync(UnitySettingManagementPermissions.UserInterface)
+        return await settingManagementAccessChecker.IsGrantedAsync()
             ? "/ConfigurationManagement"
             : null;
     }

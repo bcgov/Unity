@@ -1,3 +1,5 @@
+using Unity.Flex.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -5,6 +7,7 @@ using Unity.Flex.Worksheets;
 
 namespace Unity.Flex.Web.Pages.WorksheetConfiguration;
 
+[Authorize(FlexPermissions.Worksheets.Default)]
 public class PublishWorksheetModalModel(IWorksheetListAppService worksheetListAppService,
     IWorksheetAppService worksheetAppService) : FlexPageModel
 {

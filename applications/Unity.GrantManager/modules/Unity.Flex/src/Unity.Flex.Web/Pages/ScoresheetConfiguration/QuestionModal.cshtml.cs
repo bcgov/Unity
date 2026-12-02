@@ -1,3 +1,5 @@
+using Unity.Flex.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
@@ -13,6 +15,7 @@ using Volo.Abp.Validation;
 
 namespace Unity.Flex.Web.Pages.ScoresheetConfiguration;
 
+[Authorize(FlexPermissions.Scoresheets.Default)]
 public class QuestionModalModel : FlexPageModel
 {
     private readonly IQuestionAppService _questionAppService;

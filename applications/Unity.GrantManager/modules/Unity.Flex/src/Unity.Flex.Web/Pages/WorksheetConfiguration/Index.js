@@ -46,7 +46,9 @@ $(function () {
 
     // --- Worksheet name filter & published/archived toggle ---
     function applyWorksheetFilters() {
-        const searchText = $('#worksheet-name-filter').val().toLowerCase();
+        // The scoresheet section also loads this script (for importFlexFile) when the
+        // worksheet section is not rendered, so the filter input may be absent.
+        const searchText = ($('#worksheet-name-filter').val() ?? '').toLowerCase();
         const publishedFilter = $('#worksheet-published-toggle .active').data('filter');
 
         let visibleCount = 0;

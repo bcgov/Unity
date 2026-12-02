@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Unity.Flex.Permissions;
 using System.Threading.Tasks;
 using System;
 using Unity.Flex.Domain.Worksheets;
@@ -18,6 +19,7 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<CustomField, CustomFieldDto>(await customFieldRepostitory.GetAsync(id, true));
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<CustomFieldDto> EditAsync(Guid id, EditCustomFieldDto dto)
         {
             var field = await customFieldRepostitory.GetAsync(id) ?? throw new EntityNotFoundException();
@@ -32,7 +34,8 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<CustomField, CustomFieldDto>(worksheetField);
         }
 
-        public async Task DeleteAsync(Guid id)
+        [Authorize(FlexPermissions.Worksheets.Default)]
+        public virtual async Task DeleteAsync(Guid id)
         {
             var field = await customFieldRepostitory.GetAsync(id) ?? throw new EntityNotFoundException();
             var worksheet = await worksheetRepository.GetBySectionAsync(field.SectionId, true) ?? throw new EntityNotFoundException();
@@ -41,7 +44,8 @@ namespace Unity.Flex.Worksheets
             section.RemoveField(field);
         }
 
-        public async Task MoveToSectionAsync(Guid fieldId, Guid targetSectionId, uint newIndex)
+        [Authorize(FlexPermissions.Worksheets.Default)]
+        public virtual async Task MoveToSectionAsync(Guid fieldId, Guid targetSectionId, uint newIndex)
         {
             var field = await customFieldRepostitory.GetAsync(fieldId) ?? throw new EntityNotFoundException();
             if (field.SectionId == targetSectionId) return;

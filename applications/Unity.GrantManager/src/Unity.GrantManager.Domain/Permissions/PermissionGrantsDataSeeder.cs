@@ -206,6 +206,7 @@ namespace Unity.GrantManager.Permissions
                     GrantManagerPermissions.ApplicationForms.Delete,
                     UnitySettingManagementPermissions.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
+                    UnitySettingManagementPermissions.ApplicantPortal,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
@@ -224,6 +225,7 @@ namespace Unity.GrantManager.Permissions
                     AIPermissions.Configuration.ConfigureAI,
                     FlexPermissions.Worksheets.Default,
                     FlexPermissions.Worksheets.Delete,
+                    FlexPermissions.Scoresheets.Default,
                     MetabasePermissions.Access
             ], context.TenantId);
 
@@ -312,6 +314,9 @@ namespace Unity.GrantManager.Permissions
                     .. ApplicationAccess_CommonPermissions,
                     UnitySettingManagementPermissions.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
+                    UnitySettingManagementPermissions.ApplicantPortal,
+                    FlexPermissions.Worksheets.Default,
+                    FlexPermissions.Scoresheets.Default,
                     GrantManagerPermissions.Organizations.Default,
                     GrantManagerPermissions.Organizations.ManageProfiles,
                     GrantManagerPermissions.Intakes.Default,
@@ -332,7 +337,6 @@ namespace Unity.GrantManager.Permissions
                     .. Tags_CommonPermissions,
                     .. ApplicantManagement_CommonPermissions,
                     UnitySettingManagementPermissions.ConfigurePayments,
-                    UnitySettingManagementPermissions.BackgroundJobSettings,
                     AIPermissions.Configuration.ConfigureAI,
                 ], context.TenantId);
 

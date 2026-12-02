@@ -75,10 +75,11 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             grantApplicationPermissionsGroup.AddApplication_Custom_Permissions();
 
             var settingManagement = context.GetGroup(SettingManagementPermissions.GroupName);
+            settingManagement.DisplayName = L("Permission:SettingManagement");
             settingManagement.AddPermission(UnitySettingManagementPermissions.UserInterface, L("Permission:UnitySettingManagementPermissions.UserInterface"));
-            settingManagement.AddPermission(UnitySettingManagementPermissions.BackgroundJobSettings, L("Permission:UnitySettingManagementPermissions.BackgroundJobs"));
             settingManagement.AddPermission(UnitySettingManagementPermissions.ConfigurePayments, L("Permission:UnitySettingManagementPermissions.ConfigurePayments"));
             settingManagement.AddPermission(UnitySettingManagementPermissions.EditProgramDetails, L("Permission:UnitySettingManagementPermissions.EditProgramDetails"));
+            settingManagement.AddPermission(UnitySettingManagementPermissions.ApplicantPortal, L("Permission:UnitySettingManagementPermissions.ApplicantPortal"));
 
             var emailingPermission = context.GetPermissionOrNull(SettingManagementPermissions.Emailing);
             if (emailingPermission != null)

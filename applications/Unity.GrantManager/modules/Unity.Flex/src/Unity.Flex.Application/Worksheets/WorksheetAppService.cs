@@ -41,6 +41,7 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<List<Worksheet>, List<WorksheetDto>>(worksheets);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<WorksheetDto> CreateAsync(CreateWorksheetDto dto)
         {
             // move to domain manager class
@@ -79,6 +80,7 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<Worksheet, WorksheetDto>(dbWorksheet);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<WorksheetSectionDto> CreateSectionAsync(Guid id, CreateSectionDto dto)
         {
             var worksheet = await worksheetRepository.GetAsync(id, true);
@@ -100,6 +102,7 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<List<Worksheet>, List<WorksheetDto>>(await worksheetRepository.GetListAsync(true));
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<WorksheetDto> EditAsync(Guid id, EditWorksheetDto dto)
         {
             var worksheet = await worksheetRepository.GetAsync(id);
@@ -107,12 +110,14 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<Worksheet, WorksheetDto>(worksheet);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<WorksheetDto> CloneAsync(Guid id)
         {
             var worksheet = await worksheetsManager.CloneWorksheetAsync(id);
             return ObjectMapper.Map<Worksheet, WorksheetDto>(worksheet);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<bool> PublishAsync(Guid id)
         {
             var worksheet = await worksheetRepository.GetAsync(id);
@@ -122,6 +127,7 @@ namespace Unity.Flex.Worksheets
             return await Task.FromResult(true);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<bool> ArchiveAsync(Guid id, bool archive)
         {
             var worksheet = await worksheetRepository.GetAsync(id);
@@ -164,6 +170,7 @@ namespace Unity.Flex.Worksheets
             return result;
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task ResequenceSectionsAsync(Guid id, uint oldIndex, uint newIndex)
         {
             if (oldIndex == newIndex) return;
@@ -194,7 +201,8 @@ namespace Unity.Flex.Worksheets
             return await worksheetRepository.FindAsync(worksheetId, false) != null;
         }
 
-        public async Task<ExportWorksheetDto> ExportWorksheet(Guid worksheetId)
+        [Authorize(FlexPermissions.Worksheets.Default)]
+        public virtual async Task<ExportWorksheetDto> ExportWorksheet(Guid worksheetId)
         {
             var worksheet = await worksheetRepository.GetAsync(worksheetId, true);
             var settings = new JsonSerializerSettings
@@ -208,7 +216,8 @@ namespace Unity.Flex.Worksheets
             return new ExportWorksheetDto { Content = byteArray, ContentType = "application/json", Name = "worksheet_" + worksheet.Title + "_" + worksheet.Name + ".json" };
         }
 
-        public async Task ImportWorksheetAsync(WorksheetImportDto worksheetImportDto)
+        [Authorize(FlexPermissions.Worksheets.Default)]
+        public virtual async Task ImportWorksheetAsync(WorksheetImportDto worksheetImportDto)
         {
             if (worksheetImportDto.Content == null || worksheetImportDto.Content.Length == 0)
             {
