@@ -54,8 +54,7 @@ input#search {
     padding-bottom: 0px !important;
 }
 
-.date-input-filter-div label.form-label,
-.notification-view-filter label.form-label {
+.date-input-filter-div label.form-label {
     font-size: 13.6px !important;
     margin-bottom: 0.3rem !important;
 }
@@ -76,19 +75,9 @@ input#search {
     text-overflow: ellipsis;
 }
 
-#notificationView,
 #quickDateRange {
     border: 2px solid #2e5dd7 !important;
     border-radius: 8px !important;
-}
-
-.notification-view-filter {
-    flex: 0 0 auto;
-}
-
-.notification-view-filter select {
-    width: max-content;
-    min-width: 5rem;
 }
 
 #search {
@@ -217,8 +206,7 @@ input#search {
     overflow-wrap: anywhere;
 }
 
-.date-input-filter-div,
-.notification-view-filter {
+.date-input-filter-div {
   position: relative;
   top: -2px;
 }

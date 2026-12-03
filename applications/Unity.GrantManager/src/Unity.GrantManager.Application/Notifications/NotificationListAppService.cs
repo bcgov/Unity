@@ -54,13 +54,6 @@ public class NotificationListAppService(
                 || (e.SentDateTime == null && e.CreationTime <= to));
         }
 
-        query = input.View switch
-        {
-            NotificationListView.Application => query.Where(e => e.ApplicationId != Guid.Empty),
-            NotificationListView.Applicant => query.Where(e => e.ApplicationId == Guid.Empty),
-            _ => query
-        };
-
         // Project to the list columns only. EmailLog carries the full HTML Body, CC/BCC and the CHES
         // response; loading whole entities for every row in the window was the main cost of this page.
         var projected = query.OrderBy(sorting).Select(e => new NotificationSummaryDto
@@ -74,7 +67,8 @@ public class NotificationListAppService(
             ToAddress = e.ToAddress,
             Subject = e.Subject,
             Recipient = e.Recipient,
-            EmailType = e.EmailType
+            EmailType = e.EmailType,
+            Classification = e.Classification
         });
 
         // The list runs client-side (serverSideEnabled is off in Index.js): return every row in the
@@ -132,6 +126,12 @@ public class NotificationListAppService(
             return text;
         }
 
+        var classificationTextByValue = new Dictionary<EmailClassification, string>
+        {
+            [EmailClassification.Application] = notificationsLocalizer["NotificationList:Classification:Application"].Value,
+            [EmailClassification.Applicant] = notificationsLocalizer["NotificationList:Classification:Applicant"].Value
+        };
+
         foreach (var item in items)
         {
             applicationById.TryGetValue(item.ApplicationId, out var application);
@@ -145,6 +145,10 @@ public class NotificationListAppService(
             item.SubmissionReferenceNo = application?.ReferenceNo ?? string.Empty;
             item.ApplicantName = applicantNameById.GetValueOrDefault(item.ApplicantId) ?? string.Empty;
             item.EmailTypeText = ResolveEmailTypeText(item.EmailType);
+            // Legacy rows predate the column and are not backfilled; they render blank.
+            item.ClassificationText = item.Classification.HasValue
+                ? classificationTextByValue.GetValueOrDefault(item.Classification.Value, item.Classification.Value.ToString())
+                : string.Empty;
         }
 
         return new PagedResultDto<NotificationSummaryDto>(totalCount, items);
@@ -202,7 +206,8 @@ public class NotificationListAppService(
         nameof(EmailLog.ToAddress),
         nameof(EmailLog.Subject),
         nameof(EmailLog.Recipient),
-        nameof(EmailLog.EmailType)
+        nameof(EmailLog.EmailType),
+        nameof(EmailLog.Classification)
     };
 
     private static string ResolveSorting(string? requested)
