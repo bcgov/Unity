@@ -109,25 +109,28 @@ namespace Unity.Flex.Worksheets.Definitions
             }
             else if (definition is JsonElement element)
             {
+                var json = element.ValueKind == JsonValueKind.String
+                    ? element.GetString() ?? throw new JsonException("Question definition must contain JSON.")
+                    : element.GetRawText();
                 return type switch
                 {
-                    QuestionType.Number => JsonSerializer.Serialize(element.ToString()),
-                    QuestionType.Text => JsonSerializer.Serialize(element.ToString()),
-                    QuestionType.YesNo => JsonSerializer.Serialize(element.ToString()),
-                    QuestionType.SelectList => JsonSerializer.Serialize(element.ToString()),
-                    QuestionType.TextArea => JsonSerializer.Serialize(element.ToString()),
+                    QuestionType.Number => json,
+                    QuestionType.Text => json,
+                    QuestionType.YesNo => json,
+                    QuestionType.SelectList => json,
+                    QuestionType.TextArea => json,
                     _ => throw new NotImplementedException(),
                 };
             }
-            else if (definition is string)
+            else if (definition is string json)
             {
                 return type switch
                 {
-                    QuestionType.Number => JsonSerializer.Serialize(definition),
-                    QuestionType.Text => JsonSerializer.Serialize(definition),
-                    QuestionType.YesNo => JsonSerializer.Serialize(definition),
-                    QuestionType.SelectList => JsonSerializer.Serialize(definition),
-                    QuestionType.TextArea => JsonSerializer.Serialize(definition),
+                    QuestionType.Number => json,
+                    QuestionType.Text => json,
+                    QuestionType.YesNo => json,
+                    QuestionType.SelectList => json,
+                    QuestionType.TextArea => json,
                     _ => throw new NotImplementedException(),
                 };
             }

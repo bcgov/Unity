@@ -1,19 +1,31 @@
 {
   "schemaVersion": 2,
   "mode": "report-only",
-  "generatedAt": "2026-11-25T20:21:35.335Z",
+  "generatedAt": "2026-12-02T00:41:06.117Z",
   "summary": {
-    "total": 364,
-    "matched": 150,
+    "total": 407,
+    "matched": 180,
     "missing": 41,
-    "unverified": 82,
-    "exempt": 91,
+    "unverified": 85,
+    "exempt": 101,
     "syntax": {
-      "css": 364,
+      "css": 407,
       "xpath": 0
     }
   },
   "entries": [
+    {
+      "selector": ".applicant-contacts-widget",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:119"
+      ],
+      "applicationMatches": []
+    },
     {
       "selector": ".application-details-breadcrumb .application-status",
       "kind": "css",
@@ -108,6 +120,81 @@
       "usedBy": [
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsRightTabPage.ts:246",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsRightTabPage.ts:257"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".dt-button-collection a.dropdown-item",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "framework-generated",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:57",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:62",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:77"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".dt-info",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "framework-generated",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:181"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".dt-length select",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "framework-generated",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:175",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:180"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".dt-paging",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "framework-generated",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:182"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".dt-paging .next",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "framework-generated",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:186"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".dt-paging .previous",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "framework-generated",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:192"
       ],
       "applicationMatches": []
     },
@@ -550,6 +637,18 @@
       "applicationMatches": []
     },
     {
+      "selector": ".tr-toggle-filter",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:144"
+      ],
+      "applicationMatches": []
+    },
+    {
       "selector": ".unity-user-initials",
       "kind": "css",
       "syntaxKind": "css",
@@ -557,6 +656,9 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:76",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:80",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:35",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:73",
         "applications/Unity.AutoUI/cypress/pages/LoginPage.ts:15",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:16",
@@ -734,6 +836,18 @@
       "applicationMatches": []
     },
     {
+      "selector": "#${buttons} button",
+      "kind": "dynamic",
+      "syntaxKind": "css",
+      "ownership": "dynamic",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:56"
+      ],
+      "applicationMatches": []
+    },
+    {
       "selector": "#${fieldId}",
       "kind": "dynamic",
       "syntaxKind": "css",
@@ -742,6 +856,19 @@
       "missingTokens": [],
       "usedBy": [
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:342"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": "#${grid}Table",
+      "kind": "dynamic",
+      "syntaxKind": "css",
+      "ownership": "dynamic",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:144",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:40"
       ],
       "applicationMatches": []
     },
@@ -862,6 +989,96 @@
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/PaymentHistory/Details.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ActionBar/Default.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.cshtml"
+      ]
+    },
+    {
+      "selector": "#ApplicantAddresses_ApplicantId",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:126"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantAddressesForm",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:127"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantAddressesTable",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:130"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantContacts_Data",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:121"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantContacts/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantContacts/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantContactsTable",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:120"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantContacts/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantContacts/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantHistory_ApplicantId",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:142"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantHistory/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantHistory/Default.js"
       ]
     },
     {
@@ -1017,6 +1234,161 @@
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:98"
       ],
       "applicationMatches": []
+    },
+    {
+      "selector": "#applicantListMergeModal.show",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:137"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListMerge.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListMerge.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantOrganizationInfo_ApplicantId",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:112"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantOrganizationInfo_ApplicantName",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:114"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.cshtml"
+      ]
+    },
+    {
+      "selector": "#ApplicantOrganizationInfoForm",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:113"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantPaymentRequestListTable",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:191"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantPaymentsApplicantId",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:189"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantsTable",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:8"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Index.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Index.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListMerge.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListUnmerge.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantsTable tbody tr",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:94"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Index.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Index.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListMerge.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListUnmerge.js"
+      ]
+    },
+    {
+      "selector": "#ApplicantSubmissions_ApplicantId",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:135"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantSubmissions/Default.cshtml"
+      ]
+    },
+    {
+      "selector": "#ApplicantSubmissionsTable",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:136"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantSubmissions/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantSubmissions/Default.js"
+      ]
     },
     {
       "selector": "#ApplicantSummary_ApplicantName",
@@ -1929,6 +2301,21 @@
       ]
     },
     {
+      "selector": "#AuditHistoryForm_AuditTrackingNumber",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:174"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateAuditHistoryModal.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/EditAuditHistoryModal.cshtml"
+      ]
+    },
+    {
       "selector": "#bcc-input-row",
       "kind": "id",
       "syntaxKind": "css",
@@ -2117,6 +2504,9 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:141",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:145",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:92",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:92"
       ],
       "applicationMatches": [
@@ -2485,6 +2875,23 @@
       ]
     },
     {
+      "selector": "#DetailsViewApplicantId",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:103"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAttachments/ApplicantAttachments.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/_Shared/Attachments.js"
+      ]
+    },
+    {
       "selector": "#dynamicButtonContainerId",
       "kind": "id",
       "syntaxKind": "css",
@@ -2528,6 +2935,40 @@
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:41",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:445",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:630"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/modules/Unity.AI/src/Unity.AI.Web/Pages/Prompts/Index.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.AI/src/Unity.AI.Web/Pages/Prompts/Index.js",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Roles/Index.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Roles/PermissionRoleMatrix.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Roles/PermissionRoleMatrix.js",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Roles/index.js",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Users/Index.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Users/PermissionUserMatrix.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Users/PermissionUserMatrix.js",
+        "applications/Unity.GrantManager/modules/Unity.Identity.Web/src/Pages/Identity/Users/index.js",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Pages/NotificationLogs/Index.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Pages/NotificationLogs/Index.js",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Pages/Notifications/Index.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Pages/Notifications/Index.js",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/Default.js",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentConfigurations/Index.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentConfigurations/Index.js",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentRequests/Index.js",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Views/Shared/Components/PaymentActionBar/Default.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Views/Shared/Components/PaymentInfo/Default.js"
+      ]
+    },
+    {
+      "selector": "#dynamicButtonContainerId button",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:56",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:93"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/modules/Unity.AI/src/Unity.AI.Web/Pages/Prompts/Index.cshtml",
@@ -2884,6 +3325,21 @@
       ]
     },
     {
+      "selector": "#FundingHistoryForm_GrantCategory",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:154"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateFundingHistoryModal.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/EditFundingHistoryModal.cshtml"
+      ]
+    },
+    {
       "selector": "#GrantApplicationsTable",
       "kind": "id",
       "syntaxKind": "css",
@@ -3028,6 +3484,21 @@
       ]
     },
     {
+      "selector": "#IssueTrackingForm_IssueHeading",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:164"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateIssueTrackingModal.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/EditIssueTrackingModal.cshtml"
+      ]
+    },
+    {
       "selector": "#links",
       "kind": "id",
       "syntaxKind": "css",
@@ -3084,6 +3555,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:107",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:101"
       ],
       "applicationMatches": [
@@ -3091,6 +3563,27 @@
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/GrantApplications/Details.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/GrantApplications/Details.js"
+      ]
+    },
+    {
+      "selector": "#mergeApplicants",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:100",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:106",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:111",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:122",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:136",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:91"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantInfo/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.js"
       ]
     },
     {
@@ -3116,6 +3609,63 @@
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListUnmerge.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.js"
+      ]
+    },
+    {
+      "selector": "#nav-${name}",
+      "kind": "dynamic",
+      "syntaxKind": "css",
+      "ownership": "dynamic",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:14"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/Default.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/Default.js",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/InternalEmailGroups.js",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Views/Shared/Components/PaymentInfo/Default.js",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Views/Shared/Components/SupplierInfo/SupplierInfo.js",
+        "applications/Unity.GrantManager/modules/Unity.Reporting/src/Unity.Reporting.Web/Views/Shared/Components/ReportingConfiguration/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicationForms/Mapping.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicationForms/Mapping.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/ApplicantPortalMessages.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/_ApplicantPortal.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/Notifications/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ReviewList/ReviewList.js"
+      ]
+    },
+    {
+      "selector": "#nav-${name}-tab",
+      "kind": "dynamic",
+      "syntaxKind": "css",
+      "ownership": "dynamic",
+      "status": "exempt",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:12",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:13"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/Default.cshtml",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/Default.js",
+        "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/InternalEmailGroups.js",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Views/Shared/Components/PaymentInfo/Default.js",
+        "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Views/Shared/Components/SupplierInfo/SupplierInfo.js",
+        "applications/Unity.GrantManager/modules/Unity.Reporting/src/Unity.Reporting.Web/Views/Shared/Components/ReportingConfiguration/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicationForms/Mapping.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicationForms/Mapping.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/ApplicantPortalMessages.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/Index.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ConfigurationManagement/_ApplicantPortal.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantPayments/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/Notifications/Default.js",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ReviewList/ReviewList.js"
       ]
     },
     {
@@ -3270,6 +3820,39 @@
       ]
     },
     {
+      "selector": "#openApplicant",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:121",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:127"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.js"
+      ]
+    },
+    {
+      "selector": "#openApplicant, #deleteApplicant, #unmergeApplicants",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:103",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:88",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:97"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/Default.js"
+      ]
+    },
+    {
       "selector": "#password",
       "kind": "id",
       "syntaxKind": "css",
@@ -3350,6 +3933,48 @@
         "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentApprovals/UpdatePaymentRequestStatusModal.js",
         "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentRequests/CreatePaymentRequests.cshtml",
         "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentRequests/CreatePaymentRequestsModal.js"
+      ]
+    },
+    {
+      "selector": "#PaymentsWidget",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:190"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Applicants/Details.cshtml"
+      ]
+    },
+    {
+      "selector": "#PrimaryMailingAddress_Street",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:129"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml"
+      ]
+    },
+    {
+      "selector": "#PrimaryPhysicalAddress_Street",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:128"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantAddresses/Default.cshtml"
       ]
     },
     {
@@ -3519,6 +4144,21 @@
       ]
     },
     {
+      "selector": "#ReportsHistoryForm_FiscalYear",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:183"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/CreateReportsHistoryModal.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/ApplicantHistory/EditReportsHistoryModal.cshtml"
+      ]
+    },
+    {
       "selector": "#RequestedAmount",
       "kind": "id",
       "syntaxKind": "css",
@@ -3635,6 +4275,9 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:159",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:162",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:168",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:35",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:47",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:54",
@@ -3696,6 +4339,21 @@
         "applications/Unity.AutoUI/cypress/e2e/lists.cy.ts:16"
       ],
       "applicationMatches": []
+    },
+    {
+      "selector": "#showFilter",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:142",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:143"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/modules/Unity.Theme.UX2/src/Unity.Theme.UX2/wwwroot/themes/ux2/plugins/filterRow.js"
+      ]
     },
     {
       "selector": "#Site_PaymentGroup",
@@ -3799,6 +4457,21 @@
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ProjectInfo/Default.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ProjectInfo/Default.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ReviewList/ReviewList.js"
+      ]
+    },
+    {
+      "selector": "#submissions-search",
+      "kind": "id",
+      "syntaxKind": "css",
+      "ownership": "application",
+      "status": "matched",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:137"
+      ],
+      "applicationMatches": [
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantSubmissions/Default.cshtml",
+        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantSubmissions/Default.js"
       ]
     },
     {
@@ -4000,6 +4673,9 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:77",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:81",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:36",
         "applications/Unity.AutoUI/cypress/pages/LoginPage.ts:16",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:17"
       ],
@@ -4102,6 +4778,7 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:147",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:55",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:82"
       ],
@@ -4133,6 +4810,18 @@
       "applicationMatches": []
     },
     {
+      "selector": "a[href^=\"/GrantApplicants/Details?ApplicantId=\"]",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:98"
+      ],
+      "applicationMatches": []
+    },
+    {
       "selector": "a[id^='social-']",
       "kind": "css",
       "syntaxKind": "css",
@@ -4152,6 +4841,11 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:78",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:84",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:14",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:37",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:42",
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:102",
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:163",
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:193",
@@ -4396,6 +5090,8 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:146",
+        "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:94",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:42",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:81"
       ],

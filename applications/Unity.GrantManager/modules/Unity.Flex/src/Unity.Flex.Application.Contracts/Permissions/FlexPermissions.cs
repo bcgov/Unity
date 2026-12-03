@@ -12,6 +12,11 @@ public static class FlexPermissions
         public const string Delete  = GroupName + ".Worksheets.Delete";
     }
 
+    public static class Scoresheets
+    {
+        public const string Default = GroupName + ".Scoresheets";
+    }
+
     public static string[] GetAll()
     {
         return ReflectionHelper.GetPublicConstantsRecursively(typeof(FlexPermissions));

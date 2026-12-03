@@ -1,3 +1,5 @@
+using Unity.Flex.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -7,6 +9,7 @@ using Volo.Abp;
 
 namespace Unity.Flex.Web.Pages.WorksheetConfiguration;
 
+[Authorize(FlexPermissions.Worksheets.Default)]
 public class UpsertWorksheetModalModel(IWorksheetAppService worksheetAppService) : FlexPageModel
 {
     [BindProperty]

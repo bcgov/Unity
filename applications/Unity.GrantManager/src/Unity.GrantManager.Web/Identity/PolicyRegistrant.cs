@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Unity.GrantManager.Permissions;
 using Unity.GrantManager.Web.Identity.Authorization;
 using Unity.Modules.Shared.Permissions;
 using Unity.TenantManagement;
@@ -37,6 +38,10 @@ internal static class PolicyRegistrant
             policy => policy.RequireRole(IdentityConsts.ITOperationsRoleName));
         authorizationBuilder.AddPolicy(IdentityConsts.ITAdminOrITOperationsPolicyName,
             policy => policy.RequireRole(ITAdminOrITOperationsRoles));
+
+        // Configuration Management: any permission in the Setting Management group
+        authorizationBuilder.AddPolicy(SettingManagementAccessChecker.PolicyName,
+            policy => policy.AddRequirements(new AnySettingManagementPermissionRequirement()));
 
         // Tenant management combined: Tenants.<X> OR ITAdmin/ITOperations
         // NOTE: TenantManagementPermissions.Tenants.Default/Create/Update/Delete/ManageConnectionStrings

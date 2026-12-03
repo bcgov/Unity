@@ -117,7 +117,7 @@ namespace Unity.GrantManager.Permissions
             NotificationsPermissions.Email.Application.Schedule,
             NotificationsPermissions.Email.Applicant.CancelScheduled,
             NotificationsPermissions.Email.Applicant.Schedule
-        ];        
+        ];
 
         public readonly List<string> Dashboard_CommonPermissions = [
             GrantApplicationPermissions.Dashboard.Default,
@@ -189,9 +189,6 @@ namespace Unity.GrantManager.Permissions
             [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.ProgramManager),
                     .. ApplicationAccess_CommonPermissions,
-                    GrantApplicationPermissions.Comments.Add,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
                     IdentitySeedPermissions.Users.Default,
                     IdentitySeedPermissions.Users.Create,
                     IdentitySeedPermissions.Users.Update,
@@ -205,8 +202,9 @@ namespace Unity.GrantManager.Permissions
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
                     GrantManagerPermissions.ApplicationForms.Delete,
-                    UnitySettingManagementPermissions.UserInterface,
+                    GrantManagerPermissions.ApplicationForms.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
+                    UnitySettingManagementPermissions.ApplicantPortal,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
@@ -225,6 +223,7 @@ namespace Unity.GrantManager.Permissions
                     AIPermissions.Configuration.ConfigureAI,
                     FlexPermissions.Worksheets.Default,
                     FlexPermissions.Worksheets.Delete,
+                    FlexPermissions.Scoresheets.Default,
                     MetabasePermissions.Access
             ], context.TenantId);
 
@@ -233,7 +232,6 @@ namespace Unity.GrantManager.Permissions
                 [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.Reviewer),
                     .. ApplicationAccess_CommonPermissions,
-                    GrantApplicationPermissions.Comments.Add,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
@@ -250,7 +248,6 @@ namespace Unity.GrantManager.Permissions
                 [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.Assessor),
                     .. ApplicationAccess_CommonPermissions,
-                    GrantApplicationPermissions.Comments.Add,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
@@ -268,9 +265,6 @@ namespace Unity.GrantManager.Permissions
                 [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.TeamLead),
                     .. ApplicationAccess_CommonPermissions,
-                    GrantApplicationPermissions.Comments.Add,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
@@ -298,7 +292,6 @@ namespace Unity.GrantManager.Permissions
                 [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.Approver),
                     .. ApplicationAccess_CommonPermissions,
-                    GrantApplicationPermissions.Comments.Add,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
@@ -315,13 +308,13 @@ namespace Unity.GrantManager.Permissions
                 [
                     .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.SystemAdmin),
                     .. ApplicationAccess_CommonPermissions,
-                    UnitySettingManagementPermissions.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
+                    UnitySettingManagementPermissions.ApplicantPortal,
+                    FlexPermissions.Worksheets.Default,
+                    FlexPermissions.Scoresheets.Default,
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
-
+                    GrantManagerPermissions.ApplicationForms.UserInterface,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
@@ -337,7 +330,6 @@ namespace Unity.GrantManager.Permissions
                     .. Tags_CommonPermissions,
                     .. ApplicantManagement_CommonPermissions,
                     UnitySettingManagementPermissions.ConfigurePayments,
-                    UnitySettingManagementPermissions.BackgroundJobSettings,
                     AIPermissions.Configuration.ConfigureAI,
                 ], context.TenantId);
 

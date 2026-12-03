@@ -59,10 +59,6 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             statusVisibilityPermissions.AddUnityChild(UnitySelector.Application.Status.Unpublish);
             statusVisibilityPermissions.AddUnityChild(UnitySelector.Application.Status.BulkPublish);
 
-            // Comments
-            var appCommentPermissions = grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.Comments.Default, L("Permission:GrantApplicationManagement.Comments.Default"));
-            appCommentPermissions.AddChild(GrantApplicationPermissions.Comments.Add, L("Permission:GrantApplicationManagement.Comments.Add"));
-
             //-- REVIEW & ASSESSMENT PERMISSIONS
             grantApplicationPermissionsGroup.AddApplication_ReviewAndAssessment_Permissions();
 
@@ -79,10 +75,10 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             grantApplicationPermissionsGroup.AddApplication_Custom_Permissions();
 
             var settingManagement = context.GetGroup(SettingManagementPermissions.GroupName);
-            settingManagement.AddPermission(UnitySettingManagementPermissions.UserInterface, L("Permission:UnitySettingManagementPermissions.UserInterface"));
-            settingManagement.AddPermission(UnitySettingManagementPermissions.BackgroundJobSettings, L("Permission:UnitySettingManagementPermissions.BackgroundJobs"));
+            settingManagement.DisplayName = L("Permission:SettingManagement");
             settingManagement.AddPermission(UnitySettingManagementPermissions.ConfigurePayments, L("Permission:UnitySettingManagementPermissions.ConfigurePayments"));
             settingManagement.AddPermission(UnitySettingManagementPermissions.EditProgramDetails, L("Permission:UnitySettingManagementPermissions.EditProgramDetails"));
+            settingManagement.AddPermission(UnitySettingManagementPermissions.ApplicantPortal, L("Permission:UnitySettingManagementPermissions.ApplicantPortal"));
 
             var emailingPermission = context.GetPermissionOrNull(SettingManagementPermissions.Emailing);
             if (emailingPermission != null)

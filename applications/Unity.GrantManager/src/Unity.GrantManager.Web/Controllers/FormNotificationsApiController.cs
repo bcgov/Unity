@@ -228,7 +228,7 @@ namespace Unity.GrantManager.Web.Controllers
             return Ok(list);
         }
 
-        [Authorize(NotificationsPermissions.Email.Default)]
+        [Authorize(NotificationsPolicies.EmailOrTemplate)]
         [HttpGet("recipients")]
         public async Task<ActionResult<List<RecipientDto>>> GetRecipients([FromQuery] string category)
         {

@@ -127,7 +127,7 @@ public class StatusWorkflowPermissionSeedingIntegrationTests : GrantManagerDomai
         var repository = GetRequiredService<IPermissionGrantRepository>();
         var tenantId = GetRequiredService<ICurrentTenant>().Id;
         var userId = Guid.NewGuid().ToString();
-        var preservedPermissions = ApprovalPermissions.Append(GrantApplicationPermissions.Comments.Add).ToArray();
+        var preservedPermissions = ApprovalPermissions.Append(GrantApplicationPermissions.Applications.Default).ToArray();
         await WithUnitOfWorkAsync(async () =>
         {
             await AddRolePermissionsAsync(UnityRoles.Assessor, InitialReviewPermissions.Concat(preservedPermissions).ToArray());
