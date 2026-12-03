@@ -17,11 +17,15 @@ function getSubmissionIdColumn() {
         index: 1,
         render: function (data, type, row) {
             if (type === 'display') {
+                const label = abp.utils.htmlEscape(data || '');
+                if (!abp.auth.isGranted('GrantApplicationManagement.Applications')) {
+                    return label;
+                }
                 return (
                     '<a href="/GrantApplications/Details?ApplicationId=' +
-                    row.applicationId +
+                    encodeURIComponent(row.applicationId) +
                     '">' +
-                    (data || '') +
+                    label +
                     '</a>'
                 );
             }
