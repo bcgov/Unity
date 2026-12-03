@@ -941,9 +941,6 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Property<string>("NonRegOrgName")
                         .HasColumnType("text");
 
-                    b.Property<string>("NonRegisteredBusinessName")
-                        .HasColumnType("text");
-
                     b.Property<string>("OrgName")
                         .HasColumnType("text");
 
