@@ -1,6 +1,6 @@
 services:
   metabase:
-    image: metabase/metabase:v0.51.4
+    image: metabase/metabase:v0.65.7
     container_name: unity-metabase
     hostname: unity-metabase
     environment:
@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   metabase-db:
-    image: postgres:15
+    image: postgres:17
     container_name: metabase-db
     hostname: metabase-db
     environment:
