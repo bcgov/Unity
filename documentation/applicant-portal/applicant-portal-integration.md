@@ -980,35 +980,19 @@ Configure alerts for:
 
 #### Local Development
 
-**Docker Compose for RabbitMQ**:
-```yaml
-version: '3.8'
-services:
-  rabbitmq:
-    image: rabbitmq:3-management
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
+RabbitMQ is part of the Grant Manager local stack. From `applications/Unity.GrantManager/` (with `.env` copied from `.env.example`):
 
-volumes:
-  rabbitmq-data:
-```
-
-**Start RabbitMQ**:
 ```bash
-docker-compose up -d rabbitmq
+docker compose up -d
 ```
+
+This starts PostgreSQL, Redis and RabbitMQ (`rabbitmq:4.3-management`, matching OpenShift's 4.3.x).
 
 **Access Management UI**:
 ```
 http://localhost:15672
-Username: admin
-Password: admin
+Username: guest
+Password: guest
 ```
 
 #### Integration Testing

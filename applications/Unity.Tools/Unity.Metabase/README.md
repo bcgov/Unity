@@ -17,13 +17,13 @@ The setup provides:
 Start Metabase:
 
 ```bash
-docker-compose up
+docker compose up
 ```
 
 To run in detached mode:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Configuration Options
@@ -44,10 +44,10 @@ You can set custom database credentials:
 
 ```bash
 # PowerShell
-$env:MB_DB_PASS="mysecurepassword"; $env:POSTGRES_PASSWORD="mysecurepassword"; docker-compose up
+$env:MB_DB_PASS="mysecurepassword"; $env:POSTGRES_PASSWORD="mysecurepassword"; docker compose up
 
 # Bash/CMD
-MB_DB_PASS=mysecurepassword POSTGRES_PASSWORD=mysecurepassword docker-compose up
+MB_DB_PASS=mysecurepassword POSTGRES_PASSWORD=mysecurepassword docker compose up
 ```
 
 Alternatively, create a `.env` file in the same directory:
@@ -82,7 +82,7 @@ When setting up data sources in Metabase to connect to your Unity databases:
 
 ### First-Time Configuration
 
-1. Start Metabase: `docker-compose up`
+1. Start Metabase: `docker compose up`
 2. Wait for services to fully start (check logs)
 3. Navigate to http://localhost:3000
 4. Complete the initial setup wizard:
@@ -128,10 +128,10 @@ Check Metabase status:
 docker ps | grep metabase
 
 # Check Metabase logs
-docker-compose logs metabase
+docker compose logs metabase
 
 # Check PostgreSQL logs  
-docker-compose logs metabase-db
+docker compose logs metabase-db
 ```
 
 Test web interface:
@@ -145,17 +145,18 @@ curl http://localhost:3000/api/health
 Stop Metabase:
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 Remove volumes (this will delete all dashboards and configuration):
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```
 
 ## Notes & Limitations
 
+- Versions match OpenShift (Metabase v0.65.7, PostgreSQL 17). A volume created by the earlier PostgreSQL 15 image will not start on 17: run `docker compose down -v` first, or dump and restore it if you need to keep its dashboards.
 - This setup is designed for local development and testing
 - For production deployments, use proper secrets management
 - The first startup takes longer as Metabase initializes its database
@@ -173,10 +174,10 @@ docker-compose down -v
 
 ```bash
 # Check Metabase initialization status
-docker-compose logs -f metabase | grep -i "metabase initialization"
+docker compose logs -f metabase | grep -i "metabase initialization"
 
 # Reset Metabase (removes all dashboards/config)
-docker-compose down -v && docker-compose up
+docker compose down -v && docker compose up
 
 # Access PostgreSQL directly
 docker exec -it metabase-db psql -U metabase -d metabase

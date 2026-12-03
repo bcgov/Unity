@@ -17,13 +17,13 @@ The setup provides:
 Start RabbitMQ:
 
 ```bash
-docker-compose up
+docker compose up
 ```
 
 To run in detached mode:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Configuration Options
@@ -41,10 +41,10 @@ You can set custom RabbitMQ credentials:
 
 ```bash
 # PowerShell
-$env:RABBITMQ_DEFAULT_USER="myuser"; $env:RABBITMQ_DEFAULT_PASS="mypassword"; docker-compose up
+$env:RABBITMQ_DEFAULT_USER="myuser"; $env:RABBITMQ_DEFAULT_PASS="mypassword"; docker compose up
 
 # Bash/CMD
-RABBITMQ_DEFAULT_USER=myuser RABBITMQ_DEFAULT_PASS=mypassword docker-compose up
+RABBITMQ_DEFAULT_USER=myuser RABBITMQ_DEFAULT_PASS=mypassword docker compose up
 ```
 
 Alternatively, create a `.env` file in the same directory:
@@ -137,7 +137,7 @@ Check RabbitMQ status:
 docker ps | grep rabbitmq
 
 # Check logs
-docker-compose logs rabbitmq
+docker compose logs rabbitmq
 ```
 
 Test connection using management API:
@@ -151,13 +151,13 @@ curl -u admin:admin http://localhost:15672/api/overview
 Stop RabbitMQ:
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 Remove volumes (this will delete all data):
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```
 
 ## Notes & Limitations
@@ -177,7 +177,7 @@ docker-compose down -v
 
 3. **Connection Refused**: Check that RabbitMQ has fully started by monitoring the logs:
    ```bash
-   docker-compose logs -f rabbitmq
+   docker compose logs -f rabbitmq
    ```
 
 ### RabbitMQ Management Commands
