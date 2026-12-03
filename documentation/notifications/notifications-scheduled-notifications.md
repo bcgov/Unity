@@ -114,7 +114,7 @@ The tokens produced:
 |Token|Source|
 |---|---|
 |`applicant_name`, `applicant_id`|`Applicant.ApplicantName`, `.UnityApplicantId`|
-|`organization_name`|`Applicant.OrgName` ?? `.NonRegisteredBusinessName`|
+|`organization_name`|`Applicant.OrgName` ?? `.NonRegOrgName`|
 |`submission_number`, `submission_date`|`ReferenceNo`, `SubmissionDate` (`yyyy-MM-dd`)|
 |`status`|`ApplicationStatus.StatusCode`|
 |`approved_amount`, `requested_amount`, `recommended_amount`|Formatted `$#,##0.00`|

@@ -10,7 +10,7 @@ That sharing is what makes this area harder than it looks: applicants arrive fro
 
 | Group | Properties |
 |---|---|
-| Identity | `ApplicantName`, `OrgName`, `NonRegisteredBusinessName`, `NonRegOrgName`, `UnityApplicantId`, `OrgNumber`, `BusinessNumber` |
+| Identity | `ApplicantName`, `OrgName`, `NonRegOrgName`, `UnityApplicantId`, `OrgNumber`, `BusinessNumber` |
 | Classification | `OrganizationType`, `Sector`, `SubSector`, `SectorSubSectorIndustryDesc`, `IndigenousOrgInd`, `ApproxNumberOfEmployees` |
 | Status | `Status`, `OrgStatus`, `RedStop` |
 | Fiscal | `FiscalMonth`, `FiscalDay`, `FiscalYearEnd`, `StartedOperatingDate` |
