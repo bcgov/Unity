@@ -21,6 +21,11 @@ public class FlexPermissionDefinitionProvider : PermissionDefinitionProvider
                 FlexPermissions.Worksheets.Delete,
                 L("Permission:Flex.Worksheets.Delete")
             );
+
+            settingsMgmt.AddPermission(
+                FlexPermissions.Scoresheets.Default,
+                L("Permission:Flex.Scoresheets")
+            );
         }
     }
 

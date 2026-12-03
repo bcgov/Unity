@@ -31,6 +31,8 @@ public class PageAccessTests
     private readonly IMenuManager _menus = Substitute.For<IMenuManager>();
     private readonly ICurrentUser _user = Substitute.For<ICurrentUser>();
     private readonly IPermissionChecker _permissions = Substitute.For<IPermissionChecker>();
+    private readonly SettingManagementAccessChecker _settingManagementAccess =
+        Substitute.For<SettingManagementAccessChecker>(Substitute.For<IPermissionDefinitionManager>(), Substitute.For<IPermissionChecker>());
     private readonly ApplicationMenu _menu = new(StandardMenus.Main);
 
     public PageAccessTests()
@@ -39,7 +41,7 @@ public class PageAccessTests
         _menus.GetMainMenuAsync().Returns(_menu);
     }
 
-    private UserNavigationService CreateNavigation() => new(_menus, _user, _permissions);
+    private UserNavigationService CreateNavigation() => new(_menus, _user, _settingManagementAccess);
 
     [Fact]
     public async Task Login_WithoutAccessibleAreas_ShouldRedirectToExistingNoAccessPage()
@@ -92,7 +94,7 @@ public class PageAccessTests
     [Fact]
     public async Task Login_WithOnlyConfigurationAccess_ShouldOpenConfiguration()
     {
-        _permissions.IsGrantedAsync(UnitySettingManagementPermissions.UserInterface).Returns(true);
+        _settingManagementAccess.IsGrantedAsync().Returns(true);
 
         (await CreateNavigation().GetLandingPageAsync()).ShouldBe("/ConfigurationManagement");
     }

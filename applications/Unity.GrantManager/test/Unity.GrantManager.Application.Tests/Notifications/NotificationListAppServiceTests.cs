@@ -247,13 +247,9 @@ public class NotificationListAppServiceTests : GrantManagerApplicationTestBase
         result.Items.ShouldContain(i => i.Id == draft.Id);
     }
 
-    [Theory]
+    [Fact]
     [Trait("Category", "Integration")]
-    [InlineData(NotificationListView.Both, true, true)]
-    [InlineData(NotificationListView.Application, true, false)]
-    [InlineData(NotificationListView.Applicant, false, true)]
-    public async Task Should_Filter_By_View_On_The_Server(
-        NotificationListView view, bool expectApplicationRow, bool expectApplicantRow)
+    public async Task Should_Return_Application_And_Applicant_Rows_With_Their_Classification()
     {
         SetFeatureEnabled("Unity.Notifications", true);
         var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application1_Id);
@@ -263,7 +259,8 @@ public class NotificationListAppServiceTests : GrantManagerApplicationTestBase
             ApplicationId = application.Id,
             ApplicantId = application.ApplicantId,
             Subject = "Application Level",
-            Status = "Sent"
+            Status = "Sent",
+            Classification = EmailClassification.Application
         }, autoSave: true);
 
         var applicantEmail = await _emailLogsRepository.InsertAsync(new EmailLog
@@ -271,14 +268,46 @@ public class NotificationListAppServiceTests : GrantManagerApplicationTestBase
             ApplicationId = Guid.Empty,
             ApplicantId = application.ApplicantId,
             Subject = "Applicant Level",
+            Status = "Sent",
+            Classification = EmailClassification.Applicant
+        }, autoSave: true);
+
+        var result = await _notificationListAppService.GetListAsync(new NotificationListInputDto());
+
+        var applicationRow = result.Items.FirstOrDefault(i => i.Id == applicationEmail.Id);
+        applicationRow.ShouldNotBeNull();
+        applicationRow.Classification.ShouldBe(EmailClassification.Application);
+        applicationRow.ClassificationText.ShouldBe("Application");
+
+        var applicantRow = result.Items.FirstOrDefault(i => i.Id == applicantEmail.Id);
+        applicantRow.ShouldNotBeNull();
+        applicantRow.Classification.ShouldBe(EmailClassification.Applicant);
+        applicantRow.ClassificationText.ShouldBe("Applicant");
+
+        result.TotalCount.ShouldBe(result.Items.Count);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task Should_Return_Blank_Classification_For_Legacy_Rows()
+    {
+        SetFeatureEnabled("Unity.Notifications", true);
+        var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application1_Id);
+
+        var legacyEmail = await _emailLogsRepository.InsertAsync(new EmailLog
+        {
+            ApplicationId = application.Id,
+            ApplicantId = application.ApplicantId,
+            Subject = "Legacy Row",
             Status = "Sent"
         }, autoSave: true);
 
-        var result = await _notificationListAppService.GetListAsync(new NotificationListInputDto { View = view });
+        var result = await _notificationListAppService.GetListAsync(new NotificationListInputDto());
 
-        result.Items.Any(i => i.Id == applicationEmail.Id).ShouldBe(expectApplicationRow);
-        result.Items.Any(i => i.Id == applicantEmail.Id).ShouldBe(expectApplicantRow);
-        result.TotalCount.ShouldBe(result.Items.Count);
+        var row = result.Items.FirstOrDefault(i => i.Id == legacyEmail.Id);
+        row.ShouldNotBeNull();
+        row.Classification.ShouldBeNull();
+        row.ClassificationText.ShouldBeEmpty();
     }
 
     [Fact]

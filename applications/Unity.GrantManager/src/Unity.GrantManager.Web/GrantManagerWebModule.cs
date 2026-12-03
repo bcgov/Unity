@@ -294,7 +294,6 @@ public class GrantManagerWebModule : AbpModule
 
         Configure<SettingManagementPageOptions>(options =>
         {
-            options.Contributors.Add(new BackgroundJobsPageContributor());
             options.Contributors.Add(new TagManagementPageContributor());
         });
 

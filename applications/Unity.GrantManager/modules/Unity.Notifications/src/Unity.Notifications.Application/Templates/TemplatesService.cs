@@ -71,7 +71,7 @@ public class TemplateService(
         return updatedTemplate;
     }
 
-    [Authorize(NotificationsPermissions.Email.Default)]
+    [Authorize(NotificationsPolicies.EmailOrTemplate)]
     public async Task<List<EmailTemplate>> GetTemplatesByTenant()
     {
         var tenentId = _currentTenant.Id;
@@ -79,7 +79,7 @@ public class TemplateService(
     }
 
     // Shared lookup endpoint: accessible to anyone with email/notification access (lookup, schedule, send)
-    [Authorize(NotificationsPermissions.Email.Default)]
+    [Authorize(NotificationsPolicies.EmailOrTemplate)]
     public async Task<EmailTemplate?> GetTemplateById(Guid id)
     {
         return await _templatesRepository.GetByIdAsync(id);
@@ -102,7 +102,7 @@ public class TemplateService(
         await _templatesRepository.DeleteAsync(template);
         await uow.CompleteAsync();
     }
-    [Authorize(NotificationsPermissions.Email.Default)]
+    [Authorize(NotificationsPolicies.EmailOrTemplate)]
     public async Task<EmailTemplate?> GetTemplateByName(string name)
     {
         var data =  await _templatesRepository.GetByNameAsync(name);
@@ -110,7 +110,7 @@ public class TemplateService(
     }
 
     // Shared lookup endpoint: accessible to anyone with email/notification access
-    [Authorize(NotificationsPermissions.Email.Default)]
+    [Authorize(NotificationsPolicies.EmailOrTemplate)]
     public Task<List<string>> GetTemplateTypes()
     {
         return Task.FromResult(new List<string>
@@ -121,7 +121,7 @@ public class TemplateService(
     }
 
     // Shared lookup endpoint: accessible to anyone with email/notification access (forms, templates, scheduling)
-    [Authorize(NotificationsPermissions.Email.Default)]
+    [Authorize(NotificationsPolicies.EmailOrTemplate)]
     public async Task<List<TemplateVariable>> GetTemplateVariables(string? templateType = null)
     {
         var selectedType = NormalizeTemplateType(templateType);

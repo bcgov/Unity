@@ -27,6 +27,18 @@ public static class EmailOwnership
         }
     }
 
+    /// <summary>
+    /// An email is applicant-level only when it is owned by an applicant and not by an application.
+    /// Everything else, including system emails with no owner (payment batch and failure summaries), is
+    /// application-level.
+    /// </summary>
+    public static EmailClassification ResolveClassification(Guid applicationId, Guid applicantId)
+    {
+        return applicationId == Guid.Empty && applicantId != Guid.Empty
+            ? EmailClassification.Applicant
+            : EmailClassification.Application;
+    }
+
     public static void EnsureDraftOwner(EmailLog email, Guid applicationId, Guid applicantId)
     {
         EnsureSingleOwner(applicationId, applicantId);

@@ -203,6 +203,8 @@ namespace Unity.GrantManager.Events
                     eventData.ApplicationId, eventData.EmailFrom, eventData.EmailTemplateName, cc, bcc));
             
             emailLog.Recipient = RecipientType.Internal;
+            // Payment emails are application workflow even though the batch has no single ApplicationId.
+            emailLog.Classification = EmailClassification.Application;
             await StampClassificationAsync(emailLog);
             return emailLog;
         }
@@ -227,6 +229,8 @@ namespace Unity.GrantManager.Events
             }
 
             emailLog.Recipient = RecipientType.Internal;
+            // Payment emails are application workflow even though the batch has no single ApplicationId.
+            emailLog.Classification = EmailClassification.Application;
             await StampClassificationAsync(emailLog);
             return emailLog;
         }

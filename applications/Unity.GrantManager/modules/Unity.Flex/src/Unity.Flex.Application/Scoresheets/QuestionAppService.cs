@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Unity.Flex.Permissions;
 using System;
 using System.Threading.Tasks;
 using Unity.Flex.Domain.Scoresheets;
@@ -19,7 +20,8 @@ namespace Unity.Flex.Scoresheets
             return ObjectMapper.Map<Question, QuestionDto>(question);
         }
 
-        public async Task<QuestionDto> UpdateAsync(Guid id, EditQuestionDto dto)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task<QuestionDto> UpdateAsync(Guid id, EditQuestionDto dto)
         {
             var questionName = dto.Name.Trim();
             var question = await questionRepository.GetAsync(id) ?? throw new AbpValidationException("Missing QuestionId:" + id);
@@ -31,7 +33,8 @@ namespace Unity.Flex.Scoresheets
             return ObjectMapper.Map<Question, QuestionDto>(await questionRepository.UpdateAsync(question));
         }
 
-        public async Task DeleteAsync(Guid id)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task DeleteAsync(Guid id)
         {
             await questionRepository.DeleteAsync(id);
         }

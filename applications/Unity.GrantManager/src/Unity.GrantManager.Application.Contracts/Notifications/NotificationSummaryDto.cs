@@ -18,4 +18,7 @@ public class NotificationSummaryDto : EntityDto<Guid>
     public RecipientType? Recipient { get; set; }
     public EmailType? EmailType { get; set; }
     public string EmailTypeText { get; set; } = string.Empty;
+    public EmailClassification? Classification { get; set; }
+    // Localized label; empty for legacy rows that predate the Classification column.
+    public string ClassificationText { get; set; } = string.Empty;
 }

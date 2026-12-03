@@ -46,7 +46,8 @@
     "DataGrids:DynamicColumnsHeader": "Dynamic Columns",
     "DataGrids:CustomColumnsHeader": "Custom Columns",
     "DataGrids:PredefinedColumn": "Predefined column",
-    "Permission:Flex.Worksheets": "Configure Worksheet",
-    "Permission:Flex.Worksheets.Delete": "Delete Worksheet"
+    "Permission:Flex.Worksheets": "Worksheet",
+    "Permission:Flex.Worksheets.Delete": "Delete",
+    "Permission:Flex.Scoresheets": "Scoresheet"
   }
 }

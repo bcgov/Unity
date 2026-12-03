@@ -1,6 +1,7 @@
 ﻿@using System.Linq
 @using Unity.AspNetCore.Mvc.UI.Theme.UX2.Themes.UX2.Components.Brand
 @using Unity.AspNetCore.Mvc.UI.Theme.UX2.Themes.UX2.Components.Menu
+@using Unity.GrantManager.Permissions
 @using Volo.Abp.Authorization.Permissions
 @using Volo.Abp.Features
 @using Volo.Abp.MultiTenancy
@@ -11,6 +12,7 @@
 @inject ICurrentTenant CurrentTenant
 @inject IFeatureChecker FeatureChecker
 @inject IPermissionChecker PermissionChecker
+@inject SettingManagementAccessChecker SettingManagementAccessChecker
 
 <nav class="navbar navbar-expand-md shadow-sm flex-column flex-md-row unity-navbar" id="main-navbar">
 
@@ -45,10 +47,9 @@
             {
                 <abp-dropdown-item href="/GrantPrograms">Switch Grant Programs</abp-dropdown-item>
             }
-            @* "system_admin" is a DB-managed role, not a Keycloak-native one - it's only ever
-               present as an AbpClaimTypes.Role claim (dynamically recomputed by ABP from the DB
-               on every request), never in client_roles/CurrentUser.IsInRole. *@
-            @if (CurrentUser.FindClaims(AbpClaimTypes.Role).Any(c => c.Value == "system_admin") && await FeatureChecker.IsEnabledAsync("SettingManagement.Enable"))
+            @* Same rule as the page: any permission in the Setting Management group
+               (see SettingManagementAccessChecker). *@
+            @if (await FeatureChecker.IsEnabledAsync("SettingManagement.Enable") && await SettingManagementAccessChecker.IsGrantedAsync())
             {
                 <abp-dropdown-item href="/ConfigurationManagement">Configuration Management</abp-dropdown-item>
             }
