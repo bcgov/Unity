@@ -8,15 +8,12 @@ $(function () {
     const STORAGE_KEYS = {
         quickRange: 'Notifications_QuickRange',
         fromDate: 'Notifications_FromDate',
-        toDate: 'Notifications_ToDate',
-        view: 'Notifications_View'
+        toDate: 'Notifications_ToDate'
     };
     let notificationTableFilters = { dateFrom: null, dateTo: null };
     let lastDateValidationError = null;
-    const savedNotificationView = localStorage.getItem(STORAGE_KEYS.view);
-    let notificationViewMode = ['both', 'application', 'applicant'].includes(savedNotificationView)
-        ? savedNotificationView
-        : 'both';
+    // The top-level Type selector was replaced by the Classification column; drop its stale saved value.
+    localStorage.removeItem('Notifications_View');
     // The Date From/To inputs are hidden by default and revealed by the Filter toggle
     // (or when 'Custom Ranges' is selected). The Quick Range dropdown is always visible.
     let dateInputsForcedByFilter = false;
@@ -24,11 +21,9 @@ $(function () {
     const UIElements = {
         quickDateRange: $('#quickDateRange'),
         inputFilter: $('.date-input-filter'),
-        notificationView: $('#notificationView'),
         submittedFromInput: $('#submittedFromDate'),
         submittedToInput: $('#submittedToDate')
     };
-    UIElements.notificationView.val(notificationViewMode);
 
     const listColumns = getColumns();
     const defaultVisibleColumns = [
@@ -39,6 +34,7 @@ $(function () {
         'status',
         'fromAddress',
         'toAddress',
+        'classificationText',
         'subject',
         'recipient',
         'emailTypeText'
@@ -120,9 +116,7 @@ $(function () {
         data: function () {
             return {
                 dateFrom: notificationTableFilters.dateFrom,
-                dateTo: notificationTableFilters.dateTo,
-                // Filtered on the server (NotificationListView) so excluded rows are never downloaded.
-                view: notificationViewMode
+                dateTo: notificationTableFilters.dateTo
             };
         },
         responseCallback,
@@ -137,8 +131,6 @@ $(function () {
         useNullPlaceholder: true,
         fixedHeaders: true
     });
-
-    updateSubmissionColumnVisibility();
 
     function updateOpenButtonState() {
         const selectedRows = dataTable.rows({ selected: true }).data().toArray();
@@ -207,13 +199,6 @@ $(function () {
 
     UIElements.quickDateRange.on('change', handleQuickDateRangeChange);
     UIElements.inputFilter.on('input change', handleInputFilterChange);
-    UIElements.notificationView.on('change', function () {
-        notificationViewMode = $(this).val() || 'both';
-        localStorage.setItem(STORAGE_KEYS.view, notificationViewMode);
-        updateSubmissionColumnVisibility();
-        dataTable.rows().deselect();
-        dataTable.ajax.reload(null, true);
-    });
     // Reveal the Date From/To inputs together with the per-column filter row. filterRow.js emits
     // "filterRow-visibility" when the user flips the "Show Filter Row" toggle in the Filter popover.
     dataTable.on('filterRow-visibility', function (e, visible) {
@@ -372,10 +357,6 @@ $(function () {
 
     // ============================ Columns ============================
 
-    function updateSubmissionColumnVisibility() {
-        dataTable.column('submissionReferenceNo:name').visible(notificationViewMode !== 'applicant');
-    }
-
     function getColumns() {
         let columnIndex = 1;
         const columns = [
@@ -387,6 +368,8 @@ $(function () {
             getTextColumn(columnIndex++, l('NotificationList:Status'), 'status', { width: '7rem', className: 'data-table-header text-nowrap' }),
             getTextColumn(columnIndex++, l('NotificationList:From'), 'fromAddress'),
             getTextColumn(columnIndex++, l('NotificationList:To'), 'toAddress'),
+            // Localized server-side; blank for legacy rows created before Classification was recorded.
+            getTextColumn(columnIndex++, l('NotificationList:Classification'), 'classificationText', { width: '8rem', className: 'data-table-header text-nowrap' }),
             getTextColumn(columnIndex++, l('NotificationList:Subject'), 'subject'),
             getTextColumn(columnIndex++, l('NotificationList:Recipient'), 'recipient', { width: '8rem', className: 'data-table-header text-nowrap' }),
             getTextColumn(columnIndex++, l('NotificationList:EmailType'), 'emailTypeText', { width: '9rem', className: 'data-table-header text-nowrap' })
