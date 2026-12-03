@@ -23,6 +23,10 @@ on:
   # Allow manual workflow triggering
   workflow_dispatch:
 # Workflow dependencies
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
 env:
   TARGET_ENV: main
   GH_TOKEN: ${{secrets.GH_API_TOKEN}}
@@ -197,7 +201,7 @@ jobs:
         docker logout $JFROG_SERVICE
     - name: Install OpenShift CLI
       run: |
-          curl -LO https://mirror.openshift.com/pub/openshift-v4/clients/oc/latest/linux/oc.tar.gz
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o oc.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/oc/latest/linux/oc.tar.gz
           tar -xvf oc.tar.gz
           sudo mv oc /usr/local/bin
     - name: Verify OpenShift CLI installation
@@ -214,9 +218,20 @@ jobs:
           sleep 30
         done
         oc registry login
-        docker login -u unused -p $(oc whoami -t) $OC_REGISTRY
+        oc whoami -t | docker login -u unused --password-stdin $OC_REGISTRY
+        docker_push_retry() {
+          for i in 1 2 3 4 5; do
+            docker push "$1" && return 0
+            if [ "$i" -eq 5 ]; then
+              echo "docker push failed after 5 attempts: $1" >&2
+              return 1
+            fi
+            echo "docker push attempt $i failed, retrying in 60s..."
+            sleep 60
+          done
+        }
         docker tag unity-grantmanager-dbmigrator $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-dbmigrator-build:stable
-        docker push $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-dbmigrator-build:stable
+        docker_push_retry $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-dbmigrator-build:stable
         docker tag unity-grantmanager-web $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-grantmanager-build:stable
-        docker push $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-grantmanager-build:stable
+        docker_push_retry $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-grantmanager-build:stable
         docker logout $OC_REGISTRY
