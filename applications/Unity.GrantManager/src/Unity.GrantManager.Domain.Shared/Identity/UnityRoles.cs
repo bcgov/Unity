@@ -18,4 +18,7 @@ public static class UnityRoles
 
     public static readonly IReadOnlyList<string> DefinedRoles =
             new List<string>() { ProgramManager, Reviewer, Assessor, TeamLead, Approver, SystemAdmin, FinancialAnalyst, L1Approver, L2Approver, L3Approver, ExternalAssessor };
+
+    public static readonly IReadOnlyList<string> AdminRoles =
+    ["admin", SystemAdmin, ProgramManager];
 }
