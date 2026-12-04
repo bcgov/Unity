@@ -9,7 +9,11 @@ $(function () {
     let zoneForm = null;
 
     if (form.length && saveBtn.length && typeof UnityZoneForm === 'function') {
-        zoneForm = new UnityZoneForm(form, { saveButtonSelector: '#saveApplicantHistoryBtn' });
+        zoneForm = new UnityZoneForm(form, {
+            saveButtonSelector: '#saveApplicantHistoryBtn',
+            trackerKey: 'applicant-history-notes',
+            trackerLabel: abp.localization.getResource('GrantManager')('FormTracker:Section.HistoryNotes')
+        });
         zoneForm.init();
     }
 

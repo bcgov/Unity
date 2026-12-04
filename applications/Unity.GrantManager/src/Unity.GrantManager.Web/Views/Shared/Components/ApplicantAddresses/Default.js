@@ -258,7 +258,9 @@ $(function () {
 
         if (form.length && saveButton.length && typeof UnityZoneForm === 'function') {
             zoneForm = new UnityZoneForm(form, {
-                saveButtonSelector: '#saveApplicantAddressesBtn'
+                saveButtonSelector: '#saveApplicantAddressesBtn',
+                trackerKey: 'applicant-addresses',
+                trackerLabel: l('FormTracker:Section.Addresses')
             });
 
             zoneForm.init();

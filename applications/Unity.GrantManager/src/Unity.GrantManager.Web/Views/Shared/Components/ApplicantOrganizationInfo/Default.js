@@ -30,7 +30,9 @@
 
     if (form.length && saveButton.length && typeof UnityZoneForm === 'function') {
         zoneForm = new UnityZoneForm(form, {
-            saveButtonSelector: '#saveApplicantOrganizationInfoBtn'
+            saveButtonSelector: '#saveApplicantOrganizationInfoBtn',
+            trackerKey: 'applicant-info',
+            trackerLabel: abp.localization.getResource('GrantManager')('FormTracker:Section.ApplicantInfo')
         });
 
         zoneForm.init();
