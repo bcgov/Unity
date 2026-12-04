@@ -298,5 +298,8 @@ $(function () {
 
     _renameModal.onResult(function () {
         dataTable.ajax.reload();
+        abp.notify.success(
+            'User has been successfully renamed.'
+        );
     });
 });
