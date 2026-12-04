@@ -22,7 +22,7 @@ describe("Applicants list", { retries: 0 }, () => {
   const columnLabels = [
     "Applicant Name", "Applicant ID", "Organization Name", "Organization Number",
     "Organization Status", "Organization Type", "Status", "Red-Stop",
-    "Non-Registered Business Name", "Non-Registered Organization Name", "Sector",
+    "Non-Registered Organization Name", "Sector",
     "SubSector", "Approx. Number of Employees", "Indigenous",
     "Other Sector/Sub/Industry Description", "FYE Month", "Business Number",
     "FYE Day", "Fiscal Year End", "Started Operating Date", "Is Duplicated",

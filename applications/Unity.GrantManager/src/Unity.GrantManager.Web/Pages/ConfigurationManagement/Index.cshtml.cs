@@ -13,7 +13,6 @@ using Unity.GrantManager.Permissions;
 using Unity.Modules.Shared;
 using Unity.Notifications.Permissions;
 using Unity.Payments.PaymentConfigurations;
-using Unity.Payments.Permissions;
 
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Features;
@@ -59,10 +58,9 @@ public class IndexModel(
         bool isAuthorizedForPaymentConfiguration = await permissionChecker.IsGrantedAsync(UnitySettingManagementPermissions.ConfigurePayments);
         ShowPayments = isPaymentsFeatureEnabled && isAuthorizedForPaymentConfiguration;
 
-        ShowPaymentAccountCoding = ShowPayments
-            && await permissionChecker.IsGrantedAsync(PaymentsPermissions.Payments.Default);
-        ShowPaymentSettings = ShowPayments
-            && await permissionChecker.IsGrantedAsync(UnitySelector.Payment.Summary.Default);
+        // Both tabs are governed solely by "Tenant Management" -> "Payments" (ConfigurePayments)
+        ShowPaymentAccountCoding = ShowPayments;
+        ShowPaymentSettings = ShowPayments;
 
         bool isFlexEnabled = await featureChecker.IsEnabledAsync("Unity.Flex");
         ShowCustomFields = isFlexEnabled
