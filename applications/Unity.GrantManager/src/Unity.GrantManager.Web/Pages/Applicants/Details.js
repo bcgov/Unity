@@ -1,6 +1,7 @@
 $(document).ready(function () {
     // Initialize page
     initializeApplicantDetailsPage();
+    initializeUnsavedChangesGuard();
     scheduleInitialLayoutPasses();
 
     globalThis.addEventListener('applicant-submissions-layout-changed', function () {
@@ -21,7 +22,7 @@ $(document).ready(function () {
 
     // Handle breadcrumb back button
     $('#goBackToApplicants').on('click', function () {
-        globalThis.location.href = '/GrantApplicants';
+        void FormTracker.navigate('/GrantApplicants');
     });
 
     // Handle tab switching animations
@@ -101,6 +102,23 @@ function initializeApplicantDetailsPage() {
     let tooltipTriggerList = Array.prototype.slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.forEach(function (tooltipTriggerEl) {
         bootstrap.Tooltip.getOrCreateInstance(tooltipTriggerEl);
+    });
+}
+
+// Widgets on this page register their unsaved state with FormTracker; this turns on the leave-page warning.
+function initializeUnsavedChangesGuard() {
+    const l = abp.localization.getResource('GrantManager');
+    FormTracker.initialize({
+        guardNavigation: true,
+        tabIndicators: true,
+        text: {
+            title: l('FormTracker:UnsavedChangesTitle'),
+            message: l('FormTracker:UnsavedChangesMessage'),
+            sectionsHeading: l('FormTracker:UnsavedSectionsHeading'),
+            confirm: l('FormTracker:LeaveWithoutSaving'),
+            cancel: l('FormTracker:ContinueEditing'),
+            tabIndicator: l('FormTracker:TabHasUnsavedChanges')
+        }
     });
 }
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "mode": "report-only",
-  "generatedAt": "2026-12-03T14:36:55.409Z",
+  "generatedAt": "2026-12-04T19:58:00.436Z",
   "summary": {
     "total": 407,
     "matched": 180,
@@ -1290,6 +1290,7 @@
         "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:113"
       ],
       "applicationMatches": [
+        "applications/Unity.GrantManager/modules/Unity.Theme.UX2/src/Unity.Theme.UX2/wwwroot/js/FormTracker.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantOrganizationInfo/Default.js"
       ]
