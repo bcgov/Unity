@@ -612,10 +612,10 @@ input[type="radio"] {
     position: absolute;
     top: 0.375rem;
     right: 0.375rem;
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.4rem;
+    height: 0.4rem;
     border-radius: 50%;
-    background-color: var(--bc-colors-blue-background);
+    background-color: var(--bc-colors-blue-primary-500);
 }
 
 div.dt-container div.dt-search {

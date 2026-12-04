@@ -22,7 +22,7 @@ $(document).ready(function () {
 
     // Handle breadcrumb back button
     $('#goBackToApplicants').on('click', function () {
-        FormTracker.navigate('/GrantApplicants');
+        void FormTracker.navigate('/GrantApplicants');
     });
 
     // Handle tab switching animations

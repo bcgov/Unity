@@ -271,7 +271,9 @@ const FormTracker = (function () {
     function initialize(options = {}) {
         guardNavigation = options.guardNavigation !== false;
         showTabIndicators = options.tabIndicators !== false;
-        textOverrides = { ...textOverrides, ...(options.text || {}) };
+        if (options.text) {
+            textOverrides = { ...textOverrides, ...options.text };
+        }
 
         if (!showTabIndicators) {
             updateTabIndicators([]);
@@ -413,7 +415,7 @@ const FormTracker = (function () {
             return document.getElementById(ariaControls);
         }
 
-        const target = tab.getAttribute('data-bs-target') || tab.getAttribute('href') || '';
+        const target = tab.dataset.bsTarget || tab.getAttribute('href') || '';
         if (!target.startsWith('#') || target.length < 2) {
             return null;
         }
@@ -467,7 +469,10 @@ const FormTracker = (function () {
                 html += `<p class="mb-1">${escapeHtml(text.sectionsHeading)}</p>`;
             }
 
-            html += `<ul class="d-inline-block text-start mb-0">${labels.map((label) => `<li>${escapeHtml(label)}</li>`).join('')}</ul>`;
+            const labelItems = labels
+                .map((label) => `<li>${escapeHtml(label)}</li>`)
+                .join('');
+            html += `<ul class="d-inline-block text-start mb-0">${labelItems}</ul>`;
         }
 
         return html;
@@ -482,7 +487,7 @@ const FormTracker = (function () {
     function isNavigatingLink(link) {
         if (
             link.hasAttribute('download') ||
-            link.hasAttribute('data-bs-toggle') ||
+            link.dataset.bsToggle !== undefined ||
             link.closest(`[${IGNORE_ATTRIBUTE}]`)
         ) {
             return false;
@@ -539,7 +544,7 @@ const FormTracker = (function () {
             } else {
                 globalThis.location.assign(link.href);
             }
-        });
+        }, () => {});
     }
 
     function handleBeforeUnload(event) {
