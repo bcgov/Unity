@@ -1,6 +1,6 @@
 services:
   rabbitmq:
-    image: rabbitmq:4.2-management
+    image: rabbitmq:4.3-management
     container_name: unity-rabbitmq
     hostname: unity-rabbitmq
     environment:

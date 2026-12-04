@@ -82,8 +82,8 @@ $(function () {
             return plainTextLabel;
         }
 
-        if (!hasAppId) {
-            return plainTextLabel;
+        if (!hasAppId || !abp.auth.isGranted('GrantApplicationManagement.Applications')) {
+            return escapeHtml(plainTextLabel);
         }
 
         const label = escapeHtml(refNo || t('view', 'View'));

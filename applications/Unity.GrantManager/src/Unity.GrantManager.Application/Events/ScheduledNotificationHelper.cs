@@ -66,7 +66,7 @@ namespace Unity.GrantManager.Events
             {
                 ["applicant_name"]              = applicant?.ApplicantName ?? string.Empty,
                 ["applicant_id"]                = applicant?.UnityApplicantId ?? string.Empty,
-                ["organization_name"]           = applicant?.OrgName ?? applicant?.NonRegisteredBusinessName ?? string.Empty,
+                ["organization_name"]           = applicant?.OrgName ?? applicant?.NonRegOrgName ?? string.Empty,
                 ["submission_number"]           = application.ReferenceNo,
                 ["submission_date"]             = application.SubmissionDate.ToString("yyyy-MM-dd"),
                 ["status"]                      = applicationStatus?.InternalStatus.ToString() ?? string.Empty,
