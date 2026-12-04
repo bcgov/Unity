@@ -23,6 +23,10 @@ on:
   # Allow manual workflow triggering
   workflow_dispatch:
 # Workflow dependencies
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
 env:
   TARGET_ENV: dev
   GH_TOKEN: ${{secrets.GH_API_TOKEN}}
@@ -142,7 +146,7 @@ jobs:
         docker logout $JFROG_SERVICE
     - name: Install OpenShift CLI
       run: |
-          curl -LO https://mirror.openshift.com/pub/openshift-v4/clients/oc/latest/linux/oc.tar.gz
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o oc.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/oc/latest/linux/oc.tar.gz
           tar -xvf oc.tar.gz
           sudo mv oc /usr/local/bin
     - name: Verify OpenShift CLI installation
@@ -159,11 +163,22 @@ jobs:
           sleep 30
         done
         oc registry login
-        docker login -u unused -p $(oc whoami -t) $OC_REGISTRY
+        oc whoami -t | docker login -u unused --password-stdin $OC_REGISTRY
+        docker_push_retry() {
+          for i in 1 2 3 4 5; do
+            docker push "$1" && return 0
+            if [ "$i" -eq 5 ]; then
+              echo "docker push failed after 5 attempts: $1" >&2
+              return 1
+            fi
+            echo "docker push attempt $i failed, retrying in 60s..."
+            sleep 60
+          done
+        }
         docker tag unity-grantmanager-dbmigrator $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-dbmigrator-build:latest
-        docker push $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-dbmigrator-build:latest
+        docker_push_retry $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-dbmigrator-build:latest
         docker tag unity-grantmanager-web $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-grantmanager-build:latest
-        docker push $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-grantmanager-build:latest
+        docker_push_retry $OC_REGISTRY/$OC_TOOLS_PROJECT/$TARGET_ENV-unity-grantmanager-build:latest
         docker logout $OC_REGISTRY
     - name: Promote dbMigrator into ce395f-dev and run migrations
       run: |
@@ -185,7 +200,12 @@ jobs:
           -p IMAGEPULL_NAMESPACE=$OC_TARGET_PROJECT \
           -p IMAGESTREAM_NAME=$TARGET_ENV-unity-dbmigrator \
           -p IMAGESTREAM_TAG=latest | oc -n $OC_TARGET_PROJECT create -f -
-        oc -n $OC_TARGET_PROJECT wait jobs/$TARGET_ENV-unity-dbmigrator --for condition=complete --timeout=300s
+        if ! oc -n $OC_TARGET_PROJECT wait jobs/$TARGET_ENV-unity-dbmigrator --for condition=complete --timeout=300s; then
+          echo "dbmigrator job did not complete (failed or timed out); job details and logs follow" >&2
+          oc -n $OC_TARGET_PROJECT describe jobs/$TARGET_ENV-unity-dbmigrator || true
+          oc -n $OC_TARGET_PROJECT logs jobs/$TARGET_ENV-unity-dbmigrator --all-containers --tail=200 || true
+          exit 1
+        fi
     - name: Promote grantmanager-web into ce395f-dev and wait
       run: |
         oc tag $OC_TOOLS_PROJECT/$TARGET_ENV-unity-grantmanager-build:latest $OC_TARGET_PROJECT/$TARGET_ENV-unity-grantmanager:latest

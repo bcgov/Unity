@@ -941,9 +941,6 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Property<string>("NonRegOrgName")
                         .HasColumnType("text");
 
-                    b.Property<string>("NonRegisteredBusinessName")
-                        .HasColumnType("text");
-
                     b.Property<string>("OrgName")
                         .HasColumnType("text");
 
@@ -3701,6 +3698,10 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Property<string>("ChesStatus")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("Classification")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()

@@ -217,7 +217,6 @@ namespace Unity.GrantManager.Repositories
                     OrganizationType = a.OrganizationType,
                     Status = a.Status,
                     RedStop = a.RedStop,
-                    NonRegisteredBusinessName = a.NonRegisteredBusinessName,
                     NonRegOrgName = a.NonRegOrgName,
                     Sector = a.Sector,
                     SubSector = a.SubSector,

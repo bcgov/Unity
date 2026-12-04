@@ -29,10 +29,10 @@ Python Flask backend service providing AI-powered SQL query generation and Metab
 
 ### Using Docker (Recommended)
 
-From the `applications` directory:
+From the `applications/Unity.AI` directory:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 Access at http://localhost
@@ -147,7 +147,7 @@ python app.py help
 In Docker:
 ```bash
 # Embed schemas
-docker-compose exec reporting python app.py embed 3
+docker compose exec reporting python app.py embed 3
 ```
 
 ## Architecture

@@ -32,6 +32,8 @@ public class EmailLog : AuditedAggregateRoot<Guid>, IMultiTenant
     public string Status { get; set; } = string.Empty;
     public RecipientType? Recipient { get; set; }
     public EmailType? EmailType { get; set; }
+    // Null on rows created before the column existed; those are not backfilled.
+    public EmailClassification? Classification { get; set; }
     public DateTime? SendOnDateTime { get; set; }
     public DateTime? SentDateTime { get; set; }
     public string TemplateName { get; set; } = string.Empty;

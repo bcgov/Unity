@@ -4,9 +4,9 @@ This document covers getting the Unity AI Reporting platform running locally and
 
 ## Quick Start
 
-1. **Navigate to applications directory:**
+1. **Navigate to the Unity AI directory:**
 ```bash
-cd applications
+cd applications/Unity.AI
 ```
 
 2. **Configure environment:**
@@ -17,7 +17,7 @@ cp .env.example .env
 
 3. **Start the application:**
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 4. **Access the application:**
