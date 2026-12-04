@@ -615,7 +615,7 @@ input[type="radio"] {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background-color: #FF0909;
+    background-color: var(--bc-colors-blue-background);
 }
 
 div.dt-container div.dt-search {
