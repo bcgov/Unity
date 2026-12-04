@@ -2025,7 +2025,7 @@ function initializeDraftEmailsWidget() {
             isDirty: () => UIElements.emailForm.hasClass('active') &&
                 isViewingDraft &&
                 !isDiscardingDraft &&
-                (draftHasUnsavedChanges || hasPendingDraftFieldEdits())
+                (draftHasUnsavedChanges || hasPendingDraftFieldEdits() || (isNewEmailDraft && Boolean(activeTemplateId)))
         });
     }
 

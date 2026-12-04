@@ -196,6 +196,16 @@ class UnityChangeTrackingForm {
         this.form.on('focusin', 'input, textarea', (e) => {
             this.focusedField = { element: e.target, value: e.target.value };
         });
+
+        if (this.options.trackerKey) {
+             this.form.on('input', 'input, textarea', (e) => {
+                 const $element = $(e.target);
+                 const name = $element.attr('name');
+                 if (name) {
+                     this.checkFieldModified($element, name);
+                 }
+             });
+         }
     }
 
     /**

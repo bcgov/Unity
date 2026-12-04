@@ -53,7 +53,7 @@ $(function () {
             }
 
             const original = $(textarea).data('formtrackerOriginal') ?? '';
-            return textarea.value.trim() !== original.trim();
+            return textarea.value !== original;
         });
     }
 
