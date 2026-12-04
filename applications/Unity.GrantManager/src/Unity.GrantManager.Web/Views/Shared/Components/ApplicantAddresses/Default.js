@@ -36,7 +36,8 @@ $(function () {
     }
 
     function renderTableLink(data, type, row) {
-        if (type !== 'display' || !data || !row.applicationId) {
+        if (type !== 'display' || !data || !row.applicationId
+            || !abp.auth.isGranted('GrantApplicationManagement.Applications')) {
             return renderTableText(data, type);
         }
 
