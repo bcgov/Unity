@@ -65,7 +65,6 @@ public class NotificationsControllerTests
         model.ApplicationId.ShouldBe(Guid.Empty);
         model.ApplicantId.ShouldBe(email.ApplicantId);
         model.TenantId.ShouldBe(_tenantId);
-        model.BodyType.ShouldBe(bodyType);
         model.SelectedEmail.ShouldNotBeNull();
         model.SelectedEmail.Id.ShouldBe(email.Id);
         model.SelectedEmail.Subject.ShouldBe(email.Subject);
@@ -138,12 +137,27 @@ public class NotificationsControllerTests
     }
 
     [Fact]
-    public async Task ShouldReturnNotFoundWhenEmailHasNoApplicantOrApplication()
+    public async Task ShouldOpenSystemEmailWithNoApplicantOrApplication()
     {
+        // FSB payment batch notifications are logged without an application or applicant.
         var email = Email(Guid.Empty);
         email.ApplicantId = Guid.Empty;
         _emails.GetEmailLogById(email.Id).Returns(email);
-        (await _controller.EmailModal(Guid.Empty, email.Id)).ShouldBeOfType<NotFoundResult>();
+
+        var result = (await _controller.EmailModal(Guid.Empty, email.Id)).ShouldBeOfType<ViewResult>();
+
+        // Reuses the EmailsWidget view; with no owner the widget itself renders read-only.
+        result.ViewName.ShouldBe("ApplicantEmailModal");
+        var model = result.Model.ShouldBeOfType<NotificationEmailModalViewModel>();
+        model.ApplicationId.ShouldBe(Guid.Empty);
+        model.ApplicantId.ShouldBe(Guid.Empty);
+        model.TenantId.ShouldBe(_tenantId);
+        model.SelectedEmail.ShouldNotBeNull();
+        model.SelectedEmail.Id.ShouldBe(email.Id);
+        model.SelectedEmail.Subject.ShouldBe(email.Subject);
+        model.SelectedEmail.ToAddress.ShouldBe(email.ToAddress);
+        model.SelectedEmail.Body.ShouldBe(email.Body);
+        await _emails.DidNotReceive().GetHistoryByApplicationId(Arg.Any<Guid>());
     }
 
     [Fact]

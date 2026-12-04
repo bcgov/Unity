@@ -76,9 +76,11 @@ $(function () {
                         if (selectedEmailElement?.textContent) {
                             window.EmailsWidget?.reinitialize?.();
                             const selectedEmail = JSON.parse(selectedEmailElement.textContent);
-                            const selectedApplicationId = selectedRows[0].applicationId;
-                            const isApplicantEmail = !selectedApplicationId
-                                || selectedApplicationId === '00000000-0000-0000-0000-000000000000';
+                            // Use the topic the rendered widget subscribes to: an ownerless system email (no
+                            // application or applicant, e.g. FSB payment batches) gets the application topic.
+                            const widgetApplicantId = $('#notificationEmailModalBody #EmailApplicantId').val();
+                            const isApplicantEmail = !!widgetApplicantId
+                                && widgetApplicantId !== '00000000-0000-0000-0000-000000000000';
                             const selectedEmailTopic = isApplicantEmail
                                 ? 'applicant_email_selected'
                                 : 'email_selected';

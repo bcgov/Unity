@@ -37,30 +37,15 @@ public class NotificationsController(
 
         if (emailLog.ApplicationId == Guid.Empty)
         {
-            if (emailLog.ApplicantId == Guid.Empty)
-            {
-                return NotFound();
-            }
-
+            // Applicant emails, and system emails with no owner at all (e.g. FSB payment batches, failed payment
+            // summaries), both open in the EmailsWidget; with no owner the widget renders read-only.
             return View("ApplicantEmailModal", new NotificationEmailModalViewModel
             {
                 ApplicantId = emailLog.ApplicantId,
                 TenantId = emailLog.TenantId,
                 BodyType = emailLog.BodyType,
                 CurrentUserId = currentUser.Id ?? Guid.Empty,
-                SelectedEmail = new EmailHistoryDto
-                {
-                    Id = emailLog.Id,
-                    Subject = emailLog.Subject,
-                    Status = emailLog.Status,
-                    FromAddress = emailLog.FromAddress,
-                    ToAddress = emailLog.ToAddress,
-                    Cc = emailLog.CC,
-                    Bcc = emailLog.BCC,
-                    SentDateTime = emailLog.SentDateTime,
-                    Body = emailLog.Body,
-                    CreatorId = emailLog.CreatorId
-                }
+                SelectedEmail = ToHistoryDto(emailLog)
             });
         }
 
@@ -79,4 +64,18 @@ public class NotificationsController(
             SelectedEmail = selectedEmail
         });
     }
+
+    private static EmailHistoryDto ToHistoryDto(EmailLog emailLog) => new()
+    {
+        Id = emailLog.Id,
+        Subject = emailLog.Subject,
+        Status = emailLog.Status,
+        FromAddress = emailLog.FromAddress,
+        ToAddress = emailLog.ToAddress,
+        Cc = emailLog.CC,
+        Bcc = emailLog.BCC,
+        SentDateTime = emailLog.SentDateTime,
+        Body = emailLog.Body,
+        CreatorId = emailLog.CreatorId
+    };
 }
