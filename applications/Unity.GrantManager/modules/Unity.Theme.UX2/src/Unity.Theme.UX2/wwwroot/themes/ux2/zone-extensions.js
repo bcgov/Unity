@@ -133,6 +133,9 @@ class UnityChangeTrackingForm {
         this.options = {
             modifiedClass: options.modifiedClass || 'unity-modified-field-marker',
             saveButtonSelector: options.saveButtonSelector || '#saveButton',
+            // Optional FormTracker registration key and localized label; tracking is skipped when no key is set.
+            trackerKey: options.trackerKey || null,
+            trackerLabel: options.trackerLabel || '',
             ...options
         };
 
@@ -146,12 +149,14 @@ class UnityChangeTrackingForm {
         this.modifiedFields = new Set();
         this.originalValues = {};
         this.saveButton = $(this.options.saveButtonSelector);
+        this.focusedField = null;
     }
 
     init() {
         this.captureInitialValues();
         this.addChangeHandler();
         this.saveButton.prop('disabled', true);
+        this.registerWithFormTracker();
     }
 
     captureInitialValues() {
@@ -186,6 +191,53 @@ class UnityChangeTrackingForm {
                 this.checkFieldModified($el, name);
             }
         });
+
+        // Text fields only fire 'change' on blur, so remember the value on focus to detect pending edits.
+        this.form.on('focusin', 'input, textarea', (e) => {
+            this.focusedField = { element: e.target, value: e.target.value };
+        });
+    }
+
+    /**
+     * Whether the form has unsaved changes, including an edit in the focused text field that has not
+     * fired 'change' yet (for example when the page is closed while the user is still typing).
+     * @returns {boolean}
+     */
+    hasUnsavedChanges() {
+        return this.modifiedFields.size > 0 || this.hasPendingFocusedEdit();
+    }
+
+    hasPendingFocusedEdit() {
+        const element = this.focusedField?.element;
+        if (!element || element !== document.activeElement || !this.form[0]?.contains(element)) {
+            return false;
+        }
+
+        const name = element.name;
+        if (!name || element.type === 'checkbox' || element.type === 'radio' ||
+            !Object.hasOwn(this.originalValues, name)) {
+            return false;
+        }
+
+        return element.value !== this.focusedField.value && element.value !== this.originalValues[name];
+    }
+
+    registerWithFormTracker() {
+        if (!this.options.trackerKey || typeof FormTracker === 'undefined') {
+            return;
+        }
+
+        FormTracker.register(this.options.trackerKey, {
+            element: this.form,
+            label: this.options.trackerLabel,
+            isDirty: () => this.hasUnsavedChanges()
+        });
+    }
+
+    notifyFormTracker() {
+        if (this.options.trackerKey && typeof FormTracker !== 'undefined') {
+            FormTracker.refresh();
+        }
     }
 
     checkFieldModified($element, name) {
@@ -230,6 +282,7 @@ class UnityChangeTrackingForm {
 
     updateSaveButtonState() {
         this.saveButton.prop('disabled', this.modifiedFields.size === 0);
+        this.notifyFormTracker();
     }
 
     setSaving(isSaving) {
@@ -252,6 +305,7 @@ class UnityChangeTrackingForm {
         });
         this.saveButton.prop('disabled', true);
         this.captureInitialValues();
+        this.notifyFormTracker();
     }
 
     /**
@@ -294,6 +348,7 @@ class UnityChangeTrackingForm {
 
         // Trigger change events for any dependent calculations
         this.form.find('.numeric-mask, .unity-currency-input').trigger('change');
+        this.notifyFormTracker();
     }
 
     serializeZoneObject(camelCase = true, includeDisabledFields = false) {
