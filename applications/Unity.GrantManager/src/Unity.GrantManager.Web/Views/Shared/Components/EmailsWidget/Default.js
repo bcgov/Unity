@@ -374,7 +374,9 @@ function initializeDraftEmailsWidget() {
     }
 
     async function initTemplateDetails() {
-        applicationDetails = isApplicantEmail ? null : await loadApplicationDetails();
+        // Ownerless system emails (e.g. FSB payment batches) have no application to load.
+        const hasApplication = UIElements.applicationId && UIElements.applicationId !== emptyGuid;
+        applicationDetails = isApplicantEmail || !hasApplication ? null : await loadApplicationDetails();
         mappingConfig = await getTemplateVariables();
     }
 
