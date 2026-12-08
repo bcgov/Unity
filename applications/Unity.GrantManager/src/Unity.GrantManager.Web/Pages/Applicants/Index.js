@@ -54,7 +54,6 @@ $(function () {
             getOrganizationTypeColumn(columnIndex++),
             getStatusColumn(columnIndex++),
             getRedStopColumn(columnIndex++),
-            getNonRegisteredBusinessNameColumn(columnIndex++),
             getNonRegOrgNameColumn(columnIndex++),
             getSectorColumn(columnIndex++),
             getSubSectorColumn(columnIndex++),
@@ -200,20 +199,6 @@ $(function () {
             className: 'data-table-header',
             render: function (data) {
                 return convertToYesNo(data);
-            },
-            index: columnIndex
-        }
-    }
-
-    function getNonRegisteredBusinessNameColumn(columnIndex) {
-        return {
-            title: 'Non-Registered Business Name',
-            data: 'nonRegisteredBusinessName',
-            name: 'nonRegisteredBusinessName',
-            className: 'data-table-header',
-            visible: false,
-            render: function (data) {
-                return data ?? '';
             },
             index: columnIndex
         }

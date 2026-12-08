@@ -13,7 +13,6 @@ public class ApplicantListRecord
     public string? OrganizationType { get; set; }
     public string? Status { get; set; }
     public bool? RedStop { get; set; }
-    public string? NonRegisteredBusinessName { get; set; }
     public string? NonRegOrgName { get; set; }
     public string? Sector { get; set; }
     public string? SubSector { get; set; }

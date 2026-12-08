@@ -17,13 +17,13 @@ The setup consists of:
 Start the Redis cluster with Sentinel:
 
 ```bash
-docker-compose up
+docker compose up
 ```
 
 To run in detached mode:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Configuration Options
@@ -41,7 +41,7 @@ This setup supports three environment variables to customize your Redis cluster:
 Uses internal Docker networking with service names:
 
 ```bash
-docker-compose up
+docker compose up
 ```
 
 #### Local Testing Mode
@@ -50,10 +50,10 @@ When testing from an application on the host machine to the Docker environment, 
 
 ```bash
 # PowerShell
-$env:REDIS_MASTER_HOST="192.168.1.x"; $env:REDIS_SLAVE_HOST="192.168.1.x"; docker-compose up
+$env:REDIS_MASTER_HOST="192.168.1.x"; $env:REDIS_SLAVE_HOST="192.168.1.x"; docker compose up
 
 # Bash/CMD
-REDIS_MASTER_HOST=192.168.1.x REDIS_SLAVE_HOST=192.168.1.x docker-compose up
+REDIS_MASTER_HOST=192.168.1.x REDIS_SLAVE_HOST=192.168.1.x docker compose up
 ```
 
 #### Custom Password
@@ -62,10 +62,10 @@ You can set a custom Redis password:
 
 ```bash
 # PowerShell
-$env:REDIS_PASSWORD="MySecurePassword"; docker-compose up
+$env:REDIS_PASSWORD="MySecurePassword"; docker compose up
 
 # Bash/CMD
-REDIS_PASSWORD=MySecurePassword docker-compose up
+REDIS_PASSWORD=MySecurePassword docker compose up
 ```
 
 #### Multiple Configuration Options
@@ -74,10 +74,10 @@ You can combine multiple configuration options:
 
 ```bash
 # PowerShell
-$env:REDIS_MASTER_HOST="192.168.1.x"; $env:REDIS_SLAVE_HOST="192.168.1.x"; $env:REDIS_PASSWORD="MySecurePassword"; docker-compose up
+$env:REDIS_MASTER_HOST="192.168.1.x"; $env:REDIS_SLAVE_HOST="192.168.1.x"; $env:REDIS_PASSWORD="MySecurePassword"; docker compose up
 
 # Bash/CMD
-REDIS_MASTER_HOST=192.168.1.x REDIS_SLAVE_HOST=192.168.1.x REDIS_PASSWORD=MySecurePassword docker-compose up
+REDIS_MASTER_HOST=192.168.1.x REDIS_SLAVE_HOST=192.168.1.x REDIS_PASSWORD=MySecurePassword docker compose up
 ```
 
 Alternatively, create a `.env` file in the same directory:

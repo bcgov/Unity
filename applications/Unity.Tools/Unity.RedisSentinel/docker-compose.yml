@@ -1,6 +1,6 @@
 services:
   redis-master:
-    image: redis:7
+    image: redis:8.8.0
     container_name: redis-master
     hostname: redis-master
     environment:
@@ -23,7 +23,7 @@ services:
       - redis-master-data:/data
 
   redis-slave:
-    image: redis:7
+    image: redis:8.8.0
     container_name: redis-slave
     hostname: redis-slave
     environment:
@@ -53,7 +53,7 @@ services:
       - redis-slave-data:/data
 
   redis-sentinel1:
-    image: redis:7
+    image: redis:8.8.0
     container_name: redis-sentinel1
     hostname: redis-sentinel1
     environment:
@@ -85,7 +85,7 @@ services:
       - redis-sentinel1-data:/data
 
   redis-sentinel2:
-    image: redis:7
+    image: redis:8.8.0
     container_name: redis-sentinel2
     hostname: redis-sentinel2
     environment:
@@ -117,7 +117,7 @@ services:
       - redis-sentinel2-data:/data
 
   redis-sentinel3:
-    image: redis:7
+    image: redis:8.8.0
     container_name: redis-sentinel3
     hostname: redis-sentinel3
     environment:

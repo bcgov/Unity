@@ -114,6 +114,7 @@ function initializeDraftEmailsWidget() {
     let editorInstance;
     let isNewEmailDraft = false;
     let isDiscardingDraft = false;
+    let draftHasUnsavedChanges = false; // Mirrors the Save button's enabled state for FormTracker
     let newDraftId = null;
     let selectedEmailData = null; // Store original email data when selected from table
     let emailAttachmentsTable = null;
@@ -374,7 +375,9 @@ function initializeDraftEmailsWidget() {
     }
 
     async function initTemplateDetails() {
-        applicationDetails = isApplicantEmail ? null : await loadApplicationDetails();
+        // Ownerless system emails (e.g. FSB payment batches) have no application to load.
+        const hasApplication = UIElements.applicationId && UIElements.applicationId !== emptyGuid;
+        applicationDetails = isApplicantEmail || !hasApplication ? null : await loadApplicationDetails();
         mappingConfig = await getTemplateVariables();
     }
 
@@ -823,6 +826,7 @@ function initializeDraftEmailsWidget() {
 
         // Reset draft viewing flag
         isViewingDraft = false;
+        setDraftHasUnsavedChanges(false);
     }
 
     function handleCloseEmail() {
@@ -1406,6 +1410,8 @@ function initializeDraftEmailsWidget() {
         const attachmentCount = await copyTemplateAttachments(selectedTemplateId, draftId);
         activeTemplateAttachmentCount = attachmentCount;
         setTemplateAttachmentError(null);
+        // The template content only exists in the form until the draft is saved.
+        setDraftHasUnsavedChanges(true);
 
         if (emailAttachmentsTable) {
             emailAttachmentsTable.ajax.reload();
@@ -1522,6 +1528,7 @@ function initializeDraftEmailsWidget() {
         }
 
         isViewingDraft = true; // New emails are drafts
+        draftHasUnsavedChanges = false;
         resetEmailBody();
         const normalizedTemplateName = normalizeTemplateName(templateName);
         const normalizedTemplateId = (templateId || '').toString();
@@ -1991,6 +1998,37 @@ function initializeDraftEmailsWidget() {
         const isDraftChanged = checkDraftChanges();
         UIElements.btnSave.prop('disabled', !isDraftChanged);
         UIElements.btnDiscard.prop('disabled', !isDraftChanged);
+        setDraftHasUnsavedChanges(isDraftChanged);
+    }
+
+    function setDraftHasUnsavedChanges(hasChanges) {
+        draftHasUnsavedChanges = hasChanges;
+        if (typeof FormTracker !== 'undefined') {
+            FormTracker.refresh();
+        }
+    }
+
+    // Text fields only fire 'change' on blur, so also compare them live to catch an edit still being typed.
+    function hasPendingDraftFieldEdits() {
+        return UIElements.inputEmailTo.val() !== UIElements.inputOriginalEmailTo.val() ||
+            UIElements.inputEmailCC.val() !== UIElements.inputOriginalEmailCC.val() ||
+            UIElements.inputEmailBCC.val() !== UIElements.inputOriginalEmailBCC.val() ||
+            UIElements.inputEmailSubject.val() !== UIElements.inputOriginalEmailSubject.val();
+    }
+
+    function registerWithFormTracker() {
+        if (typeof FormTracker === 'undefined') {
+            return;
+        }
+
+        FormTracker.register('email-draft', {
+            element: UIElements.emailForm,
+            label: l('FormTracker:Section.EmailDraft'),
+            isDirty: () => UIElements.emailForm.hasClass('active') &&
+                isViewingDraft &&
+                !isDiscardingDraft &&
+                (draftHasUnsavedChanges || hasPendingDraftFieldEdits() || (isNewEmailDraft && Boolean(activeTemplateId)))
+        });
     }
 
     function checkDraftChanges() {
@@ -2476,6 +2514,8 @@ function initializeDraftEmailsWidget() {
     // project-wide search) — unsubscribe before re-subscribing so repeated initializeEmailsWidget() calls
     // don't leave stale handlers (bound to a previous, now-discarded DOM/closure) stacking up alongside the
     // current one.
+    registerWithFormTracker();
+
     PubSub.unsubscribe(selectedTopic);
     PubSub.unsubscribe('applicant_info_updated');
     PubSub.unsubscribe(deletedTopic);
@@ -2489,6 +2529,7 @@ function initializeDraftEmailsWidget() {
 
         const { canEditDraft, isDraft } = getSelectedEmailPermissions(data);
         isViewingDraft = isDraft;
+        draftHasUnsavedChanges = false;
         console.log('isViewingDraft set to:', isViewingDraft);
         selectedEmailData = structuredClone(data);
 

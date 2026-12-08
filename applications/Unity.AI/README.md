@@ -154,19 +154,19 @@ applications/
 
 ```bash
 # Start
-docker-compose up
+docker compose up
 
 # Rebuild and start
-docker-compose up --build
+docker compose up --build
 
 # View logs
-docker-compose logs -f reporting
+docker compose logs -f reporting
 
 # Stop
-docker-compose down
+docker compose down
 
 # Access database
-docker-compose exec postgres psql -U unity_user -d UnityAI
+docker compose exec postgres psql -U unity_user -d UnityAI
 ```
 
 ## Deployment
@@ -206,7 +206,7 @@ See [Environment Configuration Guide](../documentation/unity-ai-reporting-enviro
 
 ### Container won't start
 ```bash
-docker-compose logs reporting
+docker compose logs reporting
 ```
 
 ### Frontend can't reach backend
@@ -214,8 +214,8 @@ Verify the application is using the combined container architecture (Angular ser
 
 ### Database connection issues
 ```bash
-docker-compose ps postgres
-docker-compose exec reporting python -c "from src.config import config; print(config.database.url)"
+docker compose ps postgres
+docker compose exec reporting python -c "from src.config import config; print(config.database.url)"
 ```
 
 ### JWT authentication fails
@@ -250,7 +250,7 @@ curl http://localhost/api/health
 ### Environment Variable Verification
 ```bash
 # Check ORIGIN_URL is loaded in container
-docker-compose exec reporting printenv | grep ORIGIN_URL
+docker compose exec reporting printenv | grep ORIGIN_URL
 
 # Should show: ORIGIN_URL=http://localhost
 ```

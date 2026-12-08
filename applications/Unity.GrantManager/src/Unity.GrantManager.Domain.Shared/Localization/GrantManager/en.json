@@ -694,6 +694,18 @@
     "ApplicantAddress:PostalCode": "Postal/ZIP Code",
     "ApplicantAddress:PrimaryAddress": "Primary Address",
 
+    "FormTracker:UnsavedChangesTitle": "Unsaved changes",
+    "FormTracker:UnsavedChangesMessage": "Are you sure you want to close without saving? Changes you made so far will not be saved.",
+    "FormTracker:UnsavedSectionsHeading": "Sections with unsaved changes:",
+    "FormTracker:LeaveWithoutSaving": "Leave without saving",
+    "FormTracker:ContinueEditing": "Continue editing",
+    "FormTracker:TabHasUnsavedChanges": "(unsaved changes)",
+    "FormTracker:Section.ApplicantInfo": "Applicant Info",
+    "FormTracker:Section.Addresses": "Addresses",
+    "FormTracker:Section.HistoryNotes": "History Notes",
+    "FormTracker:Section.EmailDraft": "Email Draft",
+    "FormTracker:Section.Comments": "Comments",
+
     "ApplicationBatchApprovalRequest:Title": "Approve Applications",
     "ApplicationBatchApprovalRequest:SubmitButtonText": "Approve",
     "ApplicationBatchApprovalRequest:CancelButtonText": "Cancel",

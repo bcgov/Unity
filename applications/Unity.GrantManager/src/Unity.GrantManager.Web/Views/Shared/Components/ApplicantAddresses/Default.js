@@ -36,7 +36,8 @@ $(function () {
     }
 
     function renderTableLink(data, type, row) {
-        if (type !== 'display' || !data || !row.applicationId) {
+        if (type !== 'display' || !data || !row.applicationId
+            || !abp.auth.isGranted('GrantApplicationManagement.Applications')) {
             return renderTableText(data, type);
         }
 
@@ -257,7 +258,9 @@ $(function () {
 
         if (form.length && saveButton.length && typeof UnityZoneForm === 'function') {
             zoneForm = new UnityZoneForm(form, {
-                saveButtonSelector: '#saveApplicantAddressesBtn'
+                saveButtonSelector: '#saveApplicantAddressesBtn',
+                trackerKey: 'applicant-addresses',
+                trackerLabel: l('FormTracker:Section.Addresses')
             });
 
             zoneForm.init();

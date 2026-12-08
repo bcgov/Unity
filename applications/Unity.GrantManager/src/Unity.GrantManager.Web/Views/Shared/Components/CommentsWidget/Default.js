@@ -13,6 +13,7 @@ async function fetchRawCommentMarkdown(commentId, ownerId, commentType) {
 }
 
 $(function () {
+    const l = abp.localization.getResource('GrantManager');
     const assigneeListElement = document.getElementById("assigneeListData");
     const assigneeList = JSON.parse(assigneeListElement.dataset.assignees);
     const mentionDataList = assigneeList.map(item => ({
@@ -20,8 +21,50 @@ $(function () {
         value: item.FullName,
         email: item.Email,
     }));
+    const formTrackerOwnerIds = new Set();
 
     initTribute(mentionDataList);
+
+    // Selectors are re-resolved on each check, so registrations survive the widget refreshing its markup.
+    function registerCommentsWithFormTracker(ownerId) {
+        if (!ownerId || formTrackerOwnerIds.has(ownerId) || typeof FormTracker === 'undefined') {
+            return;
+        }
+
+        formTrackerOwnerIds.add(ownerId);
+        const addCommentSelector = '#' + CSS.escape('addCommentTextArea' + ownerId);
+        const commentsSelector = '#' + CSS.escape('comments-div-' + ownerId);
+        FormTracker.register('comments:' + ownerId, {
+            element: addCommentSelector,
+            label: l('FormTracker:Section.Comments'),
+            isDirty: () => hasUnsavedComment(addCommentSelector, commentsSelector)
+        });
+    }
+
+    function hasUnsavedComment(addCommentSelector, commentsSelector) {
+        if (($(addCommentSelector).val() || '').trim() !== '') {
+            return true;
+        }
+
+        return $(commentsSelector).find('.comment-input-multiple').toArray().some((textarea) => {
+            const editMode = textarea.closest('.edit-mode');
+            if (!editMode || editMode.style.display === 'none') {
+                return false;
+            }
+
+            const original = $(textarea).data('formtrackerOriginal') ?? '';
+            return textarea.value !== original;
+        });
+    }
+
+    $('.comment-input').each(function () {
+        registerCommentsWithFormTracker($(this).data('ownerid'));
+    });
+
+    $('body').on('focusin', '.comment-input, .comment-input-multiple', function () {
+        const ownerId = $(this).data('ownerid') || $(this).closest('.comments-container').data('ownerid');
+        registerCommentsWithFormTracker(ownerId);
+    });
 
     $('body').on('click', '.edit-button', async function (e) {
         e.preventDefault();
@@ -35,6 +78,9 @@ $(function () {
             $(".comment-input-multiple[data-id='" + itemId + "']").val(rawMarkdown);
         }
         toggleEditMode(itemId);
+        const $editInput = $(".comment-input-multiple[data-id='" + itemId + "']");
+        $editInput.data('formtrackerOriginal', $editInput.val());
+        registerCommentsWithFormTracker(ownerId);
     });
 
     $('body').on('focus', '.comment-input', function () {     
@@ -45,6 +91,7 @@ $(function () {
         let itemId = $(this).data('id');                        
         toggleEditMode(itemId);
         $(".comment-input-multiple[data-id='" + itemId + "']").val($(".comment-lbl[data-id='" + itemId + "']").text());
+        refreshCommentsFormTracker();
     });
 
     $('body').on('click', '.edit-comment-save-button', function () {
@@ -84,6 +131,7 @@ $(function () {
             $('#addCommentContainer' + $(this).data('ownerid')).css('display', 'none');
         }
         $('#addCommentTextArea' + $(this).data('ownerid')).val('');
+        refreshCommentsFormTracker();
     });
 
     $('body').on('click', '.delete-button', function (e) {
@@ -122,6 +170,12 @@ function toggleEditMode(itemId) {
     $(".read-mode[data-id='" + itemId + "']").toggle();
 }
 
+function refreshCommentsFormTracker() {
+    if (typeof FormTracker !== 'undefined') {
+        FormTracker.refresh();
+    }
+}
+
 function updateComment(ownerId, commentId, comment, commentType, mentionList) {
     if (comment.length < 1) return;
     try {
@@ -133,6 +187,7 @@ function updateComment(ownerId, commentId, comment, commentType, mentionList) {
                 );
                 toggleEditMode(commentId);
                 $(".comment-lbl[data-id='" + commentId + "']").text(comment);
+                refreshCommentsFormTracker();
                 PubSub.publish(commentType + '_refresh');
                 setTimeout(() => {
                     initTribute(mentionList);
@@ -156,6 +211,9 @@ function saveComment(ownerId, comment, commentType, mentionList) {
                 abp.notify.success(
                     'The comment has been created.'
                 );
+                // The refreshed widget renders an empty box; clear it now so the comment no longer counts as unsaved.
+                $('#addCommentTextArea' + ownerId).val('');
+                refreshCommentsFormTracker();
                 PubSub.publish(commentType + '_refresh');
                 setTimeout(() => {
                     initTribute(mentionList);

@@ -1384,6 +1384,7 @@ $(function () {
             try {
                 let existingMapping = JSON.parse(existingMappingString);
                 let keys = Object.keys(existingMapping);
+                let unmappedProperties = [];
                 for (let key of keys) {
                     const isOldContact2Name = key === 'Contact2FullName' || key === 'SigningAuthorityFullName';
                     if (isOldContact2Name && (Object.hasOwn(existingMapping, 'Contact2Name') ||
@@ -1397,12 +1398,10 @@ $(function () {
                     if (chefsMappingDiv != null && intakeMappingCard != null) {
                         chefsMappingDiv.appendChild(intakeMappingCard);
                     } else {
-                        abp.notify.error(
-                            '',
-                            'Could not map existing: ' + chefsMappingProperty
-                        );
+                        unmappedProperties.push(chefsMappingProperty);
                     }
                 }
+                notifyUnmappedProperties(unmappedProperties);
             } catch (err) {
                 console.error('Unable to apply saved mapping.', err);
                 abp.notify.error('', aiL('AI:SavedMappingApplyFailed'));
@@ -1411,6 +1410,32 @@ $(function () {
     }
 
 
+
+    // Report all fields that could not be re-applied in one persistent toast,
+    // so the user has time to read and fix them (default toasts auto-dismiss).
+    function notifyUnmappedProperties(unmappedProperties) {
+        if (!unmappedProperties.length) {
+            return;
+        }
+
+        console.warn('Could not map existing fields:', unmappedProperties);
+
+        // ABP's toast renders the message inside a <p>, so use <br> lines rather than a list.
+        let fieldLines = unmappedProperties
+            .map(p => '&bull; ' + $('<div>').text(String(p)).html())
+            .join('<br>');
+
+        // ABP toast options: sticky = no auto-dismiss; closable = show the X button.
+        abp.notify.error(
+            fieldLines,
+            'Could not map ' + unmappedProperties.length + ' existing field(s):',
+            {
+                sticky: true,
+                closable: true,
+                tapToDismiss: false
+            }
+        );
+    }
 
     function handleSync() {
         let chefsFormVersionId = document.getElementById('chefsFormVersionId').value;
