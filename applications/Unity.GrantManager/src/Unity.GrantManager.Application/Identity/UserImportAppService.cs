@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -170,39 +171,33 @@ namespace Unity.GrantManager.Identity
         public async Task<IList<UserDto>> SearchForRenameAsync(RenameUserSearchDto renameUserSearchDto)
         {
             var person = await personRepository.GetAsync(renameUserSearchDto.UserId);
-            if (string.IsNullOrWhiteSpace(person.OidcSub))
-            {
-                return [];
-            }
-            var oidcSub = person.OidcSub.ToSubjectWithoutIdp();
-            var result = await cssUsersApiService.FindUserAsync(renameUserSearchDto.Directory, oidcSub);
-            if (!result.Success || result.Data == null)
-            {
-                return [];
-            }
+            var identityUser = await identityUserRepository.GetAsync(renameUserSearchDto.UserId);
 
-            return [.. result.Data
-                .Where(user => SubjectsMatch(user.Attributes?.IdirUserGuid?.FirstOrDefault(), person.OidcSub))
-                .Select(user => new UserDto
-                {
-                    FirstName = user.FirstName,
-                    LastName = user.LastName,
-                    UserGuid = user.Attributes?.IdirUserGuid?.FirstOrDefault() ?? string.Empty,
-                    Username = user.Attributes?.IdirUsername?.FirstOrDefault() ?? string.Empty,
-                    DisplayName = user.Attributes?.DisplayName?.FirstOrDefault() ?? string.Empty,
-                    OidcSub = user.Username,
-                    Email = user.Email
-                })];
+            var matches = await FindDirectoryUsersForPersonAsync(person, identityUser);
+
+            return [.. matches.Select(user => new UserDto
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                UserGuid = GetDirectoryUserIdentifier(user),
+                Username = user.Attributes?.IdirUsername?.FirstOrDefault() ?? string.Empty,
+                DisplayName = user.Attributes?.DisplayName?.FirstOrDefault() ?? string.Empty,
+                OidcSub = user.Username,
+                Email = user.Email
+            })];
         }
 
         [Authorize(IdentityPermissions.Users.Update)]
         public async Task RenameUserAsync(RenameUserDto renameUserDto)
         {
             var person = await personRepository.GetAsync(renameUserDto.UserId);
-            var result = await cssUsersApiService.FindUserAsync("IDIR", renameUserDto.NewUserGuid);
-            var cssUser = result.Data?.FirstOrDefault();
+            var identityUser = await identityUserRepository.GetAsync(renameUserDto.UserId);
 
-            if (cssUser == null || !SubjectsMatch(cssUser.Attributes?.IdirUserGuid?.FirstOrDefault(), person.OidcSub))
+            var matches = await FindDirectoryUsersForPersonAsync(person, identityUser);
+            var cssUser = matches.FirstOrDefault(user =>
+                string.Equals(GetDirectoryUserIdentifier(user), renameUserDto.NewUserGuid?.ToSubjectWithoutIdp(), StringComparison.OrdinalIgnoreCase));
+
+            if (cssUser == null)
             {
                 throw new UserFriendlyException("The selected directory user does not match the existing user subject.");
             }
@@ -217,7 +212,6 @@ namespace Unity.GrantManager.Identity
             var lastName = cssUser.LastName ?? string.Empty;
             var email = cssUser.Email;
             var displayName = cssUser.Attributes?.DisplayName?.FirstOrDefault() ?? string.Empty;
-            var identityUser = await identityUserRepository.GetAsync(renameUserDto.UserId);
             var fullName = $"{firstName} {lastName}";
             var badge = Utils.CreateUserBadge(identityUser);
 
@@ -270,6 +264,89 @@ namespace Unity.GrantManager.Identity
             return !string.IsNullOrWhiteSpace(first) &&
                 !string.IsNullOrWhiteSpace(second) &&
                 string.Equals(first.ToSubjectWithoutIdp(), second.ToSubjectWithoutIdp(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// A directory user belongs to the person when either its IDIR GUID or its SSO username
+        /// (the token subject, e.g. "guid@idir" / "guid@azureidir") matches the stored OIDC subject.
+        /// </summary>
+        private static bool DirectoryUserMatchesSubject(CssUser user, string subject)
+        {
+            return SubjectsMatch(user.Attributes?.IdirUserGuid?.FirstOrDefault(), subject) ||
+                SubjectsMatch(user.Username, subject);
+        }
+
+        private static string GetDirectoryUserIdentifier(CssUser user)
+        {
+            var idirUserGuid = user.Attributes?.IdirUserGuid?.FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(idirUserGuid))
+            {
+                return idirUserGuid.ToSubjectWithoutIdp();
+            }
+
+            return string.IsNullOrWhiteSpace(user.Username) ? string.Empty : user.Username.ToSubjectWithoutIdp();
+        }
+
+        /// <summary>
+        /// Locate the directory (IDIR / Azure IDIR) account(s) for an existing person. The GUID lookup is tried
+        /// first; if the directory does not resolve it (e.g. case-sensitive GUID matching), fall back to searching
+        /// by the user's current email and then name. Every candidate must still match the stored OIDC subject.
+        /// </summary>
+        private async Task<List<CssUser>> FindDirectoryUsersForPersonAsync(Person person, IdentityUser identityUser)
+        {
+            if (string.IsNullOrWhiteSpace(person.OidcSub))
+            {
+                Logger.LogWarning("Rename user lookup skipped: person {PersonId} has no OIDC subject.", person.Id);
+                return [];
+            }
+
+            var subject = person.OidcSub.ToSubjectWithoutIdp();
+            var errors = new List<string>();
+
+            async Task<List<CssUser>> MatchAsync(Task<UserSearchResult> search)
+            {
+                var result = await search;
+                if (!result.Success && !string.IsNullOrWhiteSpace(result.Error))
+                {
+                    errors.Add(result.Error);
+                }
+
+                return [.. (result.Data ?? [])
+                    .Where(user => DirectoryUserMatchesSubject(user, subject))
+                    .GroupBy(GetDirectoryUserIdentifier, StringComparer.OrdinalIgnoreCase)
+                    .Select(group => group.First())];
+            }
+
+            var matches = await MatchAsync(cssUsersApiService.FindUserAsync("IDIR", subject));
+
+            if (matches.Count == 0)
+            {
+                matches = await MatchAsync(cssUsersApiService.FindUserAsync("IDIR", subject.ToLowerInvariant()));
+            }
+
+            // Placeholder emails ("{Guid.Empty}@username") are generated when the directory had no email
+            var email = identityUser.Email;
+            if (matches.Count == 0 &&
+                !string.IsNullOrWhiteSpace(email) &&
+                !email.StartsWith(Guid.Empty.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                matches = await MatchAsync(cssUsersApiService.SearchUsersAsync("IDIR", email: email));
+            }
+
+            if (matches.Count == 0 &&
+                identityUser.Name?.Length >= 2 &&
+                identityUser.Surname?.Length >= 2)
+            {
+                matches = await MatchAsync(cssUsersApiService.SearchUsersAsync("IDIR", identityUser.Name, identityUser.Surname));
+            }
+
+            if (matches.Count == 0)
+            {
+                Logger.LogWarning("Rename user lookup found no directory user matching subject {OidcSub} for person {PersonId}. Directory errors: {Errors}",
+                    subject, person.Id, errors.Count == 0 ? "none" : string.Join("; ", errors.Distinct()));
+            }
+
+            return matches;
         }
 
         private static string GetComparableDisplayName(string? displayName)
