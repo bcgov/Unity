@@ -979,6 +979,33 @@ $(document).keydown(function (e) {
 });
 
 /**
+ * Adds a Cancel button to every DataTables StateRestore ("Save View") pop-up:
+ * Create View, Rename View, Delete View and Delete All Views.
+ * The library only offers the small "x" in the corner, so Cancel closes the
+ * modal the same way: by clicking the background overlay, which the library
+ * listens to (Escape does the same).
+ * @listens document#dtsr-modal-inserted
+ */
+$(document).on('dtsr-modal-inserted', function () {
+    const cancelText =
+        globalThis.abp?.localization?.localize?.('Cancel', 'AbpUi') ?? 'Cancel';
+
+    $('div.dtsr-confirmation div.dtsr-confirmation-buttons, div.dtsr-creation div.dtsr-modal-foot').each(function () {
+        const buttonRow = $(this);
+        if (buttonRow.children('.dtsr-cancel-button').length > 0) {
+            return;
+        }
+
+        $('<button type="button" class="dtsr-cancel-button btn btn-secondary ms-2"></button>')
+            .text(cancelText)
+            .on('click', function () {
+                $('div.dtsr-background').trigger('click');
+            })
+            .appendTo(buttonRow);
+    });
+});
+
+/**
  * Resolves a column index by its name or data field.
  * @param {Array<Object>} columns - Column definitions
  * @param {string} name - Column name or data field
