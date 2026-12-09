@@ -29,7 +29,14 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.EmailsWidget
         public async Task<IViewComponentResult> InvokeAsync(Guid applicationId, Guid currentUserId, bool noDraftPreviewMode = false, Guid applicantId = default)
         {
             string emailTo;
-            if (applicantId != Guid.Empty)
+            // System emails (e.g. FSB payment batches) have no application or applicant: there is nothing to
+            // look up or compose against, so the widget only displays the selected email, read-only.
+            var isOwnerlessEmail = applicationId == Guid.Empty && applicantId == Guid.Empty && !noDraftPreviewMode;
+            if (isOwnerlessEmail)
+            {
+                emailTo = string.Empty;
+            }
+            else if (applicantId != Guid.Empty)
             {
                 await emailAccessChecker.CheckOwnerAsync(applicationId, applicantId, EmailOperation.View);
                 var contacts = await contactQueryService.GetByApplicantIdAsync(applicantId);
@@ -63,7 +70,9 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.EmailsWidget
                 EmailFrom = defaultFromAddress ?? "NoReply@gov.bc.ca",
                 EnableEmailDelay = enableEmailDelay,
                 NoDraftPreviewMode = noDraftPreviewMode,
-                Capabilities = await emailAccessChecker.GetCapabilitiesAsync(EmailOwnerTypes.FromIds(applicantId))
+                Capabilities = isOwnerlessEmail
+                    ? new EmailCapabilitiesDto { CanView = true }
+                    : await emailAccessChecker.GetCapabilitiesAsync(EmailOwnerTypes.FromIds(applicantId))
             };
             await PopulateTemplates(model);
 
