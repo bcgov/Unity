@@ -1591,21 +1591,6 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Property<string>("RiskRanking")
                         .HasColumnType("text");
 
-                    b.Property<string>("SigningAuthorityBusinessPhone")
-                        .HasColumnType("text");
-
-                    b.Property<string>("SigningAuthorityCellPhone")
-                        .HasColumnType("text");
-
-                    b.Property<string>("SigningAuthorityEmail")
-                        .HasColumnType("text");
-
-                    b.Property<string>("SigningAuthorityFullName")
-                        .HasColumnType("text");
-
-                    b.Property<string>("SigningAuthorityTitle")
-                        .HasColumnType("text");
-
                     b.Property<string>("SubStatus")
                         .HasColumnType("text");
 
@@ -1845,9 +1830,10 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Property<string>("ContactEmail")
                         .HasColumnType("text");
 
-                    b.Property<string>("ContactFullName")
+                    b.Property<string>("ContactName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("ContactFullName");
 
                     b.Property<string>("ContactMobilePhone")
                         .HasColumnType("text");
@@ -1860,6 +1846,9 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                         .HasColumnType("text");
 
                     b.Property<string>("ContactWorkPhone")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactWorkPhoneExtension")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreationTime")
@@ -1889,7 +1878,7 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationId");
+                    b.HasIndex("ApplicationId", "ContactType");
 
                     b.ToTable("ApplicationContact", (string)null);
                 });
@@ -5462,7 +5451,7 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
             modelBuilder.Entity("Unity.GrantManager.Applications.ApplicationContact", b =>
                 {
                     b.HasOne("Unity.GrantManager.Applications.Application", null)
-                        .WithMany()
+                        .WithMany("ApplicationContacts")
                         .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5842,6 +5831,8 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Navigation("ApplicantAgent");
 
                     b.Navigation("ApplicationAssignments");
+
+                    b.Navigation("ApplicationContacts");
 
                     b.Navigation("ApplicationLinks");
 

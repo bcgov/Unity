@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using Unity.GrantManager.GrantApplications;
+using Unity.GrantManager.ApplicantProfile;
 using Unity.GrantManager.Locality;
 using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Form;
 
@@ -21,6 +22,8 @@ public class ApplicantInfoViewModel
     public List<SelectListItem> FiscalDayList { get; set; } = [.. FormatOptionsList(ApplicantInfoOptionsList.FiscalDayList).OrderBy(x => int.Parse(x.Text))];
     public List<SelectListItem> FiscalMonthList { get; set; } = [.. FormatOptionsList(ApplicantInfoOptionsList.FiscalMonthList).OrderBy(x => DateTime.ParseExact(x.Text, "MMMM", CultureInfo.InvariantCulture).Month)];
     public List<SelectListItem> ElectoralDistrictList { get; set; } = [];
+    public List<SelectListItem> ContactInfoRoleOptions => FormatContactRoleOptions(ContactInfo.Role);
+    public List<SelectListItem> Contact2RoleOptions => FormatContactRoleOptions(Contact2Info.Role);
 
     public Guid ApplicationId { get; set; }
     public Guid ApplicantId { get; set; }
@@ -34,7 +37,7 @@ public class ApplicantInfoViewModel
 
     // Core Model
     public ApplicantSummaryViewModel ApplicantSummary { get; set; } = new ApplicantSummaryViewModel();
-    public SigningAuthorityViewModel SigningAuthority { get; set; } = new SigningAuthorityViewModel();
+    public Contact2ViewModel Contact2Info { get; set; } = new Contact2ViewModel();
     public ContactInfoViewModel ContactInfo { get; set; } = new ContactInfoViewModel();
     public ApplicantAddressViewModel PhysicalAddress { get; set; } = new ApplicantAddressViewModel();
     public ApplicantAddressViewModel MailingAddress { get; set; } = new ApplicantAddressViewModel();
@@ -62,6 +65,11 @@ public class ApplicantInfoViewModel
     public string? SelectedOrgBookText { get; set; }
 
     public string? SelectedApplicantLookUp { get; set; }
+
+    private static List<SelectListItem> FormatContactRoleOptions(string? role) =>
+        ApplicantContactRoleOptions.ForExistingRole(role)
+            .Select(option => new SelectListItem { Value = option.Value, Text = option.Label })
+            .ToList();
 
     public static List<SelectListItem> FormatOptionsList(ImmutableDictionary<string, string> optionsList)
     {

@@ -28,7 +28,7 @@ public class NotificationsDataSeedContributor(ITemplateVariablesRepository templ
 
         var emailTemplateVariableDtos = new List<EmailTempateVariableDto>
         {
-                        new() { TemplateType = TemplateTypes.Application, Name = "Applicant name", Token = "applicant_name", MapTo = "applicant.applicantName" },
+            new() { TemplateType = TemplateTypes.Application, Name = "Applicant name", Token = "applicant_name", MapTo = "applicant.applicantName" },
             new() { TemplateType = TemplateTypes.Application, Name = "Submission #", Token = "submission_number", MapTo = "referenceNo" },
             new() { TemplateType = TemplateTypes.Application, Name = "Submission Date", Token = "submission_date", MapTo = "submissionDate" },
             new() { TemplateType = TemplateTypes.Application, Name = "Category", Token = "category", MapTo = "applicationForm.category" },
@@ -36,8 +36,10 @@ public class NotificationsDataSeedContributor(ITemplateVariablesRepository templ
             new() { TemplateType = TemplateTypes.Application, Name = "Approved Amount", Token = "approved_amount", MapTo = "approvedAmount" },
             new() { TemplateType = TemplateTypes.Application, Name = "Approval date", Token = "approval_date", MapTo = "finalDecisionDate" },
             new() { TemplateType = TemplateTypes.Application, Name = "Community", Token = "community", MapTo = "community" },
-            new() { TemplateType = TemplateTypes.Application, Name = "Contact Full Name", Token = "contact_full_name", MapTo = "contactFullName" },
+            new() { TemplateType = TemplateTypes.Application, Name = "Contact Name", Token = "contact_name", MapTo = "contactName" },
             new() { TemplateType = TemplateTypes.Application, Name = "Contact Title", Token = "contact_title", MapTo = "contactTitle" },
+            new() { TemplateType = TemplateTypes.Application, Name = "Contact 2 Name", Token = "contact2_name", MapTo = "contact2Name" },            
+            new() { TemplateType = TemplateTypes.Application, Name = "Contact 2 Title", Token = "contact2_title", MapTo = "contact2Title" },
             new() { TemplateType = TemplateTypes.Application, Name = "Decline Rationale", Token = "decline_rationale", MapTo = "declineRational" },
             new() { TemplateType = TemplateTypes.Application, Name = "Registered Organization Name", Token = "organization_name", MapTo = "organizationName" },
             new() { TemplateType = TemplateTypes.Application, Name = "Project Start Date", Token = "project_start_date", MapTo = "projectStartDate" },
@@ -45,8 +47,6 @@ public class NotificationsDataSeedContributor(ITemplateVariablesRepository templ
             new() { TemplateType = TemplateTypes.Application, Name = "Fiscal Year End", Token = "fiscal_year_end", MapTo = "applicant.fiscalYearEnd" },
             new() { TemplateType = TemplateTypes.Application, Name = "Project Name", Token = "project_name", MapTo = "projectName" },
             new() { TemplateType = TemplateTypes.Application, Name = "Project Summary", Token = "project_summary", MapTo = "projectSummary" },
-            new() { TemplateType = TemplateTypes.Application, Name = "Signing Authority Full Name", Token = "signing_authority_full_name", MapTo = "signingAuthorityFullName" },
-            new() { TemplateType = TemplateTypes.Application, Name = "Signing Authority Title", Token = "signing_authority_title", MapTo = "signingAuthorityTitle" },
             new() { TemplateType = TemplateTypes.Application, Name = "Applicant ID", Token = "applicant_id", MapTo = "applicant.unityApplicantId" },
             new() { TemplateType = TemplateTypes.Application, Name = "Requested Amount", Token = "requested_amount", MapTo = "requestedAmount" },
             new() { TemplateType = TemplateTypes.Application, Name = "Recommended Amount", Token = "recommended_amount", MapTo = "recommendedAmount" },
@@ -88,6 +88,16 @@ public class NotificationsDataSeedContributor(ITemplateVariablesRepository templ
                         existingVariable.MapTo == "category")
                     {
                         existingVariable.MapTo = "applicationForm.category";
+                        needsUpdate = true;
+                    }
+
+                    if (existingVariable.TemplateType == TemplateTypes.Application &&
+                        (existingVariable.Token == "contact_name" || existingVariable.Token == "contact_full_name" ||
+                         existingVariable.Token == "contact2_name" || existingVariable.Token == "contact2_full_name" || existingVariable.Token == "contact2_title") &&
+                        (existingVariable.MapTo != template.MapTo || existingVariable.Name != template.Name))
+                    {
+                        existingVariable.MapTo = template.MapTo;
+                        existingVariable.Name = template.Name;
                         needsUpdate = true;
                     }
 

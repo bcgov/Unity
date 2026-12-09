@@ -126,7 +126,7 @@ public class AuditLogAppService(
             applicationContactIds.Length == 0
                 ? []
                 : await applicationContactRepository.GetListAsync(contact => applicationContactIds.Contains(contact.Id)),
-            contact => string.IsNullOrWhiteSpace(contact.ContactFullName) ? "Application contact" : contact.ContactFullName,
+            contact => string.IsNullOrWhiteSpace(contact.ContactName) ? "Contact #1" : contact.ContactName,
             contact => contact.ApplicationId);
         var scoresheetAnswerIds = GetEntityIds(result.Items, typeof(ApplicationScoresheetAnswers));
         AddParentApplicationDetails(entityDetails, typeof(ApplicationScoresheetAnswers),
@@ -444,7 +444,7 @@ public class AuditLogAppService(
         var intakes = await intakeRepository.GetListAsync(intake => intake.IntakeName.Contains(filter));
         var statuses = await applicationStatusRepository.GetListAsync(status => status.InternalStatus.Contains(filter));
         var contacts = await applicationContactRepository.GetListAsync(contact =>
-            contact.ContactFullName != null && contact.ContactFullName.Contains(filter));
+            contact.ContactName != null && contact.ContactName.Contains(filter));
         var scoresheets = await scoresheetRepository.GetListByNameAsync(filter);
         var paymentRequests = await paymentRequestRepository.GetListAsync(paymentRequest =>
             paymentRequest.InvoiceNumber != null && paymentRequest.InvoiceNumber.Contains(filter));

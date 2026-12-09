@@ -43,7 +43,7 @@ public class ApplicantInfoViewComponent(
             ApplicantId              = applicantInfoDto.ApplicantId,
             ApplicantSummary         = ObjectMapper.Map<ApplicantSummaryDto, ApplicantSummaryViewModel>(applicantInfoDto.ApplicantSummary ?? new ApplicantSummaryDto()),
             ContactInfo              = ObjectMapper.Map<ContactInfoDto, ContactInfoViewModel>(applicantInfoDto.ContactInfo ?? new ContactInfoDto()),
-            SigningAuthority         = ObjectMapper.Map<SigningAuthorityDto, SigningAuthorityViewModel>(applicantInfoDto.SigningAuthority ?? new SigningAuthorityDto()),
+            Contact2Info             = ObjectMapper.Map<ContactInfoDto, Contact2ViewModel>(applicantInfoDto.Contact2 ?? new ContactInfoDto()),
             ApplicantElectoralAddressType = electoralDistrictAddressType,
             // This is fixed at the applicant level, we need solution this wrt the recent address logic added below
             ElectoralDistrict = applicantInfoDto.ElectoralDistrict 

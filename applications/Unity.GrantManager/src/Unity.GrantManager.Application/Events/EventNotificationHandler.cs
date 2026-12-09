@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
+using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Notifications;
 using Unity.Notifications.EmailGroups;
 using Unity.Notifications.Emails;
@@ -28,7 +29,7 @@ namespace Unity.GrantManager.Events
         IRepository<ScheduledNotification, Guid> scheduledNotificationRepository,
         IApplicationRepository applicationRepository,
         IApplicationStatusRepository applicationStatusRepository,
-        IApplicantAgentRepository applicantAgentRepository,
+        IRepository<ApplicationContact, Guid> applicationContactRepository,
         ILocalEventBus localEventBus,
         ITemplatesRepository templatesRepository,
         IEmailGroupsAppService emailGroupsAppService,
@@ -86,11 +87,14 @@ namespace Unity.GrantManager.Events
                 }
 
                 var emailFrom = await GetDefaultFromAddressAsync();
-                var applicantAgent = await applicantAgentRepository.FirstOrDefaultAsync(a => a.ApplicationId == application.Id);
+                var contactInfo = await applicationContactRepository.FirstOrDefaultAsync(c =>
+                    c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.ContactInformation);
+                var contact2Info = await applicationContactRepository.FirstOrDefaultAsync(c =>
+                    c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2);
 
                 foreach (var notification in notifications)
                 {
-                    await ProcessNotificationAsync(notification, application, applicantAgent, emailFrom);
+                    await ProcessNotificationAsync(notification, application, contactInfo, contact2Info, emailFrom);
                 }
 
                 await uow.CompleteAsync();
@@ -169,11 +173,14 @@ namespace Unity.GrantManager.Events
                 }
 
                 var emailFrom = await GetDefaultFromAddressAsync();
-                var applicantAgent = await applicantAgentRepository.FirstOrDefaultAsync(a => a.ApplicationId == application.Id);
+                var contactInfo = await applicationContactRepository.FirstOrDefaultAsync(c =>
+                    c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.ContactInformation);
+                var contact2Info = await applicationContactRepository.FirstOrDefaultAsync(c =>
+                    c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2);
 
                 foreach (var notification in notifications)
                 {
-                    await ProcessNotificationAsync(notification, application, applicantAgent, emailFrom);
+                    await ProcessNotificationAsync(notification, application, contactInfo, contact2Info, emailFrom);
                 }
 
                 await uow.CompleteAsync();
@@ -196,7 +203,8 @@ namespace Unity.GrantManager.Events
         private async Task ProcessNotificationAsync(
             ScheduledNotification notification,
             Application application,
-            ApplicantAgent? applicantAgent,
+            ApplicationContact? contactInfo,
+            ApplicationContact? contact2Info,
             string emailFrom)
         {
             if (string.IsNullOrWhiteSpace(notification.RecipientCategory) ||
@@ -218,7 +226,7 @@ namespace Unity.GrantManager.Events
                 return;
             }
 
-            var tokenValues = ScheduledNotificationHelper.BuildTokenValues(application, applicantAgent);
+            var tokenValues = ScheduledNotificationHelper.BuildTokenValues(application, contactInfo, contact2Info: contact2Info);
             var subject = ScheduledNotificationHelper.RenderTemplate(template.Subject, tokenValues);
             var body = ScheduledNotificationHelper.RenderTemplate(
                 string.IsNullOrWhiteSpace(template.BodyHTML) ? template.BodyText : template.BodyHTML,
@@ -254,7 +262,7 @@ namespace Unity.GrantManager.Events
                     localEventBus,
                     notification,
                     application,
-                    applicantAgent,
+                    contactInfo,
                     emailEvent);
             }
             else

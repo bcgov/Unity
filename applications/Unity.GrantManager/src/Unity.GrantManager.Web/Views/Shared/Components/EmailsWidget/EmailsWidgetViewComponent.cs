@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.ApplicantProfile;
+using Unity.GrantManager.GrantApplications;
 using Unity.Notifications.Emails;
 using Volo.Abp.Settings;
 using Unity.Notifications.Settings;
@@ -15,6 +16,7 @@ using System.Threading.Tasks;
 using Unity.Notifications.Templates;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Linq;
+using Volo.Abp.Domain.Repositories;
 
 namespace Unity.GrantManager.Web.Views.Shared.Components.EmailsWidget
 {
@@ -23,7 +25,7 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.EmailsWidget
         ScriptTypes = [typeof( EmailsWidgetScriptBundleContributor)],
         StyleTypes = [typeof( EmailsWidgetStyleBundleContributor)],
         AutoInitialize = true)]
-    public class EmailsWidgetViewComponent(ISettingProvider settingProvider, IApplicationRepository applicationRepository, ITemplateService templateService, IApplicantContactQueryService contactQueryService, EmailComposerAccessChecker emailAccessChecker, IFeatureChecker featureChecker) : AbpViewComponent
+    public class EmailsWidgetViewComponent(ISettingProvider settingProvider, IApplicationRepository applicationRepository, IRepository<ApplicationContact, Guid> applicationContactRepository, ITemplateService templateService, IApplicantContactQueryService contactQueryService, EmailComposerAccessChecker emailAccessChecker, IFeatureChecker featureChecker) : AbpViewComponent
     {
        
         public async Task<IViewComponentResult> InvokeAsync(Guid applicationId, Guid currentUserId, bool noDraftPreviewMode = false, Guid applicantId = default)
@@ -45,10 +47,18 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.EmailsWidget
             else
             {
                 var application = await applicationRepository.WithBasicDetailsAsync(applicationId);
+                var applicationContacts = await applicationContactRepository.GetListAsync(c =>
+                    c.ApplicationId == applicationId
+                    && (c.ContactType == ApplicationContactOptionList.ContactInformation
+                        || c.ContactType == ApplicationContactOptionList.Contact2));
+                var contactInfo = applicationContacts.FirstOrDefault(c =>
+                    c.ContactType == ApplicationContactOptionList.ContactInformation);
+                var contact2 = applicationContacts.FirstOrDefault(c =>
+                    c.ContactType == ApplicationContactOptionList.Contact2);
                 emailTo = string.Join("; ", new[]
                 {
-                    application?.ApplicantAgent?.Email,
-                    application?.SigningAuthorityEmail
+                    contactInfo?.ContactEmail ?? application?.ApplicantAgent?.Email,
+                    contact2?.ContactEmail
                 }
                     .Where(email => !string.IsNullOrWhiteSpace(email))
                     .Select(email => email!.Trim())

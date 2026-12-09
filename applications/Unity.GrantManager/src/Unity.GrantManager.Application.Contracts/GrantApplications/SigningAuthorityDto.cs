@@ -1,10 +1,11 @@
 ﻿namespace Unity.GrantManager.GrantApplications;
 
-public class SigningAuthorityDto
+public class Contact2Dto
 {
-    public string? SigningAuthorityFullName { get; set; }
-    public string? SigningAuthorityTitle { get; set; }
-    public string? SigningAuthorityEmail { get; set; }
-    public string? SigningAuthorityBusinessPhone { get; set; }
-    public string? SigningAuthorityCellPhone { get; set; }
+    public string? Role { get; set; }
+    public string? Contact2Name { get; set; }
+    public string? Contact2Title { get; set; }
+    public string? Contact2Email { get; set; }
+    public string? Contact2BusinessPhone { get; set; }
+    public string? Contact2CellPhone { get; set; }
 }

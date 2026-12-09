@@ -11,6 +11,7 @@ using Unity.Modules.Shared.Utils;
 using Unity.Notifications.Emails;
 using Unity.Notifications.Templates;
 using Volo.Abp;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Users;
 
 namespace Unity.GrantManager.GrantApplications
@@ -19,6 +20,7 @@ namespace Unity.GrantManager.GrantApplications
     public class BulkEmailNotificationAppService(
         EmailComposerAccessChecker emailAccessChecker,
         IApplicationRepository applicationRepository,
+        IRepository<ApplicationContact, Guid> applicationContactRepository,
         IEmailLogsRepository emailLogsRepository,
         IEmailLogAttachmentRepository emailLogAttachmentRepository,
         IEmailAppService emailAppService,
@@ -81,11 +83,21 @@ namespace Unity.GrantManager.GrantApplications
             await EnsureBulkAccessAsync();
             var applications = await applicationRepository.GetListByIdsAsync(applicationGuids);
             var applicationsById = applications.ToDictionary(application => application.Id);
+            var applicationIds = applicationsById.Keys.ToList();
+            var contactInfoByApplication = (await applicationContactRepository.GetListAsync(c =>
+                    applicationIds.Contains(c.ApplicationId)
+                    && c.ContactType == ApplicationContactOptionList.ContactInformation))
+                .GroupBy(c => c.ApplicationId)
+                .ToDictionary(group => group.Key, group => group.First());
 
             return applicationGuids
                 .Distinct()
                 .Where(applicationsById.ContainsKey)
-                .Select(applicationId => MapComposeEmailApplication(applicationsById[applicationId]))
+                .Select(applicationId =>
+                {
+                    contactInfoByApplication.TryGetValue(applicationId, out var contactInfo);
+                    return MapComposeEmailApplication(applicationsById[applicationId], contactInfo);
+                })
                 .ToList();
         }
 
@@ -402,7 +414,7 @@ namespace Unity.GrantManager.GrantApplications
             };
         }
 
-        private static ComposeEmailApplicationDto MapComposeEmailApplication(Application application)
+        private static ComposeEmailApplicationDto MapComposeEmailApplication(Application application, ApplicationContact? contactInfo)
         {
             return new ComposeEmailApplicationDto
             {
@@ -411,7 +423,7 @@ namespace Unity.GrantManager.GrantApplications
                 ApplicantName = application.Applicant?.ApplicantName ?? string.Empty,
                 ApplicationStatus = application.ApplicationStatus.InternalStatus,
                 FormName = application.ApplicationForm?.ApplicationFormName ?? string.Empty,
-                ApplicantEmail = application.ApplicantAgent?.Email ?? string.Empty,
+                ApplicantEmail = contactInfo?.ContactEmail ?? application.ApplicantAgent?.Email ?? string.Empty,
                 ApprovedAmount = application.ApprovedAmount,
                 DecisionDate = application.FinalDecisionDate
             };

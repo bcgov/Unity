@@ -19,9 +19,10 @@ public static class ApplicantEmailRecipientResolver
             {
                 AddAddress(primary?.Email);
             }
-            else if (string.Equals(identifier, "SigningAuthority", StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(identifier, "Contact2", StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(identifier, "SigningAuthority", StringComparison.OrdinalIgnoreCase))
             {
-                foreach (var contact in contactList.Where(c => IsSigningAuthority(c.Role)))
+                foreach (var contact in contactList.Where(c => IsContact2(c.Role)))
                 {
                     AddAddress(contact.Email);
                 }
@@ -49,10 +50,12 @@ public static class ApplicantEmailRecipientResolver
         }
     }
 
-    private static bool IsSigningAuthority(string? role)
+    private static bool IsContact2(string? role)
     {
         var normalized = NormalizeRole(role);
-        return normalized.Equals("SigningAuthority", StringComparison.OrdinalIgnoreCase)
+        return normalized.Equals("Contact2", StringComparison.OrdinalIgnoreCase)
+            || normalized.Equals("SigningAuthority", StringComparison.OrdinalIgnoreCase)
+            || normalized.Equals("AdditionalContact2", StringComparison.OrdinalIgnoreCase)
             || normalized.Equals("AdditionalSigningAuthority", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -60,6 +63,7 @@ public static class ApplicantEmailRecipientResolver
     {
         var normalized = NormalizeRole(role);
         return normalized.Equals("AdditionalContact", StringComparison.OrdinalIgnoreCase)
+            || normalized.Equals("AdditionalContact2", StringComparison.OrdinalIgnoreCase)
             || normalized.Equals("AdditionalSigningAuthority", StringComparison.OrdinalIgnoreCase);
     }
 
