@@ -207,7 +207,7 @@ $(function () {
     }
 
     let _renameTagModal = new abp.ModalManager({
-        viewUrl: abp.appPath + 'SettingManagement/TagManagement/RenameTagModal',
+        viewUrl: abp.appPath + 'Settings/SettingManagement/TagManagement/RenameTagModal',
         modalClass: 'RenameTag',
         registeredTagTypes: TagTypes
     });

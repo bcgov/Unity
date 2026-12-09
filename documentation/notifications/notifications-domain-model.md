@@ -23,7 +23,7 @@ There is a **second, unused** `GrantManagerDbContext` inside `Unity.Notification
 |Ownership|`ApplicationId`, `ApplicantId`, `AssessmentId`, `ScheduledNotificationId?`|Plain Guids, not navigation properties. `ScheduledNotificationId` links back to the host `ScheduledNotification` that produced the message.|
 |Addressing|`FromAddress`, `ToAddress`, `CC`, `BCC`|Comma-joined strings, not collections. Parsed with `ParseEmailList()` (`Unity.Modules.Shared.Utils`) on the way out.|
 |Content|`Subject`, `Body`, `BodyType`, `Priority`, `Tag`, `TemplateName`|`BodyType` is `"html"` or `"text"`. `TemplateName` is stored but deliberately **not** sent to CHES — it is not part of the CHES `MessageObject` schema.|
-|State|`Status`, `EmailType?`, `Recipient?`|`Status` is a plain string (see below). The two enums are persisted `HasConversion<string>()` with `MaxLength(32)`.|
+|State|`Status`, `EmailType?`, `Recipient?`, `Classification?`|`Status` is a plain string (see below). The three enums are persisted `HasConversion<string>()` with `MaxLength(32)`. `Classification` (`Application` / `Applicant`) is null on rows created before it was introduced; those are not backfilled.|
 |Scheduling|`SendOnDateTime?`, `SentDateTime?`|`SendOnDateTime` is the requested UTC send time; a future value flips status to `Scheduled` and type to `Delayed`. `SentDateTime` is set from the CHES response.|
 |CHES|`ChesMsgId?`, `ChesResponse`, `ChesStatus`, `ChesHttpStatusCode?`, `RetryAttempts`|`ChesResponse` holds a serialized `{StatusCode, Headers, Body}` blob. `ChesMsgId` is extracted from `messages[0].msgId` and is what status/cancel calls key off.|
 |Payments|`PaymentRequestIds`|Comma-joined Guids. Non-empty means a successful send publishes `FsbEmailSentEto` back to `Unity.Payments`.|
@@ -137,11 +137,10 @@ Declared in `Unity.Notifications.Application.Contracts/Permissions/Notifications
 |`Email.Application.Schedule` / `Email.Applicant.Schedule`|`Notifications.Email.Application.Schedule` / `Notifications.Email.Applicant.Schedule`|Schedule Send and `EmailAppService.SendAsync` through `EmailComposerAccessChecker`; also requires Send permission, `EnableEmailDelay`, and `Unity.Notifications.IndividualScheduledNotification`.|
 |`Email.NotificationsTab`|`Notifications.Form.Tab`|Parent node for the form-level notification config tab|
 |`Email.ScheduleCreate`|`Notifications.Form.Email.Schedule.Create`|Creating a form scheduled notification|
-|`Email.ScheduleCancel`|`Notifications.Form.Email.Schedule.Cancel`|Cancelling a form scheduled notification|
+|`Email.ScheduleCancel`|`Notifications.Form.Email.Schedule.Cancel`|Cancelling a form scheduled notification (`AutomatedNotificationAppService.CancelAsync`, `FormNotificationsApiController.CancelNotification`)|
+|`Email.ScheduleDelete`|`Notifications.Form.Email.Schedule.Delete`|Deleting (soft delete) a form scheduled notification (`AutomatedNotificationAppService.DeleteAsync`, `FormNotificationsApiController.Delete`)|
 |`NotificationList.Default` / `.View`|`Notifications.NotificationList` / `.View`|The Notification List page, `NotificationListAppService`, and the host `NotificationsController.EmailModal`|
 |`Settings`|`SettingManagement.Notifications`|Added to ABP's **`SettingManagement`** group, not the Notifications group. Gates `EmailNotificationService.UpdateSettings` and the settings page contributor.|
-
-Two mismatches worth knowing: the localization file defines `Permission:Notifications.Form.Email.Schedule.Delete`, but no such constant is declared or registered; and `Email.ScheduleCancel` is declared and localized but was not found on any `[Authorize]` attribute.
 
 The four individual Schedule/Cancel Scheduled permissions use `RequireFeatures` so they are hidden in permission management while the tenant feature is disabled. The tenant role/user matrix reports filter only those four permissions; unrelated permissions and host report visibility remain unchanged.
 

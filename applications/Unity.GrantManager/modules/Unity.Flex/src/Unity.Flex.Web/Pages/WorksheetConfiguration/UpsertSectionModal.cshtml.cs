@@ -1,3 +1,5 @@
+using Unity.Flex.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -6,6 +8,7 @@ using Unity.Flex.Worksheets;
 
 namespace Unity.Flex.Web.Pages.WorksheetConfiguration;
 
+[Authorize(FlexPermissions.Worksheets.Default)]
 public class UpsertSectionModalModel(IWorksheetAppService worksheetAppService,
     IWorksheetSectionAppService worksheetSectionAppService) : FlexPageModel
 {

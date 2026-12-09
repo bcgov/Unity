@@ -16,7 +16,6 @@ public class ApplicantListDto : AuditedEntityDto<Guid>
     public bool? RedStop { get; set; }
 
     // Additional columns (initially hidden)
-    public string? NonRegisteredBusinessName { get; set; }
     public string? NonRegOrgName { get; set; }
     public string? Sector { get; set; }
     public string? SubSector { get; set; }

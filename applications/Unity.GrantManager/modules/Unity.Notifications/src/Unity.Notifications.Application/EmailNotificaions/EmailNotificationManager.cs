@@ -110,6 +110,7 @@ namespace Unity.Notifications.EmailNotifications
                 Id = GuidGenerator.Create(),
                 ApplicationId = applicationId,
                 ApplicantId = applicantId,
+                Classification = EmailOwnership.ResolveClassification(applicationId, applicantId),
                 Status = EmailStatus.Draft
             };
             return await emailLogsRepository.InsertAsync(emailLog, autoSave: true);
@@ -396,6 +397,7 @@ namespace Unity.Notifications.EmailNotifications
             emailLog = UpdateMappedEmailLog(emailLog, emailObject);
             emailLog.ApplicationId = applicationId;
             emailLog.ApplicantId = applicantId;
+            emailLog.Classification = EmailOwnership.ResolveClassification(applicationId, applicantId);
             if (scheduledNotificationId.HasValue)
             {
                 emailLog.ScheduledNotificationId = scheduledNotificationId.Value;

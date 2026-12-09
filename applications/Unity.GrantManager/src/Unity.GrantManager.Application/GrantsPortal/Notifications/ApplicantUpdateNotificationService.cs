@@ -143,7 +143,11 @@ public class ApplicantUpdateNotificationService(
             Priority = "normal",
             Tag = EmailTag,
             Status = EmailStatus.Initialized,
-            EmailType = EmailType.EventBased
+            // Listed in Notifications as Classification = Applicant (no ApplicationId),
+            // Recipient = External, Email Type = Event Based.
+            Recipient = RecipientType.External,
+            EmailType = EmailType.EventBased,
+            Classification = EmailClassification.Applicant
         };
 
         await emailLogsRepository.InsertAsync(emailLog);

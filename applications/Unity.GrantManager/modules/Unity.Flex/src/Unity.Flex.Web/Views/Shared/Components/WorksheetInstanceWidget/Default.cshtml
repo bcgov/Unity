@@ -1,9 +1,16 @@
 @using Microsoft.AspNetCore.Authorization
 @using Unity.Flex.Web.Views.Shared.Components.WorksheetInstanceWidget.ViewModels
+@using Unity.GrantManager.Flex
 
 @model WorksheetViewModel
 
 @inject IAuthorizationService AuthorizationService
+
+@{
+    // The designer preview never saves, so keep its fields interactive.
+    var canEdit = Model.UiAnchor == FlexConsts.Preview
+        || await AuthorizationService.IsGrantedAsync(CustomFieldPermissions.GetUpdatePermission(Model.UiAnchor));
+}
 
 @if (Model.IsConfigured)
 {
@@ -21,7 +28,8 @@
                     ModelName = worksheet.Name,
                     WorksheetId = worksheet.WorksheetId,
                     WorksheetInstanceId = worksheet.WorksheetInstanceId,
-                    UiAnchor = Model.UiAnchor
+                    UiAnchor = Model.UiAnchor,
+                    CanEdit = canEdit
                 })
             </div>
         }
@@ -38,7 +46,8 @@
                 ModelName = Model.Name,
                 WorksheetId = Model.WorksheetId,
                 WorksheetInstanceId = Model.WorksheetInstanceId,
-                UiAnchor = Model.UiAnchor
+                UiAnchor = Model.UiAnchor,
+                CanEdit = canEdit
             })
         </div>
     }

@@ -5,6 +5,7 @@
 @if (Model.Field != null)
 {
     <input type="hidden" id="table-options-@Model.Field.Id" value="@Model.TableOptions" />
+    <input type="hidden" id="table-allow-edit-@Model.Field.Id" value="@(Model.AllowEdit ? "true" : "false")" />
     <div class="custom-grid-container">
         @if (Model.SummaryOption != Unity.Flex.Worksheets.Definitions.DataGridDefinitionSummaryOption.None)
         {

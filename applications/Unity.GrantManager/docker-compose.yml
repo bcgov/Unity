@@ -1,13 +1,18 @@
 name: unity_local
 
+# Default `docker compose up -d` starts only the supporting services (PostgreSQL, Redis, RabbitMQ)
+# for running the web app from Visual Studio / VS Code on the host.
+#   --profile app    also builds and runs the DB migrator, web app and nginx in containers
+#   --profile tools  also runs redis-commander, Prometheus and Alertmanager
+# Tenant connection strings are seeded from whichever ConnectionStrings:Tenant was used first
+# (localhost from the host, unity-data-postgres from a container), so one database works in one mode.
+
 services:
   unity-grantmanager-web:
+    profiles: ["app"]
     image: 'unity-grantmanager-web:latest'
     deploy:
-      replicas: 3
-    ports:
-      - "${UNITY_WEB_PORT_INT}"   
-      - "${UNITY_WEB_PORT_INT_HTTPS}"
+      replicas: 1
     build:
       context: .
       dockerfile: src/Unity.GrantManager.Web/Dockerfile
@@ -28,6 +33,7 @@ services:
       - common-network
 
   unity-data-dbmigrator:
+    profiles: ["app"]
     image: 'unity-grantmanager-dbmigrator'
     build:
       context: .
@@ -60,9 +66,10 @@ services:
       - common-network
 
   nginx:
+    profiles: ["app"]
     image: nginx:latest
     ports:
-      - "42080:80"
+      - "${UNITY_WEB_PORT_EXT:-44342}:80"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf
     depends_on:
@@ -73,7 +80,7 @@ services:
       - .env
 
   redis:
-    image: redis:latest
+    image: redis:8.8.0-alpine
     restart: always
     volumes:
       - redis_volume_data:/data
@@ -85,6 +92,7 @@ services:
           --requirepass ${REDIS_PASSWORD}
 
   redis_commander:
+    profiles: ["tools"]
     depends_on:
       - redis
     image: ghcr.io/joeferner/redis-commander:latest
@@ -98,7 +106,7 @@ services:
       - common-network
 
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:4.3-management
     ports:
         - 5672:5672
         - 15672:15672
@@ -107,46 +115,8 @@ services:
     networks:
         - common-network
 
-  keycloak_web:
-    image: quay.io/keycloak/keycloak:23.0.7
-    container_name: keycloak_web
-    environment:
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://keycloakdb:5432/keycloak
-      KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: password
-
-      KC_HOSTNAME: localhost
-      KC_HOSTNAME_PORT: 8080
-      KC_HOSTNAME_STRICT: false
-      KC_HOSTNAME_STRICT_HTTPS: false
-
-      KC_LOG_LEVEL: info
-      KC_METRICS_ENABLED: true
-      KC_HEALTH_ENABLED: true
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-    command: start-dev
-    depends_on:
-      - keycloakdb
-    ports:
-      - 8080:8080
-    networks:
-      - common-network
-
-  keycloakdb:
-    container_name: keycloakdb
-    image: ${UNITY_PGIMAGE:-postgres:latest}
-    volumes:
-      - keycloak-data:/var/lib/postgresql/data
-    environment:
-      POSTGRES_DB: keycloak
-      POSTGRES_USER: keycloak
-      POSTGRES_PASSWORD: password
-    networks:
-      - common-network
-
   prometheus:
+    profiles: ["tools"]
     image: prom/prometheus:latest
     ports:
       - "9090:9090"
@@ -154,11 +124,14 @@ services:
       - ./scripts/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./scripts/prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
     depends_on:
-      - unity-grantmanager-web
+      unity-grantmanager-web:
+        condition: service_started
+        required: false
     networks:
       - common-network
 
   alertmanager:
+    profiles: ["tools"]
     image: prom/alertmanager:latest
     ports:
       - "9093:9093"
@@ -170,9 +143,7 @@ services:
 volumes:
   postgres_data:
   redis_volume_data:
-  redis_insight_volume_data:
   rabbitmq_data:
-  keycloak-data:
 
 networks:
   common-network:

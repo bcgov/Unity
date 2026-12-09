@@ -1,3 +1,5 @@
+using Unity.Flex.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
@@ -12,6 +14,7 @@ using Unity.Flex.Worksheets.Definitions;
 using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Form;
 
 namespace Unity.Flex.Web.Pages.WorksheetConfiguration;
+[Authorize(FlexPermissions.Worksheets.Default)]
 public class UpsertCustomFieldModalModel(ICustomFieldAppService customFieldAppService,
     IWorksheetSectionAppService worksheetSectionAppService,
     IWorksheetListAppService worksheetListAppService) : FlexPageModel

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Unity.Flex.Permissions;
 using System;
 using System.Linq;
 using System.Text.Json;
@@ -17,6 +18,7 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<WorksheetSection, WorksheetSectionDto>(await worksheetSectionRepository.GetAsync(id, true));
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<WorksheetSectionDto> EditAsync(Guid id, EditSectionDto dto)
         {
             (Worksheet worksheet, WorksheetSection section) = await GetWorksheetAndSectionAsync(id);
@@ -29,6 +31,7 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<WorksheetSection, WorksheetSectionDto>(section);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task<CustomFieldDto> CreateCustomFieldAsync(Guid id, CreateCustomFieldDto dto)
         {
             (Worksheet worksheet, WorksheetSection section) = await GetWorksheetAndSectionAsync(id);
@@ -46,12 +49,14 @@ namespace Unity.Flex.Worksheets
             return ObjectMapper.Map<CustomField, CustomFieldDto>(customField);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task DeleteAsync(Guid id)
         {
             (Worksheet worksheet, WorksheetSection section) = await GetWorksheetAndSectionAsync(id);
             worksheet.RemoveSection(section);
         }
 
+        [Authorize(FlexPermissions.Worksheets.Default)]
         public virtual async Task ResequenceCustomFieldsAsync(Guid id, uint oldIndex, uint newIndex)
         {
             if (oldIndex == newIndex) return;

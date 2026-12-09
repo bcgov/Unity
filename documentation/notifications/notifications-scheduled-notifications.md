@@ -85,7 +85,7 @@ The job iterates tenants and runs `ProcessTenantNotificationsAsync` inside each 
 The body is written explicitly to avoid N+1 queries, and the comments in the source label each optimization. In order:
 
 1. All active configurations with a non-empty `DateField`.
-2. **One** application query across every relevant `FormId`, filtered to rows where any of `DueDate`, `ProjectStartDate`, `ProjectEndDate`, `NotificationDate`, `ContractExecutionDate` is non-null and `<= today` (UTC date).
+2. **One** application query across every relevant `FormId`, filtered to rows where any of `DueDate`, `ProjectStartDate`, `ProjectEndDate`, `NotificationDate`, `ContractExecutionDate`, or the applicant's `FiscalYearEnd` is non-null and `<= today` (UTC date). It eager-loads `Applicant`, `ApplicationStatus`, and `ApplicationForm` (needed for FYE matching and the `{{status}}` / `{{category}}` tokens), not the full details graph.
 3. **One** batch query for every `ScheduledNotificationTracking` row belonging to those configurations.
 4. **One** batch load of all needed templates, keyed by id.
 5. **One** batch load of all `ApplicantAgent` rows for those applications, keyed by application id.
@@ -114,7 +114,7 @@ The tokens produced:
 |Token|Source|
 |---|---|
 |`applicant_name`, `applicant_id`|`Applicant.ApplicantName`, `.UnityApplicantId`|
-|`organization_name`|`Applicant.OrgName` ?? `.NonRegisteredBusinessName`|
+|`organization_name`|`Applicant.OrgName` ?? `.NonRegOrgName`|
 |`submission_number`, `submission_date`|`ReferenceNo`, `SubmissionDate` (`yyyy-MM-dd`)|
 |`status`|`ApplicationStatus.StatusCode`|
 |`approved_amount`, `requested_amount`, `recommended_amount`|Formatted `$#,##0.00`|
@@ -173,4 +173,6 @@ Anything else logs a warning and is skipped. A recognized identifier with no add
 |`GET /can-delete-template/{templateId}` · `GET /template-notification-plans/{templateId}`|Guard a template deletion by showing what still references it|
 |`POST /email-template/{templateId}/copy-attachments` · `GET /email-template/{templateId}/validate-attachments` · `DELETE /email-log/{emailLogId}/origin-attachments`|The template-attachment operations described in [notifications-attachments.md](notifications-attachments.md)|
 
-Access is gated by the `Notifications.Form.Tab` permission family (`Notifications.Form.Email.Schedule.Create` / `.Cancel`).
+Access is gated by the `Notifications.Form.Tab` permission family (`Notifications.Form.Email.Schedule.Create` / `.Cancel` / `.Delete`).
+
+`DELETE /{formId}/{id}` soft-deletes the plan. The date job and event handler stop picking it up, and emails already sent keep their `ScheduledNotificationId`. Plans never queue emails for later delivery, so nothing else needs cleaning up.

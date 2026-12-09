@@ -95,7 +95,7 @@ These are the current application-template variables. They may include applicant
 |---|---|---|---|
 | Applicant name | `applicant_name` | `Application.Applicant.ApplicantName` | No |
 | Applicant ID | `applicant_id` | `Application.Applicant.UnityApplicantId` | No |
-| Registered organization name | `organization_name` | `Application.Applicant.OrgName` or `NonRegisteredBusinessName` | No |
+| Registered organization name | `organization_name` | `Application.Applicant.OrgName` or `NonRegOrgName` | No |
 | Submission number | `submission_number` | `Application.ReferenceNo` | Yes for application identification |
 | Submission date | `submission_date` | `Application.SubmissionDate` | Yes for submitted applications |
 | Category | `category` | `Application.ApplicationForm.Category` | No |
@@ -129,7 +129,6 @@ The following fields are owned by `Applicant` and are reasonable initial candida
 | Applicant name | `applicant_name` | `Applicant.ApplicantName` | Default | Recommended for applicant identification |
 | Unity Applicant ID | `applicant_id` | `Applicant.UnityApplicantId` | Default | Recommended for applicant identification |
 | Registered organization name | `organization_name` | `Applicant.OrgName` | Default | No |
-| Non-registered business name | `non_registered_business_name` | `Applicant.NonRegisteredBusinessName` | Additional | No |
 | Non-registered organization name | `non_registered_organization_name` | `Applicant.NonRegOrgName` | Additional | No |
 | Organization number | `organization_number` | `Applicant.OrgNumber` | Default | No |
 | Business number | `business_number` | `Applicant.BusinessNumber` | Additional | No |

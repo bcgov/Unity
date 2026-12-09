@@ -20,7 +20,7 @@ namespace Unity.Flex.Web.Tests.Components
         }
 
         [Fact]
-        public void DataGridWidgetReturnsCorrectType()
+        public async Task DataGridWidgetReturnsCorrectType()
         {
             // Arrange
             var viewContext = new ViewContext
@@ -39,7 +39,7 @@ namespace Unity.Flex.Web.Tests.Components
             };
 
             // Act
-            var result = viewComponent.Invoke(new WorksheetFieldViewModel()
+            var result = await viewComponent.InvokeAsync(new WorksheetFieldViewModel()
             {
                 Type = Worksheets.CustomFieldType.DataGrid
             }

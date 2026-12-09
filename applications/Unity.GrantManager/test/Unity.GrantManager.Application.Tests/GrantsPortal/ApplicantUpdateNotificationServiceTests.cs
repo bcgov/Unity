@@ -122,6 +122,8 @@ public class ApplicantUpdateNotificationServiceTests
         _savedEmail.BodyType.ShouldBe("html");
         _savedEmail.Status.ShouldBe(EmailStatus.Initialized);
         _savedEmail.EmailType.ShouldBe(EmailType.EventBased);
+        _savedEmail.Recipient.ShouldBe(RecipientType.External);
+        _savedEmail.Classification.ShouldBe(EmailClassification.Applicant);
         _savedEmail.Body.ShouldContain($"ApplicantId={applicant.Id}&amp;TenantId={_tenantId}");
         _savedEmail.Body.ShouldContain(">APP-123</a>");
         _savedEmail.Body.ShouldContain("Jane Doe");

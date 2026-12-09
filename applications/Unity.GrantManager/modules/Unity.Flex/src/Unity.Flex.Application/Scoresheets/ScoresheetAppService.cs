@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Unity.Flex.Permissions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -8,11 +9,8 @@ using System.Threading.Tasks;
 using Unity.Flex.Domain.Scoresheets;
 using Unity.Flex.Domain.Settings;
 using Unity.Flex.Domain.Utils;
-using Unity.Flex.Reporting.FieldGenerators;
 using Unity.Flex.Scoresheets.Enums;
-using Unity.Modules.Shared.Features;
 using Volo.Abp;
-using Volo.Abp.Features;
 using Volo.Abp.Uow;
 using Volo.Abp.Validation;
 
@@ -22,9 +20,7 @@ namespace Unity.Flex.Scoresheets
     public partial class ScoresheetAppService(IUnitOfWorkManager unitOfWorkManager,
         IScoresheetRepository scoresheetRepository,
         IScoresheetSectionRepository sectionRepository,
-        IQuestionRepository questionRepository,
-        IReportingFieldsGeneratorService<Scoresheet> reportingFieldsGeneratorService,
-        IFeatureChecker featureChecker) : FlexAppService, IScoresheetAppService
+        IQuestionRepository questionRepository) : FlexAppService, IScoresheetAppService
     {
         private static readonly SemaphoreSlim _sectionLock = new SemaphoreSlim(1, 1);
         private static readonly SemaphoreSlim _questionLock = new SemaphoreSlim(1, 1);
@@ -40,7 +36,8 @@ namespace Unity.Flex.Scoresheets
             return ObjectMapper.Map<Scoresheet, ScoresheetDto>(await scoresheetRepository.GetAsync(id));
         }
 
-        public async Task<ScoresheetDto> CreateAsync(CreateScoresheetDto dto)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task<ScoresheetDto> CreateAsync(CreateScoresheetDto dto)
         {
             var existingScoresheet = await scoresheetRepository.GetByNameAsync(dto.Name, false);
 
@@ -52,6 +49,7 @@ namespace Unity.Flex.Scoresheets
             return ObjectMapper.Map<Scoresheet, ScoresheetDto>(result);
         }
 
+        [Authorize(FlexPermissions.Scoresheets.Default)]
         public virtual async Task<QuestionDto> CreateQuestionInHighestOrderSectionAsync(Guid scoresheetId, CreateQuestionDto dto)
         {
             await ValidateChangeableScoresheet(scoresheetId);
@@ -73,6 +71,7 @@ namespace Unity.Flex.Scoresheets
             }
         }
 
+        [Authorize(FlexPermissions.Scoresheets.Default)]
         public virtual async Task<ScoresheetSectionDto> CreateSectionAsync(Guid scoresheetId, CreateSectionDto dto)
         {
             await ValidateChangeableScoresheet(scoresheetId);
@@ -94,14 +93,16 @@ namespace Unity.Flex.Scoresheets
             }
         }
 
-        public async Task UpdateAsync(Guid scoresheetId, EditScoresheetDto dto)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task UpdateAsync(Guid scoresheetId, EditScoresheetDto dto)
         {
             var scoresheet = await scoresheetRepository.GetAsync(scoresheetId);
             scoresheet.Title = dto.Title;
             await scoresheetRepository.UpdateAsync(scoresheet);
         }
 
-        public async Task CloneScoresheetAsync(Guid scoresheetIdToClone)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task CloneScoresheetAsync(Guid scoresheetIdToClone)
         {
             using var unitOfWork = unitOfWorkManager.Begin();
 
@@ -136,13 +137,15 @@ namespace Unity.Flex.Scoresheets
             await unitOfWork.CompleteAsync();
         }
 
-        public async Task DeleteAsync(Guid id)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task DeleteAsync(Guid id)
         {
             await ValidateChangeableScoresheet(id);
             await scoresheetRepository.DeleteAsync(id);
         }
 
-        public async Task SaveOrder(List<ScoresheetItemDto> dto)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task SaveOrder(List<ScoresheetItemDto> dto)
         {
             uint sectionOrder = 0;
             uint questionOrder = 0;
@@ -201,6 +204,7 @@ namespace Unity.Flex.Scoresheets
             }
         }
 
+        [Authorize(FlexPermissions.Scoresheets.Default)]
         public virtual async Task<bool> ArchiveAsync(Guid id, bool archive)
         {
             var scoresheet = await scoresheetRepository.GetAsync(id);
@@ -209,16 +213,12 @@ namespace Unity.Flex.Scoresheets
             return true;
         }
 
-        public async Task PublishScoresheetAsync(Guid id)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task PublishScoresheetAsync(Guid id)
         {
             var scoresheet = await scoresheetRepository.GetAsync(id);
 
             scoresheet.Published = true;
-
-            if (await featureChecker.IsEnabledAsync(FeatureConsts.Reporting))
-            {
-                scoresheet = reportingFieldsGeneratorService.GenerateAndSet(scoresheet);
-            }
 
             await scoresheetRepository.UpdateAsync(scoresheet);
         }
@@ -236,7 +236,8 @@ namespace Unity.Flex.Scoresheets
             return result;
         }
 
-        public async Task<ExportScoresheetDto> ExportScoresheet(Guid scoresheetId)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task<ExportScoresheetDto> ExportScoresheet(Guid scoresheetId)
         {
             var worksheet = await scoresheetRepository.GetAsync(scoresheetId, true);
             var settings = new JsonSerializerSettings
@@ -250,7 +251,8 @@ namespace Unity.Flex.Scoresheets
             return new ExportScoresheetDto { Content = byteArray, ContentType = "application/json", Name = "worksheet_" + worksheet.Title + "_" + worksheet.Name + ".json" };
         }
 
-        public async Task ImportScoresheetAsync(ScoresheetImportDto scoresheetImportDto)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task ImportScoresheetAsync(ScoresheetImportDto scoresheetImportDto)
         {
             if (scoresheetImportDto.Content == null || scoresheetImportDto.Content.Length == 0)
             {
@@ -312,7 +314,8 @@ namespace Unity.Flex.Scoresheets
             return ObjectMapper.Map<List<Question>, List<QuestionDto>>(result);
         }
 
-        public async Task SaveScoresheetOrder(List<Guid> scoresheetIds)
+        [Authorize(FlexPermissions.Scoresheets.Default)]
+        public virtual async Task SaveScoresheetOrder(List<Guid> scoresheetIds)
         {
             uint index = 0;
             foreach (Guid id in scoresheetIds)

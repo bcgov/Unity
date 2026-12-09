@@ -8,14 +8,14 @@ The module's own Razor Pages live under `modules/Unity.Notifications/src/Unity.N
 
 |Page|Purpose|Authorization|
 |---|---|---|
-|`Notifications/Index.cshtml(.cs)`|**Notification List** — every `EmailLog` in a date window, as a client-side DataTable. Columns: Notification Id (hidden), Submission Id, Applicant Name, Sent Date, Status, From, To, Subject, Recipient, Type. Toolbar: Open (email detail modal), Filter, Export. Date range is persisted to `localStorage` and rejects future dates.|`[Authorize(NotificationsPermissions.NotificationList.View)]`|
+|`Notifications/Index.cshtml(.cs)`|**Notification List** — every `EmailLog` in a date window, as a client-side DataTable. Columns: Notification Id (hidden), Submission Id, Applicant Name, Sent Date, Status, From, To, Classification, Subject, Recipient, Email Type. Classification is filtered with the table's per-column filter row like any other column; legacy rows without a stored classification render blank. Toolbar: Open (email detail modal), Filter, Export. Date range is persisted to `localStorage` and rejects future dates.|`[Authorize(NotificationsPermissions.NotificationList.View)]`|
 |`NotificationLogs/Index.cshtml(.cs)`|**Notification Logs** — the realtime delivery/diagnostics log. Server-side paged. Filters: free text, notification type, severity, channel, tenant, user, date range. Live-updates over SignalR via the `notificationLogCreated` event.|`[Authorize(IdentityConsts.ITOperationsPermissionName)]`|
 |`UnityMessaging/Index.cshtml(.cs)`|**Unity Messaging** — the operator console: who is online across tenants, and the send-to-user / send-to-tenant forms.|`[Authorize(IdentityConsts.ITOperationsPermissionName)]` **and** `[RequiresFeature(NotificationsFeatureConsts.DirectMessaging)]`|
 |`NotificationsPageModel`|Shared abstract base — sets `LocalizationResourceType = typeof(NotificationsResource)` and `ObjectMapperContext = typeof(NotificationsWebModule)`.|—|
 
 All three `OnGet` methods are empty; the pages are entirely driven by their `Index.js`.
 
-The Notification List runs **client-side** (`serverSideEnabled` off): `NotificationListAppService.GetListAsync` returns every row in the date window that matches the Type selector (`NotificationListView`: Both / Applications / Applicants, filtered server-side), projected to the list columns only, and DataTables pages, searches, and sorts in the browser with `deferRender` on. `TotalCount` is the full match count, not a page count. The source comment explains the choice — it mirrors the Applications list, and the 6-month default date window bounds the payload. Only `EmailLog`-backed columns are sortable server-side; `ResolveSorting` allowlists them and silently falls back to `SentDateTime DESC` for anything else, so client input never reaches the dynamic-LINQ ordering raw.
+The Notification List runs **client-side** (`serverSideEnabled` off): `NotificationListAppService.GetListAsync` returns every row in the date window, projected to the list columns only (including `Classification` and its localized `ClassificationText`), and DataTables pages, searches, and sorts in the browser with `deferRender` on. `TotalCount` is the full match count, not a page count. The source comment explains the choice — it mirrors the Applications list, and the 6-month default date window bounds the payload. Only `EmailLog`-backed columns are sortable server-side; `ResolveSorting` allowlists them and silently falls back to `SentDateTime DESC` for anything else, so client input never reaches the dynamic-LINQ ordering raw.
 
 ## Menus
 
@@ -96,9 +96,8 @@ Backend checks cover owner, tenant, action permissions, draft status, scheduling
 
 ## Localization
 
-`Unity.Notifications.Domain.Shared/Localization/Notifications/en.json` holds all 144 keys for both this module's pages and the host-side notification surfaces, under the `NotificationsResource` resource. `NotificationsDomainSharedModule` registers it with `AddVirtualJson("/Localization/Notifications")` and base type `AbpValidationResource`, and maps the `Notifications` exception-code namespace to it — which is what turns `BusinessException(NotificationsErrorCodes.EmailGroupInUse)` into a localizable message. Only codes with the `Notifications:` prefix go through that mapping, and every code the module and the host app throw is a constant in `NotificationsErrorCodes` (`Unity.Notifications.Domain.Shared/NotificationsErrorCodes.cs`).
+`Unity.Notifications.Domain.Shared/Localization/Notifications/en.json` holds all 167 keys for both this module's pages and the host-side notification surfaces, under the `NotificationsResource` resource. `NotificationsDomainSharedModule` registers it with `AddVirtualJson("/Localization/Notifications")` and base type `AbpValidationResource`, and maps the `Notifications` exception-code namespace to it — which is what turns `BusinessException(NotificationsErrorCodes.EmailGroupInUse)` into a localizable message. Only codes with the `Notifications:` prefix go through that mapping, and every code the module and the host app throw is a constant in `NotificationsErrorCodes` (`Unity.Notifications.Domain.Shared/NotificationsErrorCodes.cs`).
 
-Two keys to know about when editing:
+One key to know about when editing:
 
-- `Permission:Notifications.Form.Email.Schedule.Delete` is defined but has **no** matching permission constant — a leftover.
 - `Setting:Notifications.Mailing.DefaultFromAddress.DisplayName`/`.Description` do not match the key the provider actually requests (`Setting:GrantManager.Notifications.Mailing.DefaultFromAddress.DisplayName`), so the setting renders with its raw key as the label. See [notifications-roadmap.md](notifications-roadmap.md#setting-display-names-dont-resolve).

@@ -12,6 +12,9 @@ using Unity.Flex.Worksheets.Definitions;
 using Unity.Flex.Worksheets;
 using System.Text;
 using Unity.Modules.Shared.Utils;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Unity.GrantManager.Flex;
 
 namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
 {
@@ -27,7 +30,7 @@ namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
         private const string _summaryLabelprefix = "Total:";
         private static readonly List<CustomFieldType> _validTotalSummaryTypes = [CustomFieldType.Numeric, CustomFieldType.Currency];
 
-        public IViewComponentResult Invoke(WorksheetFieldViewModel? fieldModel,
+        public async Task<IViewComponentResult> InvokeAsync(WorksheetFieldViewModel? fieldModel,
             string modelName,
             Guid worksheetId,
             Guid worksheetInstanceId)
@@ -50,7 +53,10 @@ namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
             }
             else
             {
-                return GenerateView(fieldModel, modelName, dataGridDefinition, worksheetId, worksheetInstanceId, presentationSettings);
+                var authorizationService = LazyServiceProvider.LazyGetRequiredService<IAuthorizationService>();
+                var allowEdit = fieldModel.UiAnchor == FlexConsts.Preview
+                    || await authorizationService.IsGrantedAsync(CustomFieldPermissions.GetUpdatePermission(fieldModel.UiAnchor));
+                return GenerateView(fieldModel, modelName, dataGridDefinition, worksheetId, worksheetInstanceId, presentationSettings, allowEdit);
             }
         }
 
@@ -74,7 +80,8 @@ namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
             DataGridDefinition dataGridDefinition,
             Guid worksheetId,
             Guid worksheetInstanceId,
-            PresentationSettings presentationSettings)
+            PresentationSettings presentationSettings,
+            bool allowEdit)
         {
             var dataGridValue = JsonSerializer.Deserialize<DataGridValue>(fieldModel.CurrentValue ?? "{}");
             DataGridRowsValue? dataGridRowsValue = null;
@@ -91,7 +98,8 @@ namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
                 dataGridDefinition,
                 worksheetId,
                 worksheetInstanceId,
-                presentationSettings);
+                presentationSettings,
+                allowEdit);
         }
 
         private IViewComponentResult GenerateGridView(WorksheetFieldViewModel fieldModel,
@@ -101,7 +109,8 @@ namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
             DataGridDefinition dataGridDefinition,
             Guid worksheetId,
             Guid worksheetInstanceId,
-            PresentationSettings presentationSetttings)
+            PresentationSettings presentationSetttings,
+            bool allowEdit)
         {
             var dataColumns = GenerateDataColumns(dataGridValue, dataGridDefinition);
             var dataRows = GenerateDataRows(dataColumns, dataGridRowsValue, presentationSetttings);
@@ -115,7 +124,7 @@ namespace Unity.Flex.Web.Views.Shared.Components.DataGridWidget
                 Columns = [.. columnNames],
                 ColumnKeys = [.. columnKeys],
                 Rows = [.. dataRows],
-                AllowEdit = true,
+                AllowEdit = allowEdit,
                 SummaryOption = ConvertSummaryOption(dataGridDefinition),
                 Summary = GenerateSummary([.. dataColumns], dataGridRowsValue?.Rows ?? [], presentationSetttings),
                 TableOptions = GenerateAvailableTableOptions(!dataGridDefinition.Dynamic),

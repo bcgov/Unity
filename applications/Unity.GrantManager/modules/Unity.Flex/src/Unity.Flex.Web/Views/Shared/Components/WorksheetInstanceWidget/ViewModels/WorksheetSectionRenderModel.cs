@@ -10,5 +10,6 @@ namespace Unity.Flex.Web.Views.Shared.Components.WorksheetInstanceWidget.ViewMod
         public Guid WorksheetId { get; set; }
         public Guid WorksheetInstanceId { get; set; }
         public string UiAnchor { get; set; } = string.Empty;
+        public bool CanEdit { get; set; } = true;
     }
 }

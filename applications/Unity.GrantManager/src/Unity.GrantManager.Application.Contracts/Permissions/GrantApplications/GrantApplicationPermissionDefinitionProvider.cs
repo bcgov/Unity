@@ -42,30 +42,22 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             // Application
             grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.Applications.Default, L("Permission:GrantApplicationManagement.Applications.Default"));
 
-            // Assignment
-            var assignmentPermissions = grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.Assignments.Default, L("Permission:GrantApplicationManagement.Assignments.Default"));
-            assignmentPermissions.AddChild(GrantApplicationPermissions.Assignments.AssignInitial, L("Permission:GrantApplicationManagement.Assignments.AssignInitial"));
-
-            // Review
-            var reviewPermissions = grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.Reviews.Default, L("Permission:GrantApplicationManagement.Reviews.Default"));
-            reviewPermissions.AddChild(GrantApplicationPermissions.Reviews.StartInitial, L("Permission:GrantApplicationManagement.Reviews.StartInitial"));
-            reviewPermissions.AddChild(GrantApplicationPermissions.Reviews.CompleteInitial, L("Permission:GrantApplicationManagement.Reviews.CompleteInitial"));
-
-            // Approval
-            var approvalPermissions = grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.Approvals.Default, L("Permission:GrantApplicationManagement.Approvals.Default"));
-            approvalPermissions.AddChild(GrantApplicationPermissions.Approvals.Complete, L("Permission:GrantApplicationManagement.Approvals.Complete"));
-            approvalPermissions.AddChild(GrantApplicationPermissions.Approvals.DeferAfterApproval, L("Permission:GrantApplicationManagement.Approvals.DeferAfterApproval"));
-            approvalPermissions.AddChild(GrantApplicationPermissions.Approvals.BulkApplicationApproval, L("Permission:GrantApplicationManagement.Approvals.BulkApplicationApproval"));
+            // Status Workflow groups the actions; each action retains its own permission.
+            var statusWorkflowPermissions = grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.StatusWorkflow.Default, L("Permission:GrantApplicationManagement.StatusWorkflow.Default"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Assignments.AssignInitial, L("Permission:GrantApplicationManagement.Assignments.AssignInitial"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Reviews.StartInitial, L("Permission:GrantApplicationManagement.Reviews.StartInitial"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Reviews.CompleteInitial, L("Permission:GrantApplicationManagement.Reviews.CompleteInitial"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Assessments.Start, L("Permission:GrantApplicationManagement.Assessments.Start"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Assessments.Complete, L("Permission:GrantApplicationManagement.Assessments.Complete"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Approvals.Complete, L("Permission:GrantApplicationManagement.Approvals.Complete"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Approvals.DeferAfterApproval, L("Permission:GrantApplicationManagement.Approvals.DeferAfterApproval"));
+            statusWorkflowPermissions.AddChild(GrantApplicationPermissions.Approvals.BulkApplicationApproval, L("Permission:GrantApplicationManagement.Approvals.BulkApplicationApproval"));
 
             // External Status Visibility
             var statusVisibilityPermissions = grantApplicationPermissionsGroup.AddPermission(UnitySelector.Application.Status.Default, L(UnitySelector.Application.Status.Default));
             statusVisibilityPermissions.AddUnityChild(UnitySelector.Application.Status.Publish);
             statusVisibilityPermissions.AddUnityChild(UnitySelector.Application.Status.Unpublish);
             statusVisibilityPermissions.AddUnityChild(UnitySelector.Application.Status.BulkPublish);
-
-            // Comments
-            var appCommentPermissions = grantApplicationPermissionsGroup.AddPermission(GrantApplicationPermissions.Comments.Default, L("Permission:GrantApplicationManagement.Comments.Default"));
-            appCommentPermissions.AddChild(GrantApplicationPermissions.Comments.Add, L("Permission:GrantApplicationManagement.Comments.Add"));
 
             //-- REVIEW & ASSESSMENT PERMISSIONS
             grantApplicationPermissionsGroup.AddApplication_ReviewAndAssessment_Permissions();
@@ -79,11 +71,14 @@ namespace Unity.GrantManager.Permissions.GrantApplications
             //-- FUNDING AGREEMENT PERMISSIONS
             grantApplicationPermissionsGroup.AddApplication_FundingAgreement_Permissions();
 
+            //-- CUSTOM FIELDS PERMISSIONS
+            grantApplicationPermissionsGroup.AddApplication_Custom_Permissions();
+
             var settingManagement = context.GetGroup(SettingManagementPermissions.GroupName);
-            settingManagement.AddPermission(UnitySettingManagementPermissions.UserInterface, L("Permission:UnitySettingManagementPermissions.UserInterface"));
-            settingManagement.AddPermission(UnitySettingManagementPermissions.BackgroundJobSettings, L("Permission:UnitySettingManagementPermissions.BackgroundJobs"));
+            settingManagement.DisplayName = L("Permission:SettingManagement");
             settingManagement.AddPermission(UnitySettingManagementPermissions.ConfigurePayments, L("Permission:UnitySettingManagementPermissions.ConfigurePayments"));
             settingManagement.AddPermission(UnitySettingManagementPermissions.EditProgramDetails, L("Permission:UnitySettingManagementPermissions.EditProgramDetails"));
+            settingManagement.AddPermission(UnitySettingManagementPermissions.ApplicantPortal, L("Permission:UnitySettingManagementPermissions.ApplicantPortal"));
 
             var emailingPermission = context.GetPermissionOrNull(SettingManagementPermissions.Emailing);
             if (emailingPermission != null)
@@ -174,6 +169,19 @@ namespace Unity.GrantManager.Permissions.GrantApplications
 
             var upx_Funding_Agreement                           = upx_Funding.AddUnityChild(UnitySelector.Funding.Agreement.Default);
             var upx_Funding_Agreement_Update                    = upx_Funding_Agreement.AddUnityChild(UnitySelector.Funding.Agreement.Update);
+            #endregion
+        }
+
+        public static void AddApplication_Custom_Permissions(this PermissionGroupDefinition grantApplicationPermissionsGroup)
+        {
+            #region CUSTOM FIELDS GRANULAR PERMISSIONS
+            // Custom -> read access to custom fields (from Custom Fields mapping) for all forms
+            //   Edit custom fields in the existing tab  -> fields anchored inside built-in tabs
+            //   Edit custom fields in the solitary tab  -> fields in their own standalone custom tab
+            var upx_Custom                                      = grantApplicationPermissionsGroup.AddPermission(UnitySelector.Custom.Default, L(UnitySelector.Custom.Default));
+
+            var upx_Custom_ExistingTab_Update                   = upx_Custom.AddUnityChild(UnitySelector.Custom.ExistingTab.Update);
+            var upx_Custom_SolitaryTab_Update                   = upx_Custom.AddUnityChild(UnitySelector.Custom.SolitaryTab.Update);
             #endregion
         }
 

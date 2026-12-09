@@ -228,7 +228,7 @@ namespace Unity.GrantManager.Web.Controllers
             return Ok(list);
         }
 
-        [Authorize(NotificationsPermissions.Email.Default)]
+        [Authorize(NotificationsPolicies.EmailOrTemplate)]
         [HttpGet("recipients")]
         public async Task<ActionResult<List<RecipientDto>>> GetRecipients([FromQuery] string category)
         {
@@ -381,10 +381,15 @@ namespace Unity.GrantManager.Web.Controllers
             return CreatedAtAction(nameof(GetForForm), new { formId }, dto);
         }
 
-        [Authorize(NotificationsPermissions.Email.ScheduleCancel)]
+        [Authorize(NotificationsPermissions.Email.ScheduleDelete)]
         [HttpDelete("{formId}/{id:guid}")]
         public async Task<IActionResult> Delete(string formId, Guid id)
         {
+            if (!Guid.TryParse(formId, out _))
+            {
+                return BadRequest("Invalid form id");
+            }
+
             await automatedNotificationAppService.DeleteAsync(id);
             return NoContent();
         }

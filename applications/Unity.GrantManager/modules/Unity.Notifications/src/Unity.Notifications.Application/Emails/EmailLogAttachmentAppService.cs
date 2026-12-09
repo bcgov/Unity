@@ -43,7 +43,7 @@ public class EmailLogAttachmentAppService(
         }
         else if (templateId.HasValue)
         {
-            await AuthorizationService.CheckAsync(NotificationsPermissions.Email.Default);
+            await AuthorizationService.CheckAsync(NotificationsPolicies.EmailOrTemplate);
             attachments = await emailLogAttachmentRepository.GetByTemplateIdAsync(templateId.Value);
         }
 
@@ -67,7 +67,8 @@ public class EmailLogAttachmentAppService(
         return dtos;
     }
 
-    [Authorize(NotificationsPermissions.Email.Default)]
+    // Template attachments need Edit Email Templates and email attachments need Email (checked per branch).
+    [Authorize(NotificationsPolicies.EmailOrTemplate)]
     public async Task DeleteAsync(Guid id)
     {
         // Idempotent delete: if already removed by another request, treat as success.
@@ -83,6 +84,8 @@ public class EmailLogAttachmentAppService(
             await emailAttachmentService.DeleteAttachmentAsync(attachment);
             return;
         }
+
+        await AuthorizationService.CheckAsync(NotificationsPermissions.Email.Default);
 
         if(attachment.EmailLogId == null)
         {
@@ -113,13 +116,14 @@ public class EmailLogAttachmentAppService(
     // must only ever be reached in-process, via IEmailLogAttachmentUploadService, from a caller
     // (AttachmentController) that has already run those checks - never directly by an HTTP client,
     // which would bypass validation entirely despite still needing the draft edit permission.
-    [Authorize(NotificationsPermissions.Email.Default)]
+    [Authorize(NotificationsPolicies.EmailOrTemplate)]
     [RemoteService(false)]
     [NonAction]
     public async Task<EmailLogAttachmentDto> UploadAsync(Guid? emailLogId, Guid? templateId, Guid? tenantId, string fileName, byte[] content, string contentType)
     {
         if (emailLogId.HasValue)
         {
+            await AuthorizationService.CheckAsync(NotificationsPermissions.Email.Default);
             await emailAccessChecker.CheckDraftEditAsync(emailLogId.Value);
         }
         else

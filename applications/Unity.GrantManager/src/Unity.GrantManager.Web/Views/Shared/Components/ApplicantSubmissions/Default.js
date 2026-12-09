@@ -1,5 +1,10 @@
 const LAYOUT_NOTIFICATION_DELAYS = [0, 120, 280, 600];
 
+// Application details are only reachable with the Applications permission.
+function canViewApplicationDetails() {
+    return abp.auth.isGranted('GrantApplicationManagement.Applications');
+}
+
 // Helper functions
 function titleCase(str) {
     if (!str) return '';
@@ -122,7 +127,7 @@ function updateOpenButtonState(dataTable) {
     const selectedRows = dataTable.rows({ selected: true }).data();
     const $openBtn = $('#openSubmissionBtn');
 
-    if (selectedRows.length === 1) {
+    if (selectedRows.length === 1 && canViewApplicationDetails()) {
         $openBtn.prop('disabled', false).show();
     } else {
         $openBtn.prop('disabled', true).hide();
@@ -155,7 +160,14 @@ function getReferenceNoColumn(columnIndex) {
         name: 'referenceNo',
         className: 'data-table-header text-nowrap',
         render: function (data, type, row) {
-            return `<a href="/GrantApplications/Details?ApplicationId=${row.id}">${data || ''}</a>`;
+            if (type !== 'display') {
+                return data;
+            }
+            const label = abp.utils.htmlEscape(data || '');
+            if (!canViewApplicationDetails()) {
+                return label;
+            }
+            return `<a href="/GrantApplications/Details?ApplicationId=${encodeURIComponent(row.id)}">${label}</a>`;
         },
         index: columnIndex
     };
@@ -1247,7 +1259,7 @@ $(function () {
 
     $('#openSubmissionBtn').on('click', function () {
         const selectedRows = dataTable.rows({ selected: true }).data();
-        if (selectedRows.length === 1) {
+        if (selectedRows.length === 1 && canViewApplicationDetails()) {
             globalThis.location.href = `/GrantApplications/Details?ApplicationId=${selectedRows[0].id}`;
         }
     });

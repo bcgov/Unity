@@ -22,6 +22,15 @@ namespace Unity.GrantManager.Permissions
             _permissionDataSeeder = permissionDataSeeder;
         }
 
+        // Replaces the former GrantManagerManagement.Default permission, which gave access to the
+        // Applications menu, the Payments menu and application assignment.
+        // Initial Assignment is provided separately by StatusWorkflowRoleDefaults for eligible roles.
+        public readonly List<string> ApplicationAccess_CommonPermissions = [
+            GrantApplicationPermissions.Applications.Default,
+            PaymentsPermissions.Payments.Default,
+            GrantApplicationPermissions.Assignments.Default
+        ];
+
         public readonly List<string> ReviewAndAssessment_CommonPermissions = [
             UnitySelector.Review.Default,
             UnitySelector.Review.Approval.Default,
@@ -67,6 +76,13 @@ namespace Unity.GrantManager.Permissions
             UnitySelector.Funding.Agreement.Update,
         ];
 
+        // Custom fields (read) with edit in existing tabs and the solitary custom tab
+        public readonly List<string> Custom_CommonPermissions = [
+            UnitySelector.Custom.Default,
+            UnitySelector.Custom.ExistingTab.Update,
+            UnitySelector.Custom.SolitaryTab.Update,
+        ];
+
         public readonly List<string> PaymentInfo_CommonPermissions = [
             UnitySelector.Payment.Default,
             UnitySelector.Payment.Summary.Default,
@@ -96,11 +112,12 @@ namespace Unity.GrantManager.Permissions
             NotificationsPermissions.Email.NotificationsTab,
             NotificationsPermissions.Email.ScheduleCreate,
             NotificationsPermissions.Email.ScheduleCancel,
+            NotificationsPermissions.Email.ScheduleDelete,
             NotificationsPermissions.Email.Application.CancelScheduled,
             NotificationsPermissions.Email.Application.Schedule,
             NotificationsPermissions.Email.Applicant.CancelScheduled,
             NotificationsPermissions.Email.Applicant.Schedule
-        ];        
+        ];
 
         public readonly List<string> Dashboard_CommonPermissions = [
             GrantApplicationPermissions.Dashboard.Default,
@@ -170,14 +187,8 @@ namespace Unity.GrantManager.Permissions
             // - Program Manager
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.ProgramManager,
             [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    GrantApplicationPermissions.Assignments.AssignInitial,
-                    GrantApplicationPermissions.Reviews.StartInitial,
-                    GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.ProgramManager),
+                    .. ApplicationAccess_CommonPermissions,
                     IdentitySeedPermissions.Users.Default,
                     IdentitySeedPermissions.Users.Create,
                     IdentitySeedPermissions.Users.Update,
@@ -191,14 +202,16 @@ namespace Unity.GrantManager.Permissions
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
                     GrantManagerPermissions.ApplicationForms.Delete,
-                    UnitySettingManagementPermissions.UserInterface,
+                    GrantManagerPermissions.ApplicationForms.UserInterface,
                     UnitySettingManagementPermissions.EditProgramDetails,
+                    UnitySettingManagementPermissions.ApplicantPortal,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
                     .. ProjectInfo_CommonPermissions,
                     .. FundingAgreement_CommonPermissions,
+                    .. Custom_CommonPermissions,
                     .. PaymentInfo_CommonPermissions,
                     UnitySelector.Payment.Supplier.Update,
                     .. Notifications_CommonPermissions,
@@ -210,22 +223,21 @@ namespace Unity.GrantManager.Permissions
                     AIPermissions.Configuration.ConfigureAI,
                     FlexPermissions.Worksheets.Default,
                     FlexPermissions.Worksheets.Delete,
+                    FlexPermissions.Scoresheets.Default,
                     MetabasePermissions.Access
             ], context.TenantId);
 
             // - Reviewer
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.Reviewer,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    GrantApplicationPermissions.Reviews.StartInitial,
-                    GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.Reviewer),
+                    .. ApplicationAccess_CommonPermissions,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
                     .. ProjectInfo_CommonPermissions,
                     .. FundingAgreement_CommonPermissions,
+                    .. Custom_CommonPermissions,
                     .. PaymentInfo_CommonPermissions,
                     .. Notifications_CommonPermissions,
                     .. Dashboard_CommonPermissions
@@ -234,16 +246,14 @@ namespace Unity.GrantManager.Permissions
             // - Assessor
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.Assessor,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    GrantApplicationPermissions.Reviews.StartInitial,
-                    GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.Assessor),
+                    .. ApplicationAccess_CommonPermissions,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
                     .. ProjectInfo_CommonPermissions,
                     .. FundingAgreement_CommonPermissions,
+                    .. Custom_CommonPermissions,
                     .. PaymentInfo_CommonPermissions,
                     .. Notifications_CommonPermissions,
                     .. Dashboard_CommonPermissions,
@@ -253,16 +263,8 @@ namespace Unity.GrantManager.Permissions
             // - TeamLead
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.TeamLead,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    GrantApplicationPermissions.Assignments.AssignInitial,
-                    GrantApplicationPermissions.Reviews.StartInitial,
-                    GrantApplicationPermissions.Reviews.CompleteInitial,
-                    GrantApplicationPermissions.Comments.Add,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
-                    GrantApplicationPermissions.Approvals.BulkApplicationApproval,
-                    GrantApplicationPermissions.Approvals.DeferAfterApproval,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.TeamLead),
+                    .. ApplicationAccess_CommonPermissions,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
@@ -270,6 +272,7 @@ namespace Unity.GrantManager.Permissions
                     UnitySelector.Applicant.Summary.Update_AssignApplicant,
                     .. ProjectInfo_CommonPermissions,
                     .. FundingAgreement_CommonPermissions,
+                    .. Custom_CommonPermissions,
                     .. PaymentInfo_CommonPermissions,
                     UnitySelector.Payment.Supplier.Update,
                     .. Notifications_CommonPermissions,
@@ -287,16 +290,14 @@ namespace Unity.GrantManager.Permissions
             // - Approver
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.Approver,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    GrantApplicationPermissions.Approvals.Complete,
-                    GrantApplicationPermissions.Approvals.DeferAfterApproval,
-                    GrantApplicationPermissions.Comments.Add,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.Approver),
+                    .. ApplicationAccess_CommonPermissions,
 
                     .. ReviewAndAssessment_CommonPermissions,
                     .. ApplicantInfo_CommonPermissions,
                     .. ProjectInfo_CommonPermissions,
                     .. FundingAgreement_CommonPermissions,
+                    .. Custom_CommonPermissions,
                     .. PaymentInfo_CommonPermissions,
                     .. Notifications_CommonPermissions,
                     .. Dashboard_CommonPermissions
@@ -305,14 +306,15 @@ namespace Unity.GrantManager.Permissions
             // - SystemAdmin
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.SystemAdmin,
                 [
-                    GrantManagerPermissions.Default,
-                    UnitySettingManagementPermissions.UserInterface,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.SystemAdmin),
+                    .. ApplicationAccess_CommonPermissions,
                     UnitySettingManagementPermissions.EditProgramDetails,
-                    GrantManagerPermissions.Organizations.Default,
-                    GrantManagerPermissions.Organizations.ManageProfiles,
+                    UnitySettingManagementPermissions.ApplicantPortal,
+                    FlexPermissions.Worksheets.Default,
+                    FlexPermissions.Scoresheets.Default,
                     GrantManagerPermissions.Intakes.Default,
                     GrantManagerPermissions.ApplicationForms.Default,
-
+                    GrantManagerPermissions.ApplicationForms.UserInterface,
 
                     .. SettingManagement_Tags_CommonPermissions,
                     .. ReviewAndAssessment_CommonPermissions,
@@ -328,7 +330,6 @@ namespace Unity.GrantManager.Permissions
                     .. Tags_CommonPermissions,
                     .. ApplicantManagement_CommonPermissions,
                     UnitySettingManagementPermissions.ConfigurePayments,
-                    UnitySettingManagementPermissions.BackgroundJobSettings,
                     AIPermissions.Configuration.ConfigureAI,
                 ], context.TenantId);
 
@@ -336,9 +337,8 @@ namespace Unity.GrantManager.Permissions
             // -L1 Approver
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.L1Approver,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    PaymentsPermissions.Payments.Default,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.L1Approver),
+                    .. ApplicationAccess_CommonPermissions,
                     PaymentsPermissions.Payments.L1ApproveOrDecline,
 
                     .. ReviewAndAssessment_CommonPermissions,
@@ -353,9 +353,8 @@ namespace Unity.GrantManager.Permissions
             // -L2 Approver
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.L2Approver,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    PaymentsPermissions.Payments.Default,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.L2Approver),
+                    .. ApplicationAccess_CommonPermissions,
                     PaymentsPermissions.Payments.L2ApproveOrDecline,
 
                     .. ReviewAndAssessment_CommonPermissions,
@@ -370,9 +369,8 @@ namespace Unity.GrantManager.Permissions
             // -L3 Approver
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.L3Approver,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    PaymentsPermissions.Payments.Default,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.L3Approver),
+                    .. ApplicationAccess_CommonPermissions,
                     PaymentsPermissions.Payments.L3ApproveOrDecline,
 
                     .. ReviewAndAssessment_CommonPermissions,
@@ -387,9 +385,8 @@ namespace Unity.GrantManager.Permissions
             // -External Assessor
             await _permissionDataSeeder.SeedAsync(RolePermissionValueProvider.ProviderName, UnityRoles.ExternalAssessor,
                 [
-                    GrantManagerPermissions.Default,
-                    GrantApplicationPermissions.Applications.Default,
-                    PaymentsPermissions.Payments.Default,
+                    .. StatusWorkflowRoleDefaults.ForRole(UnityRoles.ExternalAssessor),
+                    .. ApplicationAccess_CommonPermissions,
 
                     UnitySelector.Review.Default,
                     UnitySelector.Review.Approval.Default,
@@ -414,6 +411,9 @@ namespace Unity.GrantManager.Permissions
                     // Funding Agreement read-only (no Edit Contract)
                     UnitySelector.Funding.Default,
                     UnitySelector.Funding.Agreement.Default,
+
+                    // Custom fields read-only (no edit in existing or solitary tab)
+                    UnitySelector.Custom.Default,
 
                     UnitySelector.Payment.Default,
                     UnitySelector.Payment.Summary.Default,

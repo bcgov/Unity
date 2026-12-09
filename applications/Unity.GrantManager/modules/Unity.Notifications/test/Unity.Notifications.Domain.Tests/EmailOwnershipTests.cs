@@ -58,6 +58,19 @@ public class EmailOwnershipTests
         Should.Throw<BusinessException>(() => EmailOwnership.EnsureTemplateType(template, applicantEmail ? Guid.Empty : Guid.NewGuid()));
     }
 
+    [Theory]
+    [InlineData(true, false, EmailClassification.Application)]
+    [InlineData(true, true, EmailClassification.Application)]
+    [InlineData(false, true, EmailClassification.Applicant)]
+    [InlineData(false, false, EmailClassification.Application)]
+    public void Should_ResolveClassificationFromOwner(bool hasApplication, bool hasApplicant, EmailClassification expected)
+    {
+        var applicationId = hasApplication ? Guid.NewGuid() : Guid.Empty;
+        var applicantId = hasApplicant ? Guid.NewGuid() : Guid.Empty;
+
+        EmailOwnership.ResolveClassification(applicationId, applicantId).ShouldBe(expected);
+    }
+
     [Fact]
     public void Should_RetainTemplateIdentityInExistingLogMetadata()
     {
