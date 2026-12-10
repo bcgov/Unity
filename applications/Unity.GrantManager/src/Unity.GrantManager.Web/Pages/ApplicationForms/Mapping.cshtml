@@ -156,10 +156,10 @@
                         && await PermissionChecker.IsGrantedAsync(ReportingPermissions.Configuration.Default))
             {
                 <button class="nav-link" id="nav-reporting-configuration-tab" data-bs-toggle="tab"
-                    data-bs-target="#nav-reporting-configuration" type="button" role="tab">Reporting Configuration</button>
+                    data-bs-target="#nav-reporting-configuration" type="button" role="tab">Reporting</button>
             }
             <button class="nav-link" id="nav-other-configuration-tab" data-bs-toggle="tab"
-                data-bs-target="#nav-other-configuration" type="button" role="tab">Other Configuration</button>
+                data-bs-target="#nav-other-configuration" type="button" role="tab">Other</button>
 
             @if (await PermissionChecker.IsGrantedAsync(NotificationsPermissions.Email.NotificationsTab))
             {
