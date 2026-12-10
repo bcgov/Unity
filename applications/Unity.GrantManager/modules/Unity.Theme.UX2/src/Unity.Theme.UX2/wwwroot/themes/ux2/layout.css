@@ -184,6 +184,24 @@ div.dt-container.dt-scroll-resize {
     border-bottom: 1px solid var(--bc-colors-grey-dividers) !important;
 }
 
+/* Cancel button added to StateRestore (Save View) modals by table-utils.js.
+   Page styles turn every button in these modals blue; keep this one secondary. */
+body div.dtsr-confirmation button.dtsr-cancel-button.btn-secondary,
+body div.dtsr-creation button.dtsr-cancel-button.btn-secondary {
+    color: var(--bc-colors-blue-primary);
+    background-color: var(--bc-colors-white-primary-500);
+    border: 1px solid var(--bc-colors-blue-primary);
+    box-shadow: none;
+}
+
+body div.dtsr-confirmation button.dtsr-cancel-button.btn-secondary:hover,
+body div.dtsr-creation button.dtsr-cancel-button.btn-secondary:hover {
+    color: var(--bc-colors-primary-hover);
+    background-color: var(--bc-colors-white-primary-500);
+    border-color: var(--bc-colors-primary-hover);
+    box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.18);
+}
+
 .cstm-save-view .dt-button-collection .dropdown-menu.show span.dtsr-emptyStates {
     padding-bottom: 3px !important;
     padding-top: 7px !important;
