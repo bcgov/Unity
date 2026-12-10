@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
+using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Notifications;
 using Unity.GrantManager.Settings;
 using static Unity.GrantManager.Notifications.NotificationDateFields;
@@ -39,7 +40,7 @@ namespace Unity.GrantManager.Events
         private readonly IRepository<ScheduledNotification, Guid> _scheduledNotificationRepository;
         private readonly IApplicationRepository _applicationRepository;
         private readonly IRepository<ScheduledNotificationTracking, Guid> _trackingRepository;
-        private readonly IApplicantAgentRepository _applicantAgentRepository;
+        private readonly IRepository<ApplicationContact, Guid> _applicationContactRepository;
         private readonly ITenantRepository _tenantRepository;
         private readonly ILocalEventBus _localEventBus;
         private readonly ITemplatesRepository _templatesRepository;
@@ -56,7 +57,7 @@ namespace Unity.GrantManager.Events
             IRepository<ScheduledNotification, Guid> scheduledNotificationRepository,
             IApplicationRepository applicationRepository,
             IRepository<ScheduledNotificationTracking, Guid> trackingRepository,
-            IApplicantAgentRepository applicantAgentRepository,
+            IRepository<ApplicationContact, Guid> applicationContactRepository,
             ITenantRepository tenantRepository,
             ILocalEventBus localEventBus,
             ITemplatesRepository templatesRepository,
@@ -73,7 +74,7 @@ namespace Unity.GrantManager.Events
             _scheduledNotificationRepository = scheduledNotificationRepository;
             _applicationRepository = applicationRepository;
             _trackingRepository = trackingRepository;
-            _applicantAgentRepository = applicantAgentRepository;
+            _applicationContactRepository = applicationContactRepository;
             _tenantRepository = tenantRepository;
             _localEventBus = localEventBus;
             _templatesRepository = templatesRepository;
@@ -227,12 +228,14 @@ namespace Unity.GrantManager.Events
                     .Where(t => uniqueTemplateIds.Contains(t.Id))
                     .ToDictionary(t => t.Id);
 
-                // OPTIMIZATION: Batch load all ApplicantAgents instead of querying per application (N+1 problem)
-                // This reduces 4000+ queries to 1 single batch query
+                // Batch load contacts to avoid a per-application query.
                 var applicationIds = allApplications.Select(a => a.Id).ToList();
-                var applicantAgentsDict = (await _applicantAgentRepository.GetListAsync(
-                    a => a.ApplicationId != null && applicationIds.Contains(a.ApplicationId.Value)))
-                    .ToDictionary(a => a.ApplicationId!.Value, a => a);
+                var contactsByApplication = (await _applicationContactRepository.GetListAsync(
+                        c => applicationIds.Contains(c.ApplicationId)
+                             && (c.ContactType == ApplicationContactOptionList.ContactInformation
+                                 || c.ContactType == ApplicationContactOptionList.Contact2)))
+                    .GroupBy(c => (c.ApplicationId, c.ContactType))
+                    .ToDictionary(group => group.Key, group => group.First());
 
                 var defaultFromAddress = await _settingProvider.GetOrNullAsync(NotificationsSettings.Mailing.DefaultFromAddress);
                 string emailFrom = defaultFromAddress ?? "NoReply@gov.bc.ca";
@@ -294,7 +297,7 @@ namespace Unity.GrantManager.Events
                     foreach (var application in applicationsToProcess)
                     {
                         await ProcessApplicationForNotificationAsync(
-                            notification, application, template, emailFrom, applicantAgentsDict);
+                            notification, application, template, emailFrom, contactsByApplication);
                     }
                 }
             }
@@ -354,7 +357,7 @@ namespace Unity.GrantManager.Events
             Application application,
             EmailTemplate template,
             string emailFrom,
-            Dictionary<Guid, ApplicantAgent> applicantAgentsDict)
+            Dictionary<(Guid, string), ApplicationContact> contactsByApplication)
         {
             var isInternal = string.Equals(notification.RecipientCategory, "Internal", StringComparison.OrdinalIgnoreCase);
             var isExternal = string.Equals(notification.RecipientCategory, "External", StringComparison.OrdinalIgnoreCase);
@@ -387,10 +390,9 @@ namespace Unity.GrantManager.Events
 
             try
             {
-                // Build token values and render template
-                // OPTIMIZATION: Use pre-loaded applicant agent from cache instead of querying per application
-                applicantAgentsDict.TryGetValue(application.Id, out var applicantAgent);
-                var tokenValues = ScheduledNotificationHelper.BuildTokenValues(application, applicantAgent, template.TemplateType);
+                contactsByApplication.TryGetValue((application.Id, ApplicationContactOptionList.ContactInformation), out var contactInfo);
+                contactsByApplication.TryGetValue((application.Id, ApplicationContactOptionList.Contact2), out var contact2Info);
+                var tokenValues = ScheduledNotificationHelper.BuildTokenValues(application, contactInfo, template.TemplateType, contact2Info);
                 string subject = ScheduledNotificationHelper.RenderTemplate(template.Subject, tokenValues);
                 string body = ScheduledNotificationHelper.RenderTemplate(
                     string.IsNullOrWhiteSpace(template.BodyHTML) ? template.BodyText : template.BodyHTML,
@@ -421,7 +423,7 @@ namespace Unity.GrantManager.Events
                 else
                 {
                     await _scheduledNotificationHelper.PublishToExternalRecipientAsync(
-                        _localEventBus, notification, application, applicantAgent, emailEvent);
+                        _localEventBus, notification, application, contactInfo, emailEvent);
                 }
             }
             catch (Exception ex)

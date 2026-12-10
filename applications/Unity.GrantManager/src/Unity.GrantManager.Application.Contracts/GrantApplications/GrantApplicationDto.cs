@@ -58,7 +58,8 @@ public class GrantApplicationDto : AuditedEntityDto<Guid>
     public string? ForestryFocus { get; set; }
     public string? ElectoralDistrict { get; set; }
     public string? RegionalDistrict { get; set; }
-    public string? ContactFullName { get; set; }
+    public string? ContactType { get; set; }
+    public string? ContactName { get; set; }
     public string? ContactTitle { get; set; }
     public string? ContactEmail { get; set; }
     public string? ContactBusinessPhone { get; set; }
@@ -74,11 +75,12 @@ public class GrantApplicationDto : AuditedEntityDto<Guid>
     public string? ApproxNumberOfEmployees { get; set; } = string.Empty;
     public string? OrgNumber { get; set; } = string.Empty;
     public string? SectorSubSectorIndustryDesc { get; set; } = string.Empty;
-    public string? SigningAuthorityFullName { get; set; }
-    public string? SigningAuthorityTitle { get; set; }
-    public string? SigningAuthorityEmail { get; set; }
-    public string? SigningAuthorityBusinessPhone { get; set; }
-    public string? SigningAuthorityCellPhone { get; set; }
+    public string? Contact2Type { get; set; }
+    public string? Contact2Name { get; set; }
+    public string? Contact2Title { get; set; }
+    public string? Contact2Email { get; set; }
+    public string? Contact2BusinessPhone { get; set; }
+    public string? Contact2CellPhone { get; set; }
     public string? ContractNumber { get; set; }
     public DateTime? ContractExecutionDate { get; set; }
     public string? Place { get; set; }

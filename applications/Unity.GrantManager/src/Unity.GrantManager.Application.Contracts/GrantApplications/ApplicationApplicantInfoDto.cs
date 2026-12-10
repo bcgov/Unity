@@ -7,17 +7,17 @@ namespace Unity.GrantManager.GrantApplications;
 public class ApplicationApplicantInfoDto : GrantApplicationApplicantDto
 {
     public Guid ApplicantId { get; set; }
-    public string ContactFullName { get; set; } = string.Empty;
+    public string ContactName { get; set; } = string.Empty;
     public string ContactTitle { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
     public string ContactBusinessPhone { get; set; } = string.Empty;
     public string ContactCellPhone { get; set; } = string.Empty;
     public string OrganizationName { get; set; } = string.Empty;
-    public string SigningAuthorityFullName { get; set; } = string.Empty;
-    public string SigningAuthorityTitle { get; set; } = string.Empty;
-    public string SigningAuthorityEmail { get; set; } = string.Empty;
-    public string SigningAuthorityBusinessPhone { get; set; } = string.Empty;
-    public string SigningAuthorityCellPhone { get; set; } = string.Empty;
+    public string Contact2Name { get; set; } = string.Empty;
+    public string Contact2Title { get; set; } = string.Empty;
+    public string Contact2Email { get; set; } = string.Empty;
+    public string Contact2BusinessPhone { get; set; } = string.Empty;
+    public string Contact2CellPhone { get; set; } = string.Empty;
     public string ApplicationReferenceNo { get; set; } = string.Empty;
     public string ApplicationStatus { get; set; } = string.Empty;
     public bool ExternalStatusVisibility { get; set; } = false;

@@ -21,8 +21,8 @@ namespace Unity.GrantManager.Components
             // Arrange
             var applicationContactService = Substitute.For<IApplicationContactService>();
             var applicationId = Guid.NewGuid();
-            var expectedContactType = "ContactType";
-            var expectedContactFullName = "ContactFullName";
+            var expectedContactType = "ADDITIONAL_CONTACT";
+            var expectedContactName = "ContactName";
             var expectedContactEmail = "ContactEmail";
             var expectedContactMobilePhone = "ContactMobilePhone";
             var expectedContactWorkPhone = "ContactWorkPhone";
@@ -33,7 +33,7 @@ namespace Unity.GrantManager.Components
                 {
                     ApplicationId = applicationId,
                     ContactType = expectedContactType,
-                    ContactFullName = expectedContactFullName,
+                    ContactName = expectedContactName,
                     ContactEmail = expectedContactEmail,
                     ContactMobilePhone = expectedContactMobilePhone,
                     ContactWorkPhone = expectedContactWorkPhone,
@@ -65,7 +65,7 @@ namespace Unity.GrantManager.Components
             resultModel = result!.ViewData!.Model! as ApplicationContactsWidgetViewModel;
 
             //Assert
-            resultModel!.ApplicationContacts[0].ContactFullName.ShouldBe(expectedContactFullName);
+            resultModel!.ApplicationContacts[0].ContactName.ShouldBe(expectedContactName);
             resultModel!.ApplicationContacts[0].ContactType.ShouldBe(expectedContactType);
             resultModel!.ApplicationContacts[0].ContactTitle.ShouldBe(expectedContactTitle);
             resultModel!.ApplicationContacts[0].ContactEmail.ShouldBe(expectedContactEmail);

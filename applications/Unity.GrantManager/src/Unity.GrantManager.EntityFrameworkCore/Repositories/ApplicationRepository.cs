@@ -7,6 +7,7 @@ using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.EntityFrameworkCore;
+using Unity.GrantManager.GrantApplications;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
@@ -64,9 +65,9 @@ public class ApplicationRepository
         return (fromUtc, toUtc);
     }
 
-    private static readonly HashSet<string> ApplicantAgentFields = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> ApplicantContactFields = new(StringComparer.OrdinalIgnoreCase)
     {
-        "contactFullName", "contactTitle", "contactEmail",
+        "contactName", "contactTitle", "contactEmail",
         "contactBusinessPhone", "contactCellPhone"
     };
 
@@ -268,7 +269,9 @@ public class ApplicationRepository
         bool includeTags = fields == null || fields.Overlaps(TagFields);
         bool includeAssignees = fields == null || fields.Overlaps(AssignmentFields);
         bool includeLinks = fields == null || fields.Overlaps(ApplicationLinkFields);
-        bool includeApplicantAgent = fields == null || fields.Overlaps(ApplicantAgentFields);
+        bool includeContactType = fields == null || fields.Contains("contactType");
+        bool includeContact2Type = fields == null || fields.Contains("contact2Type");
+        bool includeApplicantContact = fields == null || fields.Overlaps(ApplicantContactFields) || includeContactType;
         bool includeOwner = fields == null || fields.Overlaps(OwnerFields);
 
         // Sorting is omitted: the DataTable operates in client-side mode and re-sorts locally.
@@ -335,11 +338,6 @@ public class ApplicationRepository
                 a.RegionalDistrict,
                 a.OwnerId,
                 a.DefaultSiteId,
-                a.SigningAuthorityFullName,
-                a.SigningAuthorityTitle,
-                a.SigningAuthorityEmail,
-                a.SigningAuthorityBusinessPhone,
-                a.SigningAuthorityCellPhone,
                 a.ContractNumber,
                 a.ContractExecutionDate,
                 a.RiskRanking,
@@ -376,26 +374,97 @@ public class ApplicationRepository
             return [];
         }
 
-        // Conditionally join ApplicantAgent
+        var dbContext = await GetDbContextAsync();
+
+        // Contact list columns continue to use their existing DTO shape, but read from ApplicationContact.
         var agentMap = new Dictionary<Guid, (string? Name, string? Title, string? Email, string? Phone, string? Phone2)>();
-        if (includeApplicantAgent)
+        if (includeApplicantContact)
         {
-            var agentData = await query
-                .Where(a => a.ApplicantAgent != null)
-                .Select(a => new
+            var applicationIds = baseData.Select(a => a.Id).ToList();
+            var contactData = await dbContext.ApplicationContacts
+                .Where(c => applicationIds.Contains(c.ApplicationId)
+                            && c.ContactType == ApplicationContactOptionList.ContactInformation)
+                .Select(c => new
                 {
-                    a.Id,
-                    a.ApplicantAgent!.Name,
-                    a.ApplicantAgent.Title,
-                    a.ApplicantAgent.Email,
-                    Phone = a.ApplicantAgent.Phone,
-                    Phone2 = a.ApplicantAgent.Phone2,
+                    c.ApplicationId,
+                    Name = c.ContactName,
+                    Title = c.ContactTitle,
+                    Email = c.ContactEmail,
+                    Phone = c.ContactWorkPhone,
+                    Phone2 = c.ContactMobilePhone
                 })
                 .ToListAsync();
 
-            agentMap = agentData.ToDictionary(
-                x => x.Id,
-                x => ((string?)x.Name, x.Title, x.Email, x.Phone, x.Phone2));
+            agentMap = contactData
+                .GroupBy(c => c.ApplicationId)
+                .ToDictionary(
+                    group => group.Key,
+                    group =>
+                    {
+                        var contact = group.First();
+                        return ((string?)contact.Name, contact.Title, contact.Email, contact.Phone, contact.Phone2);
+                    });
+        }
+
+        var applicationIdsForContacts = baseData.Select(a => a.Id).ToList();
+        var contact2Map = (await dbContext.ApplicationContacts
+                .Where(c => applicationIdsForContacts.Contains(c.ApplicationId)
+                            && c.ContactType == ApplicationContactOptionList.Contact2)
+                .Select(c => new
+                {
+                    c.ApplicationId,
+                    c.ContactName,
+                    c.ContactTitle,
+                    c.ContactEmail,
+                    c.ContactWorkPhone,
+                    c.ContactMobilePhone
+                })
+                .ToListAsync())
+            .GroupBy(c => c.ApplicationId)
+            .ToDictionary(group => group.Key, group => group.First());
+
+        var roles = new Dictionary<(Guid ApplicantId, string? Name, string? Title, string? Email, string? Phone, string? Phone2), string?>();
+        if (includeContactType || includeContact2Type)
+        {
+            var applicantIds = baseData.Select(a => a.ApplicantId).Distinct().ToList();
+            var linkedContacts = await (
+                from link in dbContext.ContactLinks
+                join contact in dbContext.Contacts on link.ContactId equals contact.Id
+                where applicantIds.Contains(link.RelatedEntityId)
+                      && link.RelatedEntityType == "Applicant"
+                      && link.IsActive
+                orderby link.IsPrimary descending
+                select new
+                {
+                    ApplicantId = link.RelatedEntityId,
+                    contact.Name,
+                    contact.Title,
+                    contact.Email,
+                    Phone = contact.WorkPhoneNumber,
+                    Phone2 = contact.MobilePhoneNumber,
+                    link.Role
+                }).ToListAsync();
+
+            foreach (var contact in linkedContacts)
+            {
+                roles.TryAdd((contact.ApplicantId, contact.Name, contact.Title, contact.Email, contact.Phone, contact.Phone2), contact.Role);
+            }
+
+            if (includeContactType)
+            {
+                var missingContactIds = applicationIdsForContacts.Where(id => !agentMap.ContainsKey(id)).ToList();
+                if (missingContactIds.Count > 0)
+                {
+                    var agents = await dbContext.ApplicantAgents
+                        .Where(a => a.ApplicationId.HasValue && missingContactIds.Contains(a.ApplicationId.Value))
+                        .Select(a => new { a.ApplicationId, a.Name, a.Title, a.Email, a.Phone, a.Phone2 })
+                        .ToListAsync();
+                    foreach (var agent in agents)
+                    {
+                        agentMap[agent.ApplicationId!.Value] = (agent.Name, agent.Title, agent.Email, agent.Phone, agent.Phone2);
+                    }
+                }
+            }
         }
 
         // Conditionally join Owner
@@ -411,8 +480,6 @@ public class ApplicationRepository
                 x => x.Id,
                 x => (x.OwnerId, (string?)x.OwnerFullName));
         }
-
-        var dbContext = await GetDbContextAsync();
 
         // matchingIds is kept as IQueryable<Guid> so EF Core translates it as a SQL subquery
         // (WHERE ApplicationId IN (SELECT Id FROM Applications WHERE ...)) rather than
@@ -480,6 +547,9 @@ public class ApplicationRepository
             .Select(a =>
             {
                 agentMap.TryGetValue(a.Id, out var agent);
+                contact2Map.TryGetValue(a.Id, out var contact2);
+                roles.TryGetValue((a.ApplicantId, agent.Name, agent.Title, agent.Email, agent.Phone, agent.Phone2), out var contactRole);
+                roles.TryGetValue((a.ApplicantId, contact2?.ContactName, contact2?.ContactTitle, contact2?.ContactEmail, contact2?.ContactWorkPhone, contact2?.ContactMobilePhone), out var contact2Role);
                 ownerMap.TryGetValue(a.Id, out var owner);
                 var hasOwner = includeOwner && ownerMap.ContainsKey(a.Id);
 
@@ -523,11 +593,12 @@ public class ApplicationRepository
                     RegionalDistrict = a.RegionalDistrict,
                     OwnerId = a.OwnerId,
                     DefaultSiteId = a.DefaultSiteId,
-                    SigningAuthorityFullName = a.SigningAuthorityFullName,
-                    SigningAuthorityTitle = a.SigningAuthorityTitle,
-                    SigningAuthorityEmail = a.SigningAuthorityEmail,
-                    SigningAuthorityBusinessPhone = a.SigningAuthorityBusinessPhone,
-                    SigningAuthorityCellPhone = a.SigningAuthorityCellPhone,
+                    Contact2Type = includeContact2Type ? contact2Role : null,
+                    Contact2Name = contact2?.ContactName,
+                    Contact2Title = contact2?.ContactTitle,
+                    Contact2Email = contact2?.ContactEmail,
+                    Contact2BusinessPhone = contact2?.ContactWorkPhone,
+                    Contact2CellPhone = contact2?.ContactMobilePhone,
                     ContractNumber = a.ContractNumber,
                     ContractExecutionDate = a.ContractExecutionDate,
                     RiskRanking = a.RiskRanking,
@@ -559,11 +630,12 @@ public class ApplicationRepository
                     ApplicantFiscalMonth = a.ApplicantFiscalMonth,
                     ApplicantFiscalYearEnd = a.ApplicantFiscalYearEnd,
                     ApplicantUnityApplicantId = a.ApplicantUnityApplicantId,
-                    ContactFullName = includeApplicantAgent ? agent.Name : null,
-                    ContactTitle = includeApplicantAgent ? agent.Title : null,
-                    ContactEmail = includeApplicantAgent ? agent.Email : null,
-                    ContactBusinessPhone = includeApplicantAgent ? agent.Phone : null,
-                    ContactCellPhone = includeApplicantAgent ? agent.Phone2 : null,
+                    ContactType = includeContactType ? contactRole : null,
+                    ContactName = includeApplicantContact ? agent.Name : null,
+                    ContactTitle = includeApplicantContact ? agent.Title : null,
+                    ContactEmail = includeApplicantContact ? agent.Email : null,
+                    ContactBusinessPhone = includeApplicantContact ? agent.Phone : null,
+                    ContactCellPhone = includeApplicantContact ? agent.Phone2 : null,
                     OwnerPersonId = hasOwner ? owner.PersonId : (Guid?)null,
                     OwnerFullName = hasOwner ? owner.FullName : null,
                     Tags = includeTags ? tagsLookup[a.Id].ToList() : [],
@@ -667,9 +739,9 @@ public class ApplicationRepository
                 "Applicant.BusinessNumber",
                 StringComparison.OrdinalIgnoreCase);
 
-        if (field.StartsWith("contactFullName", StringComparison.OrdinalIgnoreCase))
+        if (field.StartsWith("contactName", StringComparison.OrdinalIgnoreCase))
             return field.Replace(
-                "contactFullName",
+                "contactName",
                 "ApplicantAgent.Name",
                 StringComparison.OrdinalIgnoreCase);
 

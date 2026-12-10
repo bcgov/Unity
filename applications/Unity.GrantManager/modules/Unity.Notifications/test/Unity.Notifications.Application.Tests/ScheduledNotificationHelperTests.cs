@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Shouldly;
 using Unity.GrantManager.Applications;
@@ -26,7 +26,7 @@ public class ScheduledNotificationHelperTests
             ProjectName = "Application-only project"
         };
 
-        var values = ScheduledNotificationHelper.BuildTokenValues(application, applicantAgent: null, TemplateTypes.Applicant);
+        var values = ScheduledNotificationHelper.BuildTokenValues(application, contactInfo: null, TemplateTypes.Applicant);
 
         values["applicant_name"].ShouldBe("Northwind Society");
         values["organization_name"].ShouldBe("Northwind Society");
@@ -51,7 +51,7 @@ public class ScheduledNotificationHelperTests
             UnityApplicationId = "UNITY-456"
         };
 
-        var values = ScheduledNotificationHelper.BuildTokenValues(application, applicantAgent: null);
+        var values = ScheduledNotificationHelper.BuildTokenValues(application, contactInfo: null);
 
         values["applicant_name"].ShouldBe("Northwind Society");
         values["organization_name"].ShouldBeEmpty();
@@ -77,19 +77,51 @@ public class ScheduledNotificationHelperTests
             RequestedAmount = 1000m,
             UnityApplicationId = "UNITY-123"
         };
-        var applicantAgent = new ApplicantAgent { Name = "Test Contact", Title = "Director" };
+        var contactInfo = new ApplicationContact { ContactName = "Test Contact", ContactTitle = "Director" };
 
-        var values = ScheduledNotificationHelper.BuildTokenValues(application, applicantAgent);
+        var values = ScheduledNotificationHelper.BuildTokenValues(application, contactInfo);
 
         values["applicant_name"].ShouldBe("VelangTest2");
         values["organization_name"].ShouldBe("DEC DESIGN");
         values["decline_rationale"].ShouldBe("Ineligible Project");
         values["status"].ShouldBe("Declined");
+        values["contact_name"].ShouldBe("Test Contact");
         values["contact_full_name"].ShouldBe("Test Contact");
+        ScheduledNotificationHelper.RenderTemplate("{{contact_name}} / {{contact_full_name}}", values)
+            .ShouldBe("Test Contact / Test Contact");
         values["contact_title"].ShouldBe("Director");
         values["category"].ShouldBe("Community");
         values["submission_number"].ShouldBe("SUB-123");
         values["unity_application_id"].ShouldBe("UNITY-123");
+    }
+
+    [Fact]
+    public void BuildTokenValues_UsesContactTwoAndDoesNotExposeOldTokens()
+    {
+        var application = new Application();
+        var contact2 = new ApplicationContact { ContactName = "Contact Two", ContactTitle = "Director" };
+
+        var values = ScheduledNotificationHelper.BuildTokenValues(application, null, contact2Info: contact2);
+
+        values["contact2_name"].ShouldBe("Contact Two");
+        values["contact2_full_name"].ShouldBe("Contact Two");
+        values["contact2_title"].ShouldBe("Director");
+        values.ShouldNotContainKey("signing_authority_full_name");
+        values.ShouldNotContainKey("signing_authority_title");
+        ScheduledNotificationHelper.RenderTemplate("{{contact2_name}} - {{contact2_full_name}} - {{contact2_title}}", values)
+            .ShouldBe("Contact Two - Contact Two - Director");
+    }
+
+    [Fact]
+    public void BuildTokenValues_UsesEmptyValuesWhenContactTwoIsMissing()
+    {
+        var application = new Application();
+
+        var values = ScheduledNotificationHelper.BuildTokenValues(application, null);
+
+        values["contact2_name"].ShouldBeEmpty();
+        values["contact2_full_name"].ShouldBeEmpty();
+        values["contact2_title"].ShouldBeEmpty();
     }
 
     [Fact]
@@ -100,7 +132,7 @@ public class ScheduledNotificationHelperTests
             Applicant = new Applicant()
         };
 
-        var values = ScheduledNotificationHelper.BuildTokenValues(application, applicantAgent: null, TemplateTypes.Applicant);
+        var values = ScheduledNotificationHelper.BuildTokenValues(application, contactInfo: null, TemplateTypes.Applicant);
 
         values["organization_name"].ShouldBeEmpty();
         values["applicant_name"].ShouldBeEmpty();

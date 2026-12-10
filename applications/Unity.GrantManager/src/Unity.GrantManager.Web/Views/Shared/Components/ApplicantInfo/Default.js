@@ -157,9 +157,16 @@ abp.widgets.ApplicantInfo = function ($wrapper) {
                 })
             );
 
+            // The view and API use different names for Contact #2.
+            const apiFieldName = key => key.startsWith('Contact2Info.')
+                ? `Contact2.${key.slice('Contact2Info.'.length)}`
+                : key;
+
             let partialSubmissionPayload = {
-                modifiedFields: Array.from(this.zoneForm.modifiedFields),
-                data: unflattenObject(modifiedFieldData)
+                modifiedFields: Array.from(this.zoneForm.modifiedFields, apiFieldName),
+                data: unflattenObject(Object.fromEntries(
+                    Object.entries(modifiedFieldData).map(([key, value]) => [apiFieldName(key), value])
+                ))
             };
 
             return partialSubmissionPayload;

@@ -166,10 +166,11 @@ namespace Unity.GrantManager.Web.Controllers
                         continue;
                     }
 
-                    if (string.Equals(identifier, "SigningAuthority", StringComparison.OrdinalIgnoreCase) &&
-                        !string.IsNullOrWhiteSpace(application.SigningAuthorityEmail))
+                    if ((string.Equals(identifier, "Contact2", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(identifier, "SigningAuthority", StringComparison.OrdinalIgnoreCase)) &&
+                        !string.IsNullOrWhiteSpace(application.Contact2Email))
                     {
-                        emailAddresses.Add(application.SigningAuthorityEmail);
+                        emailAddresses.Add(application.Contact2Email);
                         continue;
                     }
 
@@ -243,8 +244,8 @@ namespace Unity.GrantManager.Web.Controllers
             // For external recipients we expose the contact choices required by the UI
             var externalContacts = new List<RecipientDto>
             {
-                new() { Id = "ApplicationContact", DisplayName = "Application Contact" },
-                new() { Id = "SigningAuthority", DisplayName = "Signing Authority" },
+                new() { Id = "ApplicationContact", DisplayName = "Contact #1" },
+                new() { Id = "Contact2", DisplayName = "Contact #2" },
                 new() { Id = "AdditionalContact", DisplayName = "Additional Contacts" }
             };
 

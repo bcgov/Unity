@@ -214,8 +214,10 @@ namespace Unity.GrantManager.Identity
             var displayName = cssUser.Attributes?.DisplayName?.FirstOrDefault() ?? string.Empty;
             var fullName = $"{firstName} {lastName}";
             var badge = Utils.CreateUserBadge(identityUser);
+            var accountSubject = GetAccountSubject(person, identityUser);
 
-            if (string.Equals(identityUser.UserName, username, StringComparison.OrdinalIgnoreCase) &&
+            if (SubjectsMatch(person.OidcSub, accountSubject) &&
+                string.Equals(identityUser.UserName, username, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(identityUser.Name, firstName, StringComparison.Ordinal) &&
                 string.Equals(identityUser.Surname, lastName, StringComparison.Ordinal) &&
                 (string.IsNullOrWhiteSpace(email) || string.Equals(identityUser.Email, email, StringComparison.OrdinalIgnoreCase)) &&
@@ -246,6 +248,7 @@ namespace Unity.GrantManager.Identity
             identityUser.SetProperty("DisplayName", displayName);
             await identityUserRepository.UpdateAsync(identityUser, true);
 
+            person.OidcSub = accountSubject;
             person.OidcDisplayName = displayName;
             person.FullName = fullName;
             person.Badge = Utils.CreateUserBadge(identityUser);
@@ -276,6 +279,22 @@ namespace Unity.GrantManager.Identity
                 SubjectsMatch(user.Username, subject);
         }
 
+        /// <summary>
+        /// The subject used to sign in is the user account's OidcSub (see UserAccountsRepository.GetListByOidcSub),
+        /// so it is authoritative; the tenant Person copy can be stale. Fall back to the Person only when the
+        /// account has none.
+        /// </summary>
+        private static string GetAccountSubject(Person person, IdentityUser identityUser)
+        {
+            var accountSubject = identityUser.GetProperty<string>("OidcSub");
+            if (!string.IsNullOrWhiteSpace(accountSubject))
+            {
+                return accountSubject.ToSubjectWithoutIdp();
+            }
+
+            return string.IsNullOrWhiteSpace(person.OidcSub) ? string.Empty : person.OidcSub.ToSubjectWithoutIdp();
+        }
+
         private static string GetDirectoryUserIdentifier(CssUser user)
         {
             var idirUserGuid = user.Attributes?.IdirUserGuid?.FirstOrDefault();
@@ -294,13 +313,19 @@ namespace Unity.GrantManager.Identity
         /// </summary>
         private async Task<List<CssUser>> FindDirectoryUsersForPersonAsync(Person person, IdentityUser identityUser)
         {
-            if (string.IsNullOrWhiteSpace(person.OidcSub))
+            var subject = GetAccountSubject(person, identityUser);
+            if (string.IsNullOrWhiteSpace(subject))
             {
-                Logger.LogWarning("Rename user lookup skipped: person {PersonId} has no OIDC subject.", person.Id);
+                Logger.LogWarning("Rename user lookup skipped: user {UserId} has no OIDC subject.", identityUser.Id);
                 return [];
             }
 
-            var subject = person.OidcSub.ToSubjectWithoutIdp();
+            if (!SubjectsMatch(person.OidcSub, subject))
+            {
+                Logger.LogWarning("Rename user lookup: person {PersonId} OIDC subject {PersonOidcSub} differs from the user account subject {UserOidcSub}; using the user account subject.",
+                    person.Id, person.OidcSub, subject);
+            }
+
             var errors = new List<string>();
 
             async Task<List<CssUser>> MatchAsync(Task<UserSearchResult> search)
