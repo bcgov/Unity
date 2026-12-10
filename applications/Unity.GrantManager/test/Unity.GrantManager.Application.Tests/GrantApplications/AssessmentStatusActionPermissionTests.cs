@@ -9,10 +9,12 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.Permissions;
+using Unity.GrantManager.TestHelpers;
 using Volo.Abp;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.EventBus.Local;
 using Volo.Abp.Features;
 using Volo.Abp.MultiTenancy;
@@ -129,7 +131,9 @@ public class AssessmentStatusActionPermissionTests
         var localizerFactory = Substitute.For<IStringLocalizerFactory>();
         localizerFactory.Create(Arg.Any<Type>()).Returns(localizer);
         lazy.LazyGetRequiredService<IStringLocalizerFactory>().Returns(localizerFactory);
-        return new GrantApplicationAppService(_manager, _repository, null!, null!, null!, null!, null!, null!, null!, null!,
+        var applicationContacts = Substitute.For<IRepository<ApplicationContact, Guid>>();
+        applicationContacts.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
+        return new GrantApplicationAppService(_manager, _repository, null!, null!, null!, null!, applicationContacts, null!, null!, null!,
             Substitute.For<IFeatureChecker>(), null!, Substitute.For<IUnitOfWorkManager>())
         {
             LazyServiceProvider = lazy

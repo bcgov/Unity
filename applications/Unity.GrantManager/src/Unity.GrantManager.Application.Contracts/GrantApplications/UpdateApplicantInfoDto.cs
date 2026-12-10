@@ -14,6 +14,6 @@ public class UpdateApplicantInfoDto : CustomDataFieldDto
     public UpdateApplicantSummaryDto? ApplicantSummary { get; set; }
     public UpdateApplicantAddressDto? PhysicalAddress { get; set; }
     public UpdateApplicantAddressDto? MailingAddress { get; set; }
-    public SigningAuthorityDto? SigningAuthority { get; set; }
+    public ContactInfoDto? Contact2 { get; set; }
     public ContactInfoDto? ContactInfo { get; set; }
 }

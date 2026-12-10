@@ -48,11 +48,12 @@ public class ApplicationListRecord
     public string? RegionalDistrict { get; init; }
     public Guid? OwnerId { get; init; }
     public Guid? DefaultSiteId { get; init; }
-    public string? SigningAuthorityFullName { get; init; }
-    public string? SigningAuthorityTitle { get; init; }
-    public string? SigningAuthorityEmail { get; init; }
-    public string? SigningAuthorityBusinessPhone { get; init; }
-    public string? SigningAuthorityCellPhone { get; init; }
+    public string? Contact2Type { get; init; }
+    public string? Contact2Name { get; init; }
+    public string? Contact2Title { get; init; }
+    public string? Contact2Email { get; init; }
+    public string? Contact2BusinessPhone { get; init; }
+    public string? Contact2CellPhone { get; init; }
     public string? ContractNumber { get; init; }
     public DateTime? ContractExecutionDate { get; init; }
     public string? RiskRanking { get; init; }
@@ -89,7 +90,8 @@ public class ApplicationListRecord
     public string? ApplicantUnityApplicantId { get; init; }
 
     // ApplicantAgent (left-joined when present)
-    public string? ContactFullName { get; init; }
+    public string? ContactType { get; init; }
+    public string? ContactName { get; init; }
     public string? ContactTitle { get; init; }
     public string? ContactEmail { get; init; }
     public string? ContactBusinessPhone { get; init; }

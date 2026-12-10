@@ -218,6 +218,11 @@
                         <abp-input asp-for="@Model.ContactInfo.Phone2"
                                    pattern="^(\+\s?)?((?<!\+.*)\(\+?\d+([\s\-\.]?\d+)?\)|\d+)([\s\-\.]?(\(\d+([\s\-\.]?\d+)?\)|\d+))*(\s?(x|ext\.?)\s?\d+)?$" />
                     </abp-column>
+                    <abp-column size="_4" class="px-1">
+                        <abp-select asp-for="@Model.ContactInfo.Role" asp-items="@Model.ContactInfoRoleOptions">
+                            <option value=""></option>
+                        </abp-select>
+                    </abp-column>
                 </abp-row>
             </abp-row>
         </zone-fieldset>
@@ -228,22 +233,27 @@
             <abp-row class="m-0 signin-authority-form">
                 <abp-row class="m-0 p-0">
                     <abp-column size="_4" class="px-1">
-                        <abp-input asp-for="@Model.SigningAuthority.SigningAuthorityFullName" />
+                        <abp-input asp-for="@Model.Contact2Info.Name" />
                     </abp-column>
                     <abp-column size="_4" class="px-1">
-                        <abp-input asp-for="@Model.SigningAuthority.SigningAuthorityTitle" />
+                        <abp-input asp-for="@Model.Contact2Info.Title" />
                     </abp-column>
                     <abp-column size="_4" class="px-1">
-                        <abp-input asp-for="@Model.SigningAuthority.SigningAuthorityEmail" />
+                        <abp-input asp-for="@Model.Contact2Info.Email" />
                     </abp-column>
                 </abp-row>
                 <abp-row class="m-0 p-0">
                     <abp-column size="_4" class="px-1">
-                        <abp-input asp-for="@Model.SigningAuthority.SigningAuthorityBusinessPhone" />
+                        <abp-input asp-for="@Model.Contact2Info.Phone" />
                     </abp-column>
                     <abp-column size="_4" class="px-1">
-                        <abp-input asp-for="@Model.SigningAuthority.SigningAuthorityCellPhone" />
+                        <abp-input asp-for="@Model.Contact2Info.Phone2" />
                     </abp-column>
+                    <abp-column size="_4" class="px-1">
+                        <abp-select asp-for="@Model.Contact2Info.Role" asp-items="@Model.Contact2RoleOptions">
+                            <option value=""></option>
+                        </abp-select>
+                    </abp-column>                    
                 </abp-row>
             </abp-row>
         </zone-fieldset>

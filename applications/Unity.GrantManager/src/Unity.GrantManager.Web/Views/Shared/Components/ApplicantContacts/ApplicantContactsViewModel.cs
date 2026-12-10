@@ -18,7 +18,7 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.ApplicantContacts
         public bool CanEditContact { get; set; }
         public List<ContactInfoItemDto> Contacts { get; set; } = [];
         public ApplicantPrimaryContactDisplayModel? PrimaryContact { get; set; }
-        public IReadOnlyList<ApplicantContactRoleOption> RoleOptions { get; set; } = ApplicantContactRoleOptions.Options;
+        public IReadOnlyList<ApplicantContactRoleOption> RoleOptions { get; set; } = ApplicantContactRoleOptions.DisplayOptions;
     }
 
     /// <summary>Read-only display model for the primary contact summary shown above the grid.</summary>

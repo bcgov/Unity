@@ -379,7 +379,9 @@ namespace Unity.GrantManager.EntityFrameworkCore
                     GrantManagerConsts.DbSchema);
 
                 b.ConfigureByConvention();
-                b.HasOne<Application>().WithMany().HasForeignKey(x => x.ApplicationId).IsRequired();
+                b.Property(x => x.ContactName).HasColumnName("ContactFullName");
+                b.HasOne<Application>().WithMany(a => a.ApplicationContacts).HasForeignKey(x => x.ApplicationId).IsRequired();
+                b.HasIndex(x => new { x.ApplicationId, x.ContactType });
 
             });
 

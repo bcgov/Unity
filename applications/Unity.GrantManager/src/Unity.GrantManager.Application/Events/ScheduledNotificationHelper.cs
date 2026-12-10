@@ -37,8 +37,9 @@ namespace Unity.GrantManager.Events
         /// </summary>
         public static Dictionary<string, string> BuildTokenValues(
             Application application,
-            ApplicantAgent? applicantAgent,
-            string templateType = "Application")
+            ApplicationContact? contactInfo,
+            string templateType = "Application",
+            ApplicationContact? contact2Info = null)
         {
             if (string.Equals(templateType, "Applicant", StringComparison.OrdinalIgnoreCase))
             {
@@ -81,10 +82,12 @@ namespace Unity.GrantManager.Events
                 ["project_start_date"]          = application.ProjectStartDate?.ToString("yyyy-MM-dd") ?? string.Empty,
                 ["project_end_date"]            = application.ProjectEndDate?.ToString("yyyy-MM-dd") ?? string.Empty,
                 ["fiscal_year_end"]             = applicant?.FiscalYearEnd?.ToString("yyyy-MM-dd") ?? string.Empty,
-                ["signing_authority_full_name"] = application.SigningAuthorityFullName ?? string.Empty,
-                ["signing_authority_title"]     = application.SigningAuthorityTitle ?? string.Empty,
-                ["contact_full_name"]           = applicantAgent?.Name ?? string.Empty,
-                ["contact_title"]               = applicantAgent?.Title ?? string.Empty,
+                ["contact_name"]                = contactInfo?.ContactName ?? string.Empty,
+                ["contact_full_name"]           = contactInfo?.ContactName ?? string.Empty,
+                ["contact_title"]               = contactInfo?.ContactTitle ?? string.Empty,
+                ["contact2_name"]               = contact2Info?.ContactName ?? string.Empty,
+                ["contact2_full_name"]          = contact2Info?.ContactName ?? string.Empty,
+                ["contact2_title"]              = contact2Info?.ContactTitle ?? string.Empty,
                 ["category"]                    = applicationForm?.Category ?? string.Empty,
                 ["today_date"]                  = DateTime.Today.ToString("MMMM d, yyyy"),
                 ["unity_application_id"]        = application.UnityApplicationId ?? string.Empty
@@ -155,14 +158,14 @@ namespace Unity.GrantManager.Events
 
         /// <summary>
         /// External category: RecipientIdentifier is a comma-separated list of "ApplicationContact",
-        /// "SigningAuthority" and/or "AdditionalContact".
+        /// "Contact2" and/or "AdditionalContact".
         /// Resolve the emails from the application record for each recipient type.
         /// </summary>
         public async Task PublishToExternalRecipientAsync(
             ILocalEventBus localEventBus,
             ScheduledNotification notification,
             Application application,
-            ApplicantAgent? applicantAgent,
+            ApplicationContact? contactInfo,
             EmailNotificationEvent emailEvent)
         {
             // Split comma-separated recipient identifiers and collect unique email addresses
@@ -202,11 +205,12 @@ namespace Unity.GrantManager.Events
 
                 if (string.Equals(recipientId, "ApplicationContact", StringComparison.OrdinalIgnoreCase))
                 {
-                    emailTo = applicantAgent?.Email;
+                    emailTo = contactInfo?.ContactEmail;
                 }
-                else if (string.Equals(recipientId, "SigningAuthority", StringComparison.OrdinalIgnoreCase))
+                else if (string.Equals(recipientId, "Contact2", StringComparison.OrdinalIgnoreCase)
+                         || string.Equals(recipientId, "SigningAuthority", StringComparison.OrdinalIgnoreCase))
                 {
-                    emailTo = application.SigningAuthorityEmail;
+                    emailTo = await GetApplicationContactEmailAsync(application.Id, ApplicationContactOptionList.Contact2);
                 }
                 else
                 {
@@ -241,14 +245,14 @@ namespace Unity.GrantManager.Events
 
         /// <summary>
         /// Returns the email addresses of the application's Additional Contact(s): contacts of type
-        /// "Additional Contact" and "Additional Signing Authority".
+        /// "Additional Contact" and "Additional Contact2".
         /// </summary>
         public async Task<List<string>> GetAdditionalContactEmailsAsync(Guid applicationId)
         {
             var contacts = await applicationContactRepository.GetListAsync(c =>
                 c.ApplicationId == applicationId
                 && (c.ContactType == ApplicationContactOptionList.AdditionalContact
-                    || c.ContactType == ApplicationContactOptionList.AdditionalSigningAuthority));
+                    || c.ContactType == ApplicationContactOptionList.AdditionalContact2));
 
             return contacts
                 .Select(c => c.ContactEmail?.Trim())
@@ -256,6 +260,13 @@ namespace Unity.GrantManager.Events
                 .Select(e => e!)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
+        }
+
+        private async Task<string?> GetApplicationContactEmailAsync(Guid applicationId, string contactType)
+        {
+            var contact = await applicationContactRepository.FirstOrDefaultAsync(c =>
+                c.ApplicationId == applicationId && c.ContactType == contactType);
+            return contact?.ContactEmail;
         }
 
         /// <summary>

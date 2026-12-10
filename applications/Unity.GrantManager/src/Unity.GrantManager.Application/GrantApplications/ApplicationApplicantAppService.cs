@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Unity.Flex.WorksheetInstances;
 using Unity.Flex.Worksheets;
 using Unity.GrantManager.Applications;
+using Unity.GrantManager.Contacts;
 using Unity.GrantManager.Flex;
 using Unity.Modules.Shared;
 using Unity.Modules.Shared.Correlation;
@@ -22,10 +23,12 @@ namespace Unity.GrantManager.GrantApplications;
 public class ApplicationApplicantAppService(
     IApplicantRepository applicantRepository,
     IApplicationRepository applicationRepository,
-    IApplicantAgentRepository applicantAgentRepository,
+    IRepository<ApplicationContact, Guid> applicationContactRepository,
     IApplicantAddressRepository applicantAddressRepository,
     ILocalEventBus localEventBus) : GrantManagerAppService, IApplicationApplicantAppService
 {
+    private const string ApplicantEntityType = "Applicant";
+
     [Authorize(UnitySelector.Applicant.Default)]
     public async Task<ApplicantInfoDto> GetApplicantInfoTabAsync(Guid applicationId)
     {
@@ -58,10 +61,27 @@ public class ApplicationApplicantAppService(
         }
 
         //-- APPLICANT INFO CONTACT
-        if (application?.ApplicantAgent != null &&
-            await AuthorizationService.IsGrantedAsync(UnitySelector.Applicant.Contact.Default))
+        if (await AuthorizationService.IsGrantedAsync(UnitySelector.Applicant.Contact.Default))
         {
-            applicantInfoDto.ContactInfo = ObjectMapper.Map<ApplicantAgent, ContactInfoDto>(application.ApplicantAgent);
+            var contactInfo = await FindApplicationContactAsync(applicationId, ApplicationContactOptionList.ContactInformation);
+            var contactInfoDto = contactInfo == null
+                ? application?.ApplicantAgent != null
+                    ? ObjectMapper.Map<ApplicantAgent, ContactInfoDto>(application.ApplicantAgent)
+                    : new ContactInfoDto()
+                : new ContactInfoDto
+                {
+                    ApplicantAgentId = contactInfo.Id,
+                    ApplicationId = contactInfo.ApplicationId,
+                    Name = contactInfo.ContactName,
+                    Title = contactInfo.ContactTitle,
+                    Email = contactInfo.ContactEmail,
+                    Phone = contactInfo.ContactWorkPhone,
+                    Phone2 = contactInfo.ContactMobilePhone
+                };
+            applicantInfoDto.ContactInfo = contactInfoDto;
+            contactInfoDto.Role = application is null
+                ? null
+                : await GetApplicantContactRoleAsync(application.ApplicantId, contactInfoDto);
         }
         else
         {
@@ -72,11 +92,24 @@ public class ApplicationApplicantAppService(
         if (application != null &&
             await AuthorizationService.IsGrantedAsync(UnitySelector.Applicant.Authority.Default))
         {
-            applicantInfoDto.SigningAuthority = ObjectMapper.Map<Application, SigningAuthorityDto>(application);
+            var contact2 = await FindApplicationContactAsync(applicationId, ApplicationContactOptionList.Contact2);
+            applicantInfoDto.Contact2 = contact2 == null
+                ? new ContactInfoDto()
+                : new ContactInfoDto
+                {
+                    ApplicationId = contact2.ApplicationId,
+                    Name = contact2.ContactName,
+                    Title = contact2.ContactTitle,
+                    Email = contact2.ContactEmail,
+                    Phone = contact2.ContactWorkPhone,
+                    Phone2 = contact2.ContactMobilePhone
+                };
+            applicantInfoDto.Contact2.Role = await GetApplicantContactRoleAsync(
+                application.ApplicantId, applicantInfoDto.Contact2);
         }
         else
         {
-            applicantInfoDto.SigningAuthority = new SigningAuthorityDto();
+            applicantInfoDto.Contact2 = new ContactInfoDto();
         }
 
         //-- APPLICANT INFO ADDRESS
@@ -140,14 +173,19 @@ public class ApplicationApplicantAppService(
         if (input.Data.ContactInfo != null &&
             await AuthorizationService.IsGrantedAsync(UnitySelector.Applicant.Contact.Update))
         {
-            await CreateOrUpdateContactInfoAsync(applicationId, application.ApplicantId, input.Data.ContactInfo);
+            await CreateOrUpdateContactInfoAsync(
+                applicationId,
+                application.ApplicantId,
+                input.Data.ContactInfo,
+                input.ModifiedFields);
         }
 
         // Signing authority
-        if (input.Data.SigningAuthority != null &&
+        if (input.Data.Contact2 != null &&
             await AuthorizationService.IsGrantedAsync(UnitySelector.Applicant.Authority.Update))
         {
-            ObjectMapper.Map(input.Data.SigningAuthority, application);
+            var contact2 = input.Data.Contact2;
+            await CreateOrUpdateContact2Async(applicationId, application.ApplicantId, contact2, input.ModifiedFields);
         }
 
         // Addresses
@@ -169,7 +207,10 @@ public class ApplicationApplicantAppService(
         }
 
         var updatedApplication = await applicationRepository.UpdateAsync(application);
-        return ObjectMapper.Map<Application, GrantApplicationDto>(updatedApplication);
+        var result = ObjectMapper.Map<Application, GrantApplicationDto>(updatedApplication);
+        ApplicationContactDtoMapper.SetContact2(result,
+            await FindApplicationContactAsync(applicationId, ApplicationContactOptionList.Contact2));
+        return result;
     }
 
     private async Task UpdateAddressIfPresent(Guid applicationId, Guid applicantId, UpdateApplicantAddressDto? address, AddressType type)
@@ -258,18 +299,261 @@ public class ApplicationApplicantAppService(
     }
 
     [Authorize(UnitySelector.Applicant.Contact.Update)]
-    protected internal async Task<ApplicantAgent?> CreateOrUpdateContactInfoAsync(Guid applicationId, Guid applicantId, ContactInfoDto contactInfo)
+    protected internal async Task<ApplicationContact> CreateOrUpdateContactInfoAsync(
+        Guid applicationId,
+        Guid applicantId,
+        ContactInfoDto contactInfo,
+        List<string>? modifiedFields = null)
     {
-        var applicantAgent = await applicantAgentRepository.FirstOrDefaultAsync(a =>
-            a.ApplicantId == applicantId && a.ApplicationId == applicationId)
-            ?? new ApplicantAgent { ApplicantId = applicantId, ApplicationId = applicationId };
-
-        ObjectMapper.Map(contactInfo, applicantAgent);
-
-        return applicantAgent.Id == Guid.Empty
-            ? await applicantAgentRepository.InsertAsync(applicantAgent)
-            : await applicantAgentRepository.UpdateAsync(applicantAgent);
+        var currentContactInfo = await FindApplicationContactAsync(
+            applicationId,
+            ApplicationContactOptionList.ContactInformation);
+        var existingContactInfoLink = currentContactInfo is null
+            ? null
+            : await FindApplicantContactLinkAsync(applicantId, currentContactInfo);
+        var applicationContact = await UpsertApplicationContactAsync(
+            applicationId,
+            ApplicationContactOptionList.ContactInformation,
+            contactInfo.Name,
+            contactInfo.Title,
+            contactInfo.Email,
+            contactInfo.Phone2,
+            contactInfo.Phone,
+            BuildModifiedFieldCheck(
+                modifiedFields,
+                "ContactInfo.Name",
+                "ContactInfo.Title",
+                "ContactInfo.Email",
+                "ContactInfo.Phone2",
+                "ContactInfo.Phone"));
+        await UpdateApplicantContactRoleAsync(
+            applicantId,
+            applicationContact,
+            contactInfo.Role,
+            makePrimaryIfMissing: true,
+            existingLink: existingContactInfoLink);
+        return applicationContact;
     }
+
+    [Authorize(UnitySelector.Applicant.Authority.Update)]
+    protected internal async Task<ApplicationContact> CreateOrUpdateContact2Async(
+        Guid applicationId,
+        Guid applicantId,
+        ContactInfoDto contactInfo,
+        List<string>? modifiedFields = null)
+    {
+        var currentContact = await FindApplicationContactAsync(applicationId, ApplicationContactOptionList.Contact2);
+        var existingLink = currentContact is null
+            ? null
+            : await FindApplicantContactLinkAsync(applicantId, currentContact);
+        var applicationContact = await UpsertApplicationContactAsync(
+            applicationId,
+            ApplicationContactOptionList.Contact2,
+            contactInfo.Name,
+            contactInfo.Title,
+            contactInfo.Email,
+            contactInfo.Phone2,
+            contactInfo.Phone,
+            BuildModifiedFieldCheck(
+                modifiedFields,
+                "Contact2.Name",
+                "Contact2.Title",
+                "Contact2.Email",
+                "Contact2.Phone2",
+                "Contact2.Phone"));
+        await UpdateApplicantContactRoleAsync(
+            applicantId,
+            applicationContact,
+            contactInfo.Role,
+            makePrimaryIfMissing: false,
+            existingLink: existingLink);
+        return applicationContact;
+    }
+
+    private static Func<int, bool>? BuildModifiedFieldCheck(List<string>? modifiedFields, params string[] fieldNames)
+    {
+        if (modifiedFields == null || modifiedFields.Count == 0) return null;
+
+        var modified = new HashSet<string>(modifiedFields, StringComparer.OrdinalIgnoreCase);
+        if (!fieldNames.Any(modified.Contains)) return null;
+        return index => modified.Contains(fieldNames[index]);
+    }
+
+    private async Task<ApplicationContact?> FindApplicationContactAsync(Guid applicationId, string contactType)
+    {
+        return await applicationContactRepository.FirstOrDefaultAsync(c =>
+            c.ApplicationId == applicationId && c.ContactType == contactType);
+    }
+
+    private async Task<ApplicationContact> UpsertApplicationContactAsync(
+        Guid applicationId,
+        string contactType,
+        string? fullName,
+        string? title,
+        string? email,
+        string? mobilePhone,
+        string? workPhone,
+        Func<int, bool>? isFieldModified = null)
+    {
+        var contact = await FindApplicationContactAsync(applicationId, contactType);
+        var isNew = contact == null;
+        contact ??= new ApplicationContact { ApplicationId = applicationId, ContactType = contactType };
+
+        // Field indexes: 0 name, 1 title, 2 email, 3 mobile phone, 4 work phone.
+        // A partial update must only touch fields that were modified; without a
+        // modified list, a null value means the field was not part of the payload.
+        bool Apply(int field, string? value) => isFieldModified?.Invoke(field) ?? value != null;
+
+        if (Apply(0, fullName)) contact.ContactName = fullName ?? string.Empty;
+        if (Apply(1, title)) contact.ContactTitle = title;
+        if (Apply(2, email)) contact.ContactEmail = email;
+        if (Apply(3, mobilePhone)) contact.ContactMobilePhone = mobilePhone;
+        if (Apply(4, workPhone)) contact.ContactWorkPhone = workPhone;
+
+        var savedContact = contact.Id == Guid.Empty
+            ? await applicationContactRepository.InsertAsync(contact)
+            : await applicationContactRepository.UpdateAsync(contact);
+
+        if (isNew && contactType == ApplicationContactOptionList.ContactInformation
+            && (!string.IsNullOrWhiteSpace(savedContact.ContactName)
+                || !string.IsNullOrWhiteSpace(savedContact.ContactTitle)
+                || !string.IsNullOrWhiteSpace(savedContact.ContactEmail)
+                || !string.IsNullOrWhiteSpace(savedContact.ContactMobilePhone)
+                || !string.IsNullOrWhiteSpace(savedContact.ContactWorkPhone)))
+        {
+            var application = await applicationRepository.GetAsync(applicationId);
+            await LazyServiceProvider.LazyGetRequiredService<IContactManager>().CreatePrimaryIfMissingAsync(
+                "Applicant",
+                application.ApplicantId,
+                new ContactInput(
+                    savedContact.ContactName,
+                    savedContact.ContactTitle,
+                    savedContact.ContactEmail,
+                    null,
+                    savedContact.ContactMobilePhone,
+                    savedContact.ContactWorkPhone,
+                    savedContact.ContactWorkPhoneExtension),
+                role: "General");
+        }
+
+        return savedContact;
+    }
+
+    private async Task<string?> GetApplicantContactRoleAsync(
+        Guid applicantId,
+        ContactInfoDto contactInfo)
+    {
+        var link = await FindApplicantContactLinkAsync(
+            applicantId,
+            contactInfo.Name,
+            contactInfo.Title,
+            contactInfo.Email,
+            contactInfo.Phone2,
+            contactInfo.Phone);
+        return link?.Role;
+    }
+
+    private async Task UpdateApplicantContactRoleAsync(
+        Guid applicantId,
+        ApplicationContact applicationContact,
+        string? role,
+        bool makePrimaryIfMissing,
+        ContactLink? existingLink = null)
+    {
+        if (role is null && existingLink is null)
+        {
+            return;
+        }
+
+        var link = existingLink ?? await FindApplicantContactLinkAsync(applicantId, applicationContact);
+        var contactManager = LazyServiceProvider.LazyGetRequiredService<IContactManager>();
+
+        if (link is not null)
+        {
+            var contactRepository = LazyServiceProvider.LazyGetRequiredService<IContactRepository>();
+            var existingContact = await contactRepository.GetAsync(link.ContactId);
+            await contactManager.UpdateAsync(
+                ApplicantEntityType,
+                applicantId,
+                link.ContactId,
+                ToContactInput(applicationContact, existingContact),
+                role,
+                link.IsPrimary);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(role)
+            || string.IsNullOrWhiteSpace(applicationContact.ContactName))
+        {
+            return;
+        }
+
+        var contactLinkRepository = LazyServiceProvider.LazyGetRequiredService<IContactLinkRepository>();
+        var hasPrimary = await contactLinkRepository.AnyAsync(link =>
+            link.RelatedEntityType == ApplicantEntityType
+            && link.RelatedEntityId == applicantId
+            && link.IsActive
+            && link.IsPrimary);
+
+        await contactManager.CreateAsync(
+            ApplicantEntityType,
+            applicantId,
+            ToContactInput(applicationContact),
+            role,
+            isPrimary: makePrimaryIfMissing && !hasPrimary);
+    }
+
+    private async Task<ContactLink?> FindApplicantContactLinkAsync(
+        Guid applicantId,
+        ApplicationContact applicationContact) =>
+        await FindApplicantContactLinkAsync(
+            applicantId,
+            applicationContact.ContactName,
+            applicationContact.ContactTitle,
+            applicationContact.ContactEmail,
+            applicationContact.ContactMobilePhone,
+            applicationContact.ContactWorkPhone);
+
+    private async Task<ContactLink?> FindApplicantContactLinkAsync(
+        Guid applicantId,
+        string? name,
+        string? title,
+        string? email,
+        string? mobilePhone,
+        string? workPhone)
+    {
+        var contactLinkRepository = LazyServiceProvider.LazyGetRequiredService<IContactLinkRepository>();
+        var contactRepository = LazyServiceProvider.LazyGetRequiredService<IContactRepository>();
+        var contactLinks = await contactLinkRepository.GetQueryableAsync();
+        var contacts = await contactRepository.GetQueryableAsync();
+
+        return await AsyncExecuter.FirstOrDefaultAsync(
+            from link in contactLinks
+            join contact in contacts on link.ContactId equals contact.Id
+            where link.RelatedEntityType == ApplicantEntityType
+                  && link.RelatedEntityId == applicantId
+                  && link.IsActive
+                  && contact.Name == name
+                  && contact.Title == title
+                  && contact.Email == email
+                  && contact.MobilePhoneNumber == mobilePhone
+                  && contact.WorkPhoneNumber == workPhone
+            orderby link.IsPrimary descending
+            select link);
+    }
+
+    private static ContactInput ToContactInput(ApplicationContact contact, Contact? existingContact = null) =>
+        new(
+            contact.ContactName,
+            contact.ContactTitle,
+            contact.ContactEmail,
+            existingContact?.HomePhoneNumber,
+            contact.ContactMobilePhone,
+            contact.ContactWorkPhone,
+            string.IsNullOrWhiteSpace(existingContact?.WorkPhoneExtension)
+                ? contact.ContactWorkPhoneExtension
+                : existingContact.WorkPhoneExtension);
+
 
     [Authorize(UnitySelector.Applicant.Location.Update)]
     protected internal async Task CreateOrUpdateApplicantAddress(Guid applicationId, Guid applicantId, UpdateApplicantAddressDto updatedAddress)

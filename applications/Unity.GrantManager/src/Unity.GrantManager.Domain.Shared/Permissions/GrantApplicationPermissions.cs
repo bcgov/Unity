@@ -74,7 +74,7 @@ namespace Unity.GrantManager.Permissions
 
             public const string EditOrganization = Default + ".Organization" + Operation.Update;
             public const string EditContact = Default + ".Contact" + Operation.Update;
-            public const string EditSigningAuthority = Default + ".SigningAuthority" + Operation.Update;
+            public const string EditContact2 = Default + ".Contact2" + Operation.Update;
             public const string EditAddress = Default + ".Address" + Operation.Update;
 
             public const string AddAdditionalContact = Default + ".AdditionalContact" + Operation.Create;
