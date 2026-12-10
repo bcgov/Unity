@@ -1142,12 +1142,14 @@ $(function () {
 
         fetchTemplateVariables(templateType)
             .done(function (response) {
-                const nextDropdownItems = (response || []).map(function (item) {
-                    return {
-                        text: item.name,
-                        value: item.token
-                    };
-                });
+                const nextDropdownItems = (response || [])
+                    .filter(item => item.token !== 'contact_full_name' && item.token !== 'contact2_full_name')
+                    .map(function (item) {
+                        return {
+                            text: item.name,
+                            value: item.token
+                        };
+                    });
                 editorInitializationPromise = editorInitializationPromise.then(function () {
                     if (requestVersion !== templateVariableRequestVersion) return;
                     dropdownItems = nextDropdownItems;

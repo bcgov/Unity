@@ -11,6 +11,7 @@ using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Widgets;
 using Volo.Abp.Features;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.ObjectMapping;
 
 namespace Unity.GrantManager.Web.Views.Shared.Components.ApplicantSubmissions
@@ -23,17 +24,20 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.ApplicantSubmissions
     public class ApplicantSubmissionsViewComponent : AbpViewComponent
     {
         private readonly IApplicationRepository _applicationRepository;
+        private readonly IRepository<ApplicationContact, Guid> _applicationContactRepository;
         private readonly IObjectMapper _objectMapper;
         private readonly IFeatureChecker _featureChecker;
         private readonly IPaymentRequestAppService _paymentRequestService;
 
         public ApplicantSubmissionsViewComponent(
             IApplicationRepository applicationRepository,
+            IRepository<ApplicationContact, Guid> applicationContactRepository,
             IObjectMapper objectMapper,
             IFeatureChecker featureChecker,
             IPaymentRequestAppService paymentRequestService)
         {
             _applicationRepository = applicationRepository;
+            _applicationContactRepository = applicationContactRepository;
             _objectMapper = objectMapper;
             _featureChecker = featureChecker;
             _paymentRequestService = paymentRequestService;
@@ -54,6 +58,18 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.ApplicantSubmissions
             var applications = await _applicationRepository.GetByApplicantIdAsync(applicantId);
 
             var applicationIds = applications.Select(app => app.Id).ToList();
+            var applicationContacts = await _applicationContactRepository.GetListAsync(c =>
+                    applicationIds.Contains(c.ApplicationId)
+                    && (c.ContactType == ApplicationContactOptionList.ContactInformation
+                        || c.ContactType == ApplicationContactOptionList.Contact2));
+            var contactInfoByApplication = applicationContacts
+                .Where(c => c.ContactType == ApplicationContactOptionList.ContactInformation)
+                .GroupBy(c => c.ApplicationId)
+                .ToDictionary(group => group.Key, group => group.First());
+            var contact2ByApplication = applicationContacts
+                .Where(c => c.ContactType == ApplicationContactOptionList.Contact2)
+                .GroupBy(c => c.ApplicationId)
+                .ToDictionary(group => group.Key, group => group.First());
             var paymentsFeatureEnabled = await _featureChecker.IsEnabledAsync(PaymentConsts.UnityPaymentsFeature);
 
             Dictionary<Guid, ApplicationPaymentRollupDto> paymentRollupBatch = [];
@@ -66,6 +82,8 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.ApplicantSubmissions
             var submissionDtos = applications.Select(app =>
             {
                 var dto = _objectMapper.Map<Application, GrantApplicationDto>(app);
+                contact2ByApplication.TryGetValue(app.Id, out var contact2);
+                ApplicationContactDtoMapper.SetContact2(dto, contact2);
 
                 // Map related entities
                 dto.Status = app.ApplicationStatus?.InternalStatus ?? string.Empty;
@@ -78,11 +96,22 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.ApplicantSubmissions
                 dto.OrganizationName = app.Applicant?.OrgName ?? string.Empty;
                 dto.NonRegOrgName = app.Applicant?.NonRegOrgName ?? string.Empty;
                 dto.OrganizationType = app.Applicant?.OrganizationType ?? string.Empty;
-                dto.ContactFullName = app.ApplicantAgent?.Name;
-                dto.ContactEmail = app.ApplicantAgent?.Email;
-                dto.ContactTitle = app.ApplicantAgent?.Title;
-                dto.ContactBusinessPhone = app.ApplicantAgent?.Phone;
-                dto.ContactCellPhone = app.ApplicantAgent?.Phone2;
+                if (contactInfoByApplication.TryGetValue(app.Id, out var contactInfo))
+                {
+                    dto.ContactName = contactInfo.ContactName;
+                    dto.ContactEmail = contactInfo.ContactEmail;
+                    dto.ContactTitle = contactInfo.ContactTitle;
+                    dto.ContactBusinessPhone = contactInfo.ContactWorkPhone;
+                    dto.ContactCellPhone = contactInfo.ContactMobilePhone;
+                }
+                else
+                {
+                    dto.ContactName = app.ApplicantAgent?.Name;
+                    dto.ContactEmail = app.ApplicantAgent?.Email;
+                    dto.ContactTitle = app.ApplicantAgent?.Title;
+                    dto.ContactBusinessPhone = app.ApplicantAgent?.Phone;
+                    dto.ContactCellPhone = app.ApplicantAgent?.Phone2;
+                }
 
                 // Map tags and assignees
                 if (app.ApplicationTags != null && app.ApplicationTags.Count != 0)

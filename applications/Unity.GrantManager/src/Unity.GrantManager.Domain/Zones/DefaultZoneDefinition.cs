@@ -72,7 +72,7 @@ public static class DefaultZoneDefinition
                      },
                      new ZoneDefinition {
                          Name = UnitySelector.Applicant.Authority.Default,
-                         ViewComponentType = "ApplicantSigningAuthorityViewComponent",
+                         ViewComponentType = "ApplicantContact2ViewComponent",
                          IsEnabled = true,
                          SortOrder = 3
                      },

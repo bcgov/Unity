@@ -37,7 +37,7 @@ public class GrantManagerOnboardingApplicationProvider(
             .Include(a => a.ApplicationForm)
             .Include(a => a.ApplicationStatus)
             .Include(a => a.Applicant)
-            .Include(a => a.ApplicantAgent)
+            .Include(a => a.ApplicationContacts)
             .Include(a => a.Owner)
             .Include(a => a.ApplicationAssignments!).ThenInclude(x => x.Assignee)
             .Where(a => a.ApplicationForm.Category == category);
@@ -143,7 +143,7 @@ public class GrantManagerOnboardingApplicationProvider(
             .Include(a => a.ApplicationForm)
             .Include(a => a.ApplicationStatus)
             .Include(a => a.Applicant)
-            .Include(a => a.ApplicantAgent)
+            .Include(a => a.ApplicationContacts)
             .Include(a => a.Owner)
             .Include(a => a.ApplicationAssignments!).ThenInclude(x => x.Assignee);
 
@@ -198,7 +198,9 @@ public class GrantManagerOnboardingApplicationProvider(
         if (versions.Count == 0) return [];
 
         return OnboardingCoreFieldRegistry.Fields
-            .Where(f => versions.Any(v => v.HasSubmissionHeaderMapping(f.Key)))
+            .Where(f => versions.Any(v => v.HasSubmissionHeaderMapping(f.Key)
+                || (f.Key == "Contact2Name" && (v.HasSubmissionHeaderMapping("Contact2FullName")
+                    || v.HasSubmissionHeaderMapping("SigningAuthorityFullName")))))
             .ToList();
     }
 
@@ -303,6 +305,9 @@ public class GrantManagerOnboardingApplicationProvider(
             .FirstOrDefault(f => f.Key.Equals(field, StringComparison.OrdinalIgnoreCase));
         if (coreField != null)
         {
+            if (coreField.SortExpression != null)
+                return desc ? query.OrderByDescending(coreField.SortExpression) : query.OrderBy(coreField.SortExpression);
+
             try
             {
                 return query.OrderBy($"{coreField.EfPath} {(desc ? "DESC" : "ASC")}");

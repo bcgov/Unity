@@ -112,11 +112,18 @@ public partial class ApplicationToGrantApplicationDtoMapper : MapperBase<Applica
     [MapperIgnoreTarget(nameof(GrantApplicationDto.DeclineRational))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.Notes))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.StatusCode))]
-    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactFullName))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactType))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactTitle))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactEmail))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactBusinessPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactCellPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Type))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Name))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Title))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Email))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2BusinessPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2CellPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ApplicationTag))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.OrganizationName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.NonRegOrgName))]
@@ -155,11 +162,18 @@ public partial class ApplicationToGrantApplicationDtoMapper : MapperBase<Applica
     [MapperIgnoreTarget(nameof(GrantApplicationDto.DeclineRational))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.Notes))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.StatusCode))]
-    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactFullName))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactType))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactTitle))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactEmail))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactBusinessPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ContactCellPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Type))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Name))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Title))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2Email))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2BusinessPhone))]
+    [MapperIgnoreTarget(nameof(GrantApplicationDto.Contact2CellPhone))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.ApplicationTag))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.OrganizationName))]
     [MapperIgnoreTarget(nameof(GrantApplicationDto.NonRegOrgName))]
@@ -588,6 +602,7 @@ public partial class ApplicationContactDtoToEntityMapper : MapperBase<Applicatio
     [MapperIgnoreTarget(nameof(ApplicationContact.LastModificationTime))]
     [MapperIgnoreTarget(nameof(ApplicationContact.LastModifierId))]
     [MapperIgnoreTarget(nameof(ApplicationContact.ConcurrencyStamp))]
+    [MapperIgnoreTarget(nameof(ApplicationContact.ContactWorkPhoneExtension))]
     public override partial ApplicationContact Map(ApplicationContactDto source);
 
     [MapperIgnoreTarget(nameof(ApplicationContact.TenantId))]
@@ -596,6 +611,7 @@ public partial class ApplicationContactDtoToEntityMapper : MapperBase<Applicatio
     [MapperIgnoreTarget(nameof(ApplicationContact.LastModificationTime))]
     [MapperIgnoreTarget(nameof(ApplicationContact.LastModifierId))]
     [MapperIgnoreTarget(nameof(ApplicationContact.ConcurrencyStamp))]
+    [MapperIgnoreTarget(nameof(ApplicationContact.ContactWorkPhoneExtension))]
     public override partial void Map(ApplicationContactDto source, ApplicationContact destination);
 }
 [Mapper] public partial class ApplicationLinkToDtoMapper : MapperBase<ApplicationLink, ApplicationLinksDto> { public override partial ApplicationLinksDto Map(ApplicationLink source); public override partial void Map(ApplicationLink source, ApplicationLinksDto destination); }
@@ -803,7 +819,7 @@ public partial class ApplicationToApplicantInfoDtoMapper : MapperBase<Applicatio
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicantName))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicationStatusCode))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicantSummary))]
-    [MapperIgnoreTarget(nameof(ApplicantInfoDto.SigningAuthority))]
+    [MapperIgnoreTarget(nameof(ApplicantInfoDto.Contact2))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ContactInfo))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicationId))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicationReferenceNo))]
@@ -816,7 +832,7 @@ public partial class ApplicationToApplicantInfoDtoMapper : MapperBase<Applicatio
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicantName))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicationStatusCode))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicantSummary))]
-    [MapperIgnoreTarget(nameof(ApplicantInfoDto.SigningAuthority))]
+    [MapperIgnoreTarget(nameof(ApplicantInfoDto.Contact2))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ContactInfo))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicationId))]
     [MapperIgnoreTarget(nameof(ApplicantInfoDto.ApplicationReferenceNo))]
@@ -828,18 +844,13 @@ public partial class ApplicationToApplicantInfoDtoMapper : MapperBase<Applicatio
 }
 
 [Mapper]
-public partial class ApplicationToSigningAuthorityDtoMapper : MapperBase<Application, SigningAuthorityDto>
-{
-    public override partial SigningAuthorityDto Map(Application source);
-    public override partial void Map(Application source, SigningAuthorityDto destination);
-}
-
-[Mapper]
 public partial class ApplicantAgentToContactInfoDtoMapper : MapperBase<ApplicantAgent, ContactInfoDto>
 {
+    [MapperIgnoreTarget(nameof(ContactInfoDto.Role))]
     [MapProperty("Id", nameof(ContactInfoDto.ApplicantAgentId))]
     public override partial ContactInfoDto Map(ApplicantAgent source);
 
+    [MapperIgnoreTarget(nameof(ContactInfoDto.Role))]
     [MapProperty("Id", nameof(ContactInfoDto.ApplicantAgentId))]
     public override partial void Map(ApplicantAgent source, ContactInfoDto destination);
 }
@@ -959,19 +970,6 @@ public class UpdateApplicantInfoDtoToApplicationMapper : MapperBase<UpdateApplic
 
     public override void Map(UpdateApplicantInfoDto source, Application destination)
         => GrantManagerMapperlyHelpers.CopyNonDefault(source, destination, IgnoredMembers);
-}
-
-public class SigningAuthorityDtoToApplicationMapper : MapperBase<SigningAuthorityDto, Application>
-{
-    public override Application Map(SigningAuthorityDto source)
-    {
-        var destination = new Application();
-        Map(source, destination);
-        return destination;
-    }
-
-    public override void Map(SigningAuthorityDto source, Application destination)
-        => GrantManagerMapperlyHelpers.CopyNonDefault(source, destination);
 }
 
 public class UpdateApplicantSummaryDtoToApplicantMapper : MapperBase<UpdateApplicantSummaryDto, Applicant>

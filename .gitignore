@@ -98,6 +98,9 @@ ClientBin/
 *.dbproj.schemaview
 *.jfm
 *.pfx
+*.p12
+*.key
+*.pem
 *.publishsettings
 .DS_Store
 node_modules/

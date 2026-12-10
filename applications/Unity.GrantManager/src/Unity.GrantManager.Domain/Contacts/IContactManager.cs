@@ -11,6 +11,11 @@ namespace Unity.GrantManager.Contacts;
 public interface IContactManager
 {
     /// <summary>
+    /// Creates a primary contact only when the related entity has no active primary contact link.
+    /// </summary>
+    Task CreatePrimaryIfMissingAsync(string entityType, Guid entityId, ContactInput input, string? role);
+
+    /// <summary>
     /// Creates a new contact and links it to the specified related entity.
     /// When <paramref name="isPrimary"/> is true, any existing primary link on the entity is cleared first.
     /// </summary>

@@ -76,7 +76,7 @@ public class ContactCreateHandler(
             ContactId = contactId,
             RelatedEntityType = ApplicantEntityType,
             RelatedEntityId = innerData.ApplicantId,
-            Role = innerData.Role,
+            Role = innerData.Role ?? "General",
             IsPrimary = innerData.IsPrimary,
             IsActive = true
         };

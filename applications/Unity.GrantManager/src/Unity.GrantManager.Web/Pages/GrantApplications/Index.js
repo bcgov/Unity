@@ -415,6 +415,14 @@ $(function () {
             dt,
             defaultVisibleColumns,
             listColumns,
+            savedColumnNameAliases: {
+                contact2FullName: 'contact2Name',
+                signingAuthorityFullName: 'contact2Name',
+                signingAuthorityTitle: 'contact2Title',
+                signingAuthorityEmail: 'contact2Email',
+                signingAuthorityBusinessPhone: 'contact2BusinessPhone',
+                signingAuthorityCellPhone: 'contact2CellPhone'
+            },
             columnSelectButtonText: '<i class="fa-solid fa-list-check" aria-hidden="true"></i> Columns',
             maxRowsPerPage: 10,
             defaultSortColumn: {
@@ -646,17 +654,19 @@ $(function () {
             getApproxNumberOfEmployeesColumn(columnIndex++),
             getDueDiligenceStatusColumn(columnIndex++),
             getDeclineRationaleColumn(columnIndex++),
-            getContactFullNameColumn(columnIndex++),
+            getContactNameColumn(columnIndex++),
             getContactTitleColumn(columnIndex++),
             getContactEmailColumn(columnIndex++),
             getContactBusinessPhoneColumn(columnIndex++),
             getContactCellPhoneColumn(columnIndex++),
+            getContactTypeColumn(columnIndex++),
             getSectorSubSectorIndustryDescColumn(columnIndex++),
-            getSigningAuthorityFullNameColumn(columnIndex++),
-            getSigningAuthorityTitleColumn(columnIndex++),
-            getSigningAuthorityEmailColumn(columnIndex++),
-            getSigningAuthorityBusinessPhoneColumn(columnIndex++),
-            getSigningAuthorityCellPhoneColumn(columnIndex++),
+            getContact2NameColumn(columnIndex++),
+            getContact2TitleColumn(columnIndex++),
+            getContact2EmailColumn(columnIndex++),
+            getContact2BusinessPhoneColumn(columnIndex++),
+            getContact2CellPhoneColumn(columnIndex++),
+            getContact2TypeColumn(columnIndex++),            
             getPlaceColumn(columnIndex++),
             getRiskRankingColumn(columnIndex++),
             getNotesColumn(columnIndex++),
@@ -1431,11 +1441,25 @@ $(function () {
         }
     }
 
-    function getContactFullNameColumn(columnIndex) {
+    function getContactTypeColumn(columnIndex) {
+        return {
+            title: 'Contact Type',
+            name: 'contactType',
+            data: 'contactType',
+            className: 'data-table-header',
+            refreshData: true,
+            render: function (data) {
+                return data ?? '';
+            },
+            index: columnIndex
+        }
+    }
+
+    function getContactNameColumn(columnIndex) {
         return {
             title: 'Contact Full Name',
-            name: 'contactFullName',
-            data: 'contactFullName',
+            name: 'contactName',
+            data: 'contactName',
             className: 'data-table-header',
             refreshData: true,
             render: function (data) {
@@ -1510,11 +1534,25 @@ $(function () {
         }
     }
 
-    function getSigningAuthorityFullNameColumn(columnIndex) {
+    function getContact2TypeColumn(columnIndex) {
         return {
-            title: 'Signing Authority Full Name',
-            name: 'signingAuthorityFullName',
-            data: 'signingAuthorityFullName',
+            title: 'Contact 2 Type',
+            name: 'contact2Type',
+            data: 'contact2Type',
+            className: 'data-table-header',
+            refreshData: true,
+            render: function (data) {
+                return data ?? '';
+            },
+            index: columnIndex
+        }
+    }
+
+    function getContact2NameColumn(columnIndex) {
+        return {
+            title: 'Contact 2 Name',
+            name: 'contact2Name',
+            data: 'contact2Name',
             className: 'data-table-header',
             render: function (data) {
                 return data ?? '';
@@ -1522,11 +1560,11 @@ $(function () {
             index: columnIndex
         }
     }
-    function getSigningAuthorityTitleColumn(columnIndex) {
+    function getContact2TitleColumn(columnIndex) {
         return {
-            title: 'Signing Authority Title',
-            name: 'signingAuthorityTitle',
-            data: 'signingAuthorityTitle',
+            title: 'Contact 2 Title',
+            name: 'contact2Title',
+            data: 'contact2Title',
             className: 'data-table-header',
             render: function (data) {
                 return data ?? '';
@@ -1534,11 +1572,11 @@ $(function () {
             index: columnIndex
         }
     }
-    function getSigningAuthorityEmailColumn(columnIndex) {
+    function getContact2EmailColumn(columnIndex) {
         return {
-            title: 'Signing Authority Email',
-            name: 'signingAuthorityEmail',
-            data: 'signingAuthorityEmail',
+            title: 'Contact 2 Email',
+            name: 'contact2Email',
+            data: 'contact2Email',
             className: 'data-table-header',
             render: function (data) {
                 return data ?? '';
@@ -1546,11 +1584,11 @@ $(function () {
             index: columnIndex
         }
     }
-    function getSigningAuthorityBusinessPhoneColumn(columnIndex) {
+    function getContact2BusinessPhoneColumn(columnIndex) {
         return {
-            title: 'Signing Authority Business Phone',
-            name: 'signingAuthorityBusinessPhone',
-            data: 'signingAuthorityBusinessPhone',
+            title: 'Contact 2 Business Phone',
+            name: 'contact2BusinessPhone',
+            data: 'contact2BusinessPhone',
             className: 'data-table-header',
             render: function (data) {
                 return data ?? '';
@@ -1558,11 +1596,11 @@ $(function () {
             index: columnIndex
         }
     }
-    function getSigningAuthorityCellPhoneColumn(columnIndex) {
+    function getContact2CellPhoneColumn(columnIndex) {
         return {
-            title: 'Signing Authority Cell Phone',
-            name: 'signingAuthorityCellPhone',
-            data: 'signingAuthorityCellPhone',
+            title: 'Contact 2 Cell Phone',
+            name: 'contact2CellPhone',
+            data: 'contact2CellPhone',
             className: 'data-table-header',
             render: function (data) {
                 return data ?? '';

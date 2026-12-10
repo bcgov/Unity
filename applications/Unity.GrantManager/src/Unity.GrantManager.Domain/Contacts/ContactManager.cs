@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 
 namespace Unity.GrantManager.Contacts;
@@ -15,6 +16,28 @@ public class ContactManager(
     IContactRepository contactRepository,
     IContactLinkRepository contactLinkRepository) : DomainService, IContactManager
 {
+    /// <inheritdoc />
+    public virtual async Task CreatePrimaryIfMissingAsync(
+        string entityType,
+        Guid entityId,
+        ContactInput input,
+        string? role)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(entityType);
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (await contactLinkRepository.AnyAsync(l =>
+            l.RelatedEntityType == entityType
+            && l.RelatedEntityId == entityId
+            && l.IsActive
+            && l.IsPrimary))
+        {
+            return;
+        }
+
+        await CreateAsync(entityType, entityId, input, role, isPrimary: true);
+    }
+
     /// <inheritdoc />
     public virtual async Task<(Contact Contact, ContactLink Link)> CreateAsync(
         string entityType,

@@ -21,7 +21,7 @@ namespace Unity.GrantManager.Web.Pages.ApplicationContact
         [DisplayName("ApplicationContact:FullName")]
         [StringLength(100)]
         [Required]
-        public string ContactFullName { get; set; } = string.Empty;
+        public string ContactName { get; set; } = string.Empty;
 
         [DisplayName("ApplicationContact:Title")]
         [StringLength(50)]

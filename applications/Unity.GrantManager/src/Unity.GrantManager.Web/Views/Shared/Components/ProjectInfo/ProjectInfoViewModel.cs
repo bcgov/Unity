@@ -111,9 +111,9 @@ public class ProjectInfoViewModel : PageModel
         [SelectItems(nameof(CommunityList))]
         public string? Community { get; set; }
 
-        [Display(Name = "ProjectInfoView:ProjectInfo.ContactFullName")]
+        [Display(Name = "ProjectInfoView:ProjectInfo.ContactName")]
         [MaxLength(600, ErrorMessage = "Must be a maximum of 600 characters")]
-        public string? ContactFullName { get; set; }
+        public string? ContactName { get; set; }
 
         [Display(Name = "ProjectInfoView:ProjectInfo.ContactTitle")]
         public string? ContactTitle { get; set; }

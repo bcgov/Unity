@@ -2,6 +2,7 @@
 using Volo.Abp.AspNetCore.Mvc.UI.Widgets;
 using Volo.Abp.AspNetCore.Mvc;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
@@ -27,7 +28,12 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.ApplicationContactsWidg
 
         public async Task<IViewComponentResult> InvokeAsync(Guid applicationId)
         {
-            List<ApplicationContactDto> applicationContacts = await _applicationContactService.GetListByApplicationAsync(applicationId);
+            var allContacts = await _applicationContactService.GetListByApplicationAsync(applicationId);
+            // Contact Information and Signing Authority are edited in their own sections
+            List<ApplicationContactDto> applicationContacts = allContacts
+                .Where(c => c.ContactType == ApplicationContactOptionList.AdditionalContact
+                         || c.ContactType == ApplicationContactOptionList.AdditionalContact2)
+                .ToList();
             ApplicationContactsWidgetViewModel model = new() {
                 ApplicationContacts = applicationContacts,
                 ApplicationId = applicationId

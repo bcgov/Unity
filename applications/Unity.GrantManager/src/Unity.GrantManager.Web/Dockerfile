@@ -72,6 +72,10 @@ COPY ["/src/Unity.GrantManager.Web/certs/cas.crt", "/usr/local/share/ca-certific
 COPY ["/src/Unity.GrantManager.Web/certs/sslcomroot.crt", "/usr/local/share/ca-certificates/sslcomroot.crt"]
 COPY ["/src/Unity.GrantManager.Web/certs/ssoroot.crt", "/usr/local/share/ca-certificates/ssoroot.crt"]
 
+# AB#35277 Operation Zurich: BC Gov CA moves to SwissSign (Sectigo-chain certs revoked 2027-01-10)
+COPY ["/src/Unity.GrantManager.Web/certs/swisssign-tls-root-2022-1.crt", "/usr/local/share/ca-certificates/swisssign-tls-root-2022-1.crt"]
+COPY ["/src/Unity.GrantManager.Web/certs/swisssign-tls-ov-ica-2026-1.crt", "/usr/local/share/ca-certificates/swisssign-tls-ov-ica-2026-1.crt"]
+
 RUN mkdir -p /.aspnet && \
     mkdir -p /.dotnet && \
     mkdir -p /app/logs && \
@@ -87,6 +91,8 @@ RUN mkdir -p /.aspnet && \
     chmod 644 /usr/local/share/ca-certificates/casroot.crt && \
     chmod 644 /usr/local/share/ca-certificates/sslcomroot.crt && \
     chmod 644 /usr/local/share/ca-certificates/ssoroot.crt && \
+    chmod 644 /usr/local/share/ca-certificates/swisssign-tls-root-2022-1.crt && \
+    chmod 644 /usr/local/share/ca-certificates/swisssign-tls-ov-ica-2026-1.crt && \
     update-ca-certificates && \
     apt-get update && \
     apt-get install -y --no-install-recommends \

@@ -1,5 +1,7 @@
-# Environment Files
-*.env
+# Unity AI Reporting. Paths below are relative to applications/Unity.AI/.
+# The repo-root .gitignore already covers node_modules/, *.env, .vs/, .vscode/, .DS_Store and *~.
+
+# Environment files (.env.example stays tracked)
 .env.*
 !.env.example
 
@@ -7,50 +9,32 @@
 venv/
 .venv/
 env/
-ENV/
-*.pyc
-*.pyo
-*.pyd
 __pycache__/
-*.so
-.Python
+*.py[cod]
 *.egg-info/
 .pytest_cache/
-.coverage
-.tox/
-.cache
 .mypy_cache/
-.dmypy.json
-dmypy.json
-instance/
-.webassets-cache
+.coverage
+.cache
 
 # Unity AI specific
 chroma_db/
 embedded_schema/
 tenant_config.local.json
-# Eval run artifacts — timestamped per run and may embed generated SQL over
+# Eval run artifacts: timestamped per run and may embed generated SQL over
 # tenant data; copy a run out deliberately if it's worth keeping.
-applications/Unity.AI.Reporting.Backend/eval/results/
+Unity.AI.Reporting.Backend/eval/results/
 
-# Node.js / Angular
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# Angular
 dist/
 .angular/
 coverage/
 *.tsbuildinfo
 .eslintcache
 
-# Docker
+# Docker (local overrides; the .example stays tracked)
 docker-compose.override.yml
 docker-compose.*.override.yml
-
-# Claude Code
-.claude/
-CLAUDE.md
 
 # SonarQube & SonarLint
 .sonarlint/
@@ -58,38 +42,18 @@ CLAUDE.md
 .scannerwork/
 
 # Editors / IDEs
-.vscode/*
-.vs/
 .idea/
 .history/
 *.swp
 *.swo
-*~
-.project
-.classpath
-.settings/
-
-# SSL Certificate files
-*.cer
-*.pem
-*.crt
-*.key
-*.pfx
-*.p12
 
 # OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
+ehthumbs.db
+._*
 
 # Logs & runtime data
 logs/
 *.log
-pids
 *.pid
-*.seed
 *.pid.lock
