@@ -63,6 +63,7 @@ public class EditModalModel : IdentityPageModel
                 .Concat(currentRoles)
                 .GroupBy(role => role.Id)
                 .Select(group => group.First())
+                .OrderBy(role => role.Name)
                 .ToList();
 
             Roles = ObjectMapper.Map<IReadOnlyList<IdentityRoleDto>, AssignedRoleViewModel[]>(combinedRoles);
