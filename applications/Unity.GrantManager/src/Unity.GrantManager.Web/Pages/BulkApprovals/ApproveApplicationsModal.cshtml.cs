@@ -94,8 +94,7 @@ public class ApproveApplicationsModalModel(IBulkApprovalsAppService bulkApproval
                 BulkApplicationApprovals.Add(bulkApproval);
             }
 
-            // A zero approved amount (after defaulting) blocks submit until the user enters a valid amount
-            Invalid = applications.Exists(s => !s.IsValid || s.ApprovedAmount <= 0m) || MaxBatchCountExceeded;
+            Invalid = applications.Exists(s => !s.IsValid) || MaxBatchCountExceeded;
             ApplicationsCount = applications.Count;
 
             Logger.LogInformation("Successfully loaded bulk approval modal for {Count} applications", selectedApplicationIds.Count);
