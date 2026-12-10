@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Unity.GrantManager.Contacts;
 using Unity.GrantManager.GrantsPortal.Handlers;
 using Unity.GrantManager.GrantsPortal.Messages;
+using Unity.GrantManager.GrantsPortal.Notifications;
 using Volo.Abp.Domain.Entities;
 using Xunit;
 
@@ -20,6 +21,7 @@ public class ContactEditHandlerTests
     private readonly IContactRepository _contactRepository;
     private readonly IContactLinkRepository _contactLinkRepository;
     private readonly ContactEditHandler _handler;
+    private readonly IApplicantUpdateNotificationService _notifications = Substitute.For<IApplicantUpdateNotificationService>();
 
     public ContactEditHandlerTests()
     {
@@ -35,6 +37,7 @@ public class ContactEditHandlerTests
         _handler = new ContactEditHandler(
             _contactRepository,
             _contactLinkRepository,
+            _notifications,
             NullLogger<ContactEditHandler>.Instance);
     }
 
@@ -73,6 +76,46 @@ public class ContactEditHandlerTests
     }
 
     #region Happy path
+
+    [Fact]
+    public async Task ShouldNotifyOnlyChangedContactAndLinkFields()
+    {
+        var contactId = Guid.NewGuid();
+        var applicantId = Guid.NewGuid();
+        var contact = WithId(new Contact { Name = "Jane", Email = "old@example.test", Title = "Manager" }, contactId);
+        var link = new ContactLink
+        {
+            ContactId = contactId, RelatedEntityId = applicantId, RelatedEntityType = "Applicant",
+            IsActive = true, IsPrimary = true, Role = "Old role"
+        };
+        _contactRepository.GetAsync(contactId, Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(contact);
+        _contactLinkRepository.GetListAsync(Arg.Any<Expression<Func<ContactLink, bool>>>(),
+            Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns([link]);
+        var payload = CreatePayload(contactId, JObject.FromObject(new
+        {
+            applicantId, name = "Jane", email = "new@example.test", role = "New role", isPrimary = false
+        }));
+        ApplicantUpdateDetails? details = null;
+        _notifications.When(service => service.QueueAsync(applicantId, Arg.Any<ApplicantUpdateDetails>()))
+            .Do(call => details = call.Arg<ApplicantUpdateDetails>());
+
+        await _handler.HandleAsync(payload);
+
+        details.ShouldNotBeNull();
+        details.IsComparison.ShouldBeTrue();
+        details.Fields.ShouldBe(new ApplicantUpdateField[]
+        {
+            new("Title", null, "Manager"),
+            new("Role", "New role", "Old role"),
+            new("Email address", "new@example.test", "old@example.test"),
+            new("Primary contact", "No", "Yes")
+        });
+
+        _notifications.ClearReceivedCalls();
+        await _handler.HandleAsync(payload);
+        await _notifications.Received(1).QueueAsync(applicantId,
+            Arg.Is<ApplicantUpdateDetails>(change => change.Fields.Count == 0));
+    }
 
     [Fact]
     public async Task HandleAsync_ShouldUpdateContactFields()
