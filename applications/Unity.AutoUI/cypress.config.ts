@@ -22,32 +22,26 @@ function loadLocalEnvironmentConfig(requestedEnvironment?: string): {
     environmentSource = "default";
   }
 
-  // Per-env file (cypress/config/<env>.json) takes precedence so existing
-  // local setups keep working.
+  // The combined file takes precedence; per-environment files are a fallback.
+  const combinedFile = path.resolve("cypress", "config", "unity-cypress-config.json");
+  if (fs.existsSync(combinedFile)) {
+    const combinedConfig = JSON.parse(fs.readFileSync(combinedFile, "utf-8")) as Record<string, unknown>;
+    const key = `CYPRESS_CONFIG_${environmentName.toUpperCase()}`;
+    let entry = combinedConfig[key];
+    if (typeof entry === "string") {
+      // Matches the workflow's jq `fromjson` handling of string-encoded values.
+      entry = JSON.parse(entry);
+    }
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error(`Missing or invalid ${key} in ${combinedFile}`);
+    }
+    return { environmentName, environmentSource, environmentConfig: entry as Record<string, unknown> };
+  }
+
   const perEnvConfig = readJsonFile(
     path.resolve("cypress", "config", `${environmentName}.json`),
   );
-  if (perEnvConfig) {
-    return { environmentName, environmentSource, environmentConfig: perEnvConfig };
-  }
-
-  // Fallback: the combined file, same shape as the UNITY_CYPRESS_CONFIG CI
-  // secret — one CYPRESS_CONFIG_<ENV> key per environment.
-  const combinedConfig = readJsonFile(
-    path.resolve("cypress", "config", "unity-cypress-config.json"),
-  );
-  let entry: unknown =
-    combinedConfig?.[`CYPRESS_CONFIG_${environmentName.toUpperCase()}`];
-  if (typeof entry === "string") {
-    // Matches the workflow's jq `fromjson` handling of string-encoded values.
-    entry = JSON.parse(entry);
-  }
-
-  return {
-    environmentName,
-    environmentSource,
-    environmentConfig: (entry as Record<string, unknown> | undefined) ?? {},
-  };
+  return { environmentName, environmentSource, environmentConfig: perEnvConfig ?? {} };
 }
 
 function readJsonFile(filePath: string): Record<string, unknown> | null {
