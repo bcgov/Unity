@@ -1386,8 +1386,13 @@ $(function () {
                 let keys = Object.keys(existingMapping);
                 let unmappedProperties = [];
                 for (let key of keys) {
-                    let intakeProperty = key;
-                    let chefsMappingProperty = existingMapping[intakeProperty];
+                    const isOldContact2Name = key === 'Contact2FullName' || key === 'SigningAuthorityFullName';
+                    if (isOldContact2Name && (Object.hasOwn(existingMapping, 'Contact2Name') ||
+                        (key === 'SigningAuthorityFullName' && Object.hasOwn(existingMapping, 'Contact2FullName')))) {
+                        continue;
+                    }
+                    let intakeProperty = isOldContact2Name ? 'Contact2Name' : key;
+                    let chefsMappingProperty = existingMapping[key];
                     let intakeMappingCard = document.getElementById("unity_" + intakeProperty);
                     let chefsMappingDiv = document.getElementById(chefsMappingProperty);
                     if (chefsMappingDiv != null && intakeMappingCard != null) {

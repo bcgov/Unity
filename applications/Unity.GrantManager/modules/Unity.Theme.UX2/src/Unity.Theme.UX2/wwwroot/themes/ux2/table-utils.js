@@ -193,6 +193,7 @@ if ($.fn.dataTable !== undefined && $.fn.dataTable.Api) {
  * @param {Function} [options.onStateSaveParams] - Hook for additional state save parameters
  * @param {Function} [options.onStateLoadParams] - Hook for additional state load parameters
  * @param {Function} [options.onStateLoaded] - Hook called after state is loaded
+ * @param {Object} [options.savedColumnNameAliases] - Previous column names mapped to current names
  * @param {boolean} [options.persistSearchState=true] - Persist global, external, and column search values
  * @param {boolean} [options.fixedHeaders=false] - Enable fixed header with dynamically sized scrollable body
  * @returns {DataTable} Initialized DataTable API instance
@@ -231,6 +232,7 @@ function initializeDataTable(options) {
         onStateSaveParams, //External hooks for save/load/loaded
         onStateLoadParams,
         onStateLoaded,
+        savedColumnNameAliases = {},
         persistSearchState = true,
         fixedHeaders = false,
         lengthMenu = [25, 50, 75, 100, -1],
@@ -374,6 +376,12 @@ function initializeDataTable(options) {
                 const savedColumnsByName = new Map(
                     data.columns.map(function (col) { return [col.name, col]; })
                 );
+                Object.entries(savedColumnNameAliases).forEach(function ([previousName, currentName]) {
+                    const saved = savedColumnsByName.get(previousName);
+                    if (saved && !savedColumnsByName.has(currentName)) {
+                        savedColumnsByName.set(currentName, { ...saved, name: currentName });
+                    }
+                });
                 data.columns = settings.aoColumns.map(function (col) {
                     const saved = savedColumnsByName.get(col.name);
                     if (saved) return saved;
@@ -382,6 +390,16 @@ function initializeDataTable(options) {
                         visible: col.bVisible,
                         search: { search: '', smart: true, regex: false, caseInsensitive: true, return: false }
                     };
+                });
+            }
+
+            if (Array.isArray(data?.order)) {
+                data.order = data.order.map(function (order) {
+                    if (Array.isArray(order) && typeof order[0] === 'string' &&
+                        Object.hasOwn(savedColumnNameAliases, order[0])) {
+                        return [savedColumnNameAliases[order[0]], ...order.slice(1)];
+                    }
+                    return order;
                 });
             }
 
@@ -976,6 +994,33 @@ $(document).keydown(function (e) {
         e.preventDefault();
         return false;
     }
+});
+
+/**
+ * Adds a Cancel button to every DataTables StateRestore ("Save View") pop-up:
+ * Create View, Rename View, Delete View and Delete All Views.
+ * The library only offers the small "x" in the corner, so Cancel closes the
+ * modal the same way: by clicking the background overlay, which the library
+ * listens to (Escape does the same).
+ * @listens document#dtsr-modal-inserted
+ */
+$(document).on('dtsr-modal-inserted', function () {
+    const cancelText =
+        globalThis.abp?.localization?.localize?.('Cancel', 'AbpUi') ?? 'Cancel';
+
+    $('div.dtsr-confirmation div.dtsr-confirmation-buttons, div.dtsr-creation div.dtsr-modal-foot').each(function () {
+        const buttonRow = $(this);
+        if (buttonRow.children('.dtsr-cancel-button').length > 0) {
+            return;
+        }
+
+        $('<button type="button" class="dtsr-cancel-button btn btn-secondary ms-2"></button>')
+            .text(cancelText)
+            .on('click', function () {
+                $('div.dtsr-background').trigger('click');
+            })
+            .appendTo(buttonRow);
+    });
 });
 
 /**

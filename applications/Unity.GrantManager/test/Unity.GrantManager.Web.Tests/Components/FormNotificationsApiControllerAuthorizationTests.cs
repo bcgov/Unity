@@ -5,8 +5,14 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Unity.GrantManager.Applications;
+using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Web.Controllers;
+using Unity.Notifications.Emails;
 using Unity.Notifications.Permissions;
+using Unity.Notifications.Templates;
+using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Features;
 using Xunit;
 
 namespace Unity.GrantManager.Components;
@@ -66,5 +72,34 @@ public class FormNotificationsApiControllerAuthorizationTests
         result.Result.ShouldBeOfType<Microsoft.AspNetCore.Mvc.OkObjectResult>();
         await service.DidNotReceiveWithAnyArgs().GetListAsync(default!);
         await service.Received(1).GetTemplateReferencesAsync(templateId);
+    }
+
+    [Theory]
+    [InlineData("Contact2")]
+    [InlineData("SigningAuthority")]
+    public async Task Should_Resolve_Current_And_Legacy_Contact2_Recipients(string recipient)
+    {
+        var templateId = Guid.NewGuid();
+        var applicationId = Guid.NewGuid();
+        var templates = Substitute.For<ITemplateService>();
+        templates.GetTemplateById(templateId).Returns(new EmailTemplate(templateId, "Test", "", "", "", "", "")
+        {
+            RecipientCategory = "External",
+            RecipientIdentifier = recipient
+        });
+        var applications = Substitute.For<IGrantApplicationAppService>();
+        applications.GetAsync(applicationId).Returns(new GrantApplicationDto { Contact2Email = "contact2@example.invalid" });
+        var permissions = Substitute.For<IPermissionChecker>();
+        permissions.IsGrantedAsync(Arg.Any<string>()).Returns(true);
+        var features = Substitute.For<IFeatureChecker>();
+        features.IsEnabledAsync("Unity.Notifications").Returns(true);
+        var access = new EmailComposerAccessChecker(null!, null!, null!,
+            Substitute.For<IApplicationRepository>(), permissions, features, null!, null!);
+        var controller = new FormNotificationsApiController(
+            null!, null!, templates, null!, null!, null!, null!, null!, applications, null!, null!, access);
+
+        var result = (await controller.GetResolvedTemplateRecipients(templateId, applicationId))
+            .Result.ShouldBeOfType<Microsoft.AspNetCore.Mvc.OkObjectResult>();
+        result.Value.ShouldBeOfType<ResolvedRecipientsDto>().EmailTo.ShouldBe("contact2@example.invalid");
     }
 }

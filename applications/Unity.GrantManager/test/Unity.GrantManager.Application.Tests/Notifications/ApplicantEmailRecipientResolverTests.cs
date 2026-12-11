@@ -19,24 +19,24 @@ public class ApplicantEmailRecipientResolverTests
     }
 
     [Theory]
-    [InlineData("SigningAuthority")]
-    [InlineData("SIGNING_AUTHORITY")]
-    [InlineData("ADDITIONAL_SIGNING_AUTHORITY")]
+    [InlineData("Contact2")]
+    [InlineData("CONTACT2")]
+    [InlineData("ADDITIONAL_CONTACT2")]
     [InlineData("Additional Signing Authority")]
-    public void Should_ResolveSigningAuthorityRoleVariants(string role)
+    public void Should_ResolveContact2RoleVariants(string role)
     {
         var contacts = new[]
         {
             new ContactInfoItemDto { Email = "signer@example.test", Role = role },
             new ContactInfoItemDto { Email = "other@example.test", Role = "General" }
         };
-        ApplicantEmailRecipientResolver.Resolve("SigningAuthority", contacts).ShouldBe("signer@example.test");
+        ApplicantEmailRecipientResolver.Resolve("Contact2", contacts).ShouldBe("signer@example.test");
     }
 
     [Theory]
     [InlineData("ADDITIONAL_CONTACT")]
     [InlineData("Additional Contact")]
-    [InlineData("ADDITIONAL_SIGNING_AUTHORITY")]
+    [InlineData("ADDITIONAL_CONTACT2")]
     [InlineData("Additional Signing Authority")]
     public void Should_ResolveAdditionalContactRoleVariants(string role)
     {
@@ -66,18 +66,18 @@ public class ApplicantEmailRecipientResolverTests
     {
         var contacts = new[]
         {
-            new ContactInfoItemDto { IsPrimary = true, Email = " signer@example.test ", Role = "SigningAuthority" },
+            new ContactInfoItemDto { IsPrimary = true, Email = " signer@example.test ", Role = "Contact2" },
             new ContactInfoItemDto { Email = "SIGNER@example.test", Role = "Additional Signing Authority" },
-            new ContactInfoItemDto { Email = "second@example.test", Role = "SigningAuthority" }
+            new ContactInfoItemDto { Email = "second@example.test", Role = "Contact2" }
         };
-        ApplicantEmailRecipientResolver.Resolve("ApplicationContact,SigningAuthority,signer@example.test", contacts)
+        ApplicantEmailRecipientResolver.Resolve("ApplicationContact,Contact2,signer@example.test", contacts)
             .ShouldBe("signer@example.test; second@example.test");
     }
 
     [Fact]
     public void Should_LeaveUnresolvedRecipientsBlank()
     {
-        ApplicantEmailRecipientResolver.Resolve("ApplicationContact,SigningAuthority", Array.Empty<ContactInfoItemDto>()).ShouldBeEmpty();
+        ApplicantEmailRecipientResolver.Resolve("ApplicationContact,Contact2", Array.Empty<ContactInfoItemDto>()).ShouldBeEmpty();
         ApplicantEmailRecipientResolver.Resolve("ApplicationContact", [new ContactInfoItemDto { IsPrimary = true, Email = "invalid" }]).ShouldBeEmpty();
     }
 }

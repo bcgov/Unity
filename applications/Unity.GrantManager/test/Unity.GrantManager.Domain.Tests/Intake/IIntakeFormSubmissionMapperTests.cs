@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.IO;
 using System;
 using Xunit;
@@ -40,6 +41,25 @@ namespace Unity.GrantManager.Intake
             dynamic? formSubmission = LoadTestData(filename);
             Dictionary<Guid, string> dictionary = _intakeFormSubmissionMapper.ExtractSubmissionFiles(formSubmission);
             dictionary.Count.ShouldBe(expectedCount);
+        }
+
+        [Theory]
+        [InlineData("""{"Contact2Name":"s4_Contact1NameHidden"}""", "current")]
+        [InlineData("""{"Contact2FullName":"oldField"}""", "old")]
+        [InlineData("""{"SigningAuthorityFullName":"signingField"}""", "signing")]
+        [InlineData("""{"SigningAuthorityFullName":"signingField","Contact2FullName":"oldField","Contact2Name":"s4_Contact1NameHidden"}""", "current")]
+        [InlineData("""{"SigningAuthorityFullName":"signingField","Contact2FullName":"oldField"}""", "old")]
+        public void MapFormSubmissionFields_UsesContactTwoNameWithLegacyPrecedence(string mapping, string expected)
+        {
+            dynamic submission = JObject.Parse("""
+                {"submission":{"submission":{"data":{
+                  "s4_Contact1NameHidden":"current","oldField":"old","signingField":"signing"
+                }}}}
+                """);
+
+            IntakeMapping result = _intakeFormSubmissionMapper.MapFormSubmissionFields(new ApplicationForm(), submission, mapping);
+
+            result.Contact2Name.ShouldBe(expected);
         }
     }
 }

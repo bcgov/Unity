@@ -3,7 +3,6 @@ using Shouldly;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Unity.GrantManager.ApplicantProfile;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.Contacts;
 using Unity.GrantManager.GrantApplications;
@@ -20,7 +19,6 @@ namespace Unity.GrantManager.ApplicantProfile
         private readonly IContactLinkRepository _contactLinkRepository;
         private readonly IRepository<ApplicationFormSubmission, Guid> _submissionRepository;
         private readonly IRepository<ApplicationContact, Guid> _applicationContactRepository;
-        private readonly IRepository<ApplicantAgent, Guid> _applicantAgentRepository;
         private readonly IRepository<Application, Guid> _applicationRepository;
         private readonly ApplicantContactQueryService _service;
 
@@ -30,7 +28,6 @@ namespace Unity.GrantManager.ApplicantProfile
             _contactLinkRepository = Substitute.For<IContactLinkRepository>();
             _submissionRepository = Substitute.For<IRepository<ApplicationFormSubmission, Guid>>();
             _applicationContactRepository = Substitute.For<IRepository<ApplicationContact, Guid>>();
-            _applicantAgentRepository = Substitute.For<IRepository<ApplicantAgent, Guid>>();
             _applicationRepository = Substitute.For<IRepository<Application, Guid>>();
 
             _service = new ApplicantContactQueryService(
@@ -38,7 +35,6 @@ namespace Unity.GrantManager.ApplicantProfile
                 _contactLinkRepository,
                 _submissionRepository,
                 _applicationContactRepository,
-                _applicantAgentRepository,
                 _applicationRepository);
         }
 
@@ -53,7 +49,6 @@ namespace Unity.GrantManager.ApplicantProfile
             _contactRepository.GetQueryableAsync().Returns(Array.Empty<Contact>().AsAsyncQueryable());
             _contactLinkRepository.GetQueryableAsync().Returns(Array.Empty<ContactLink>().AsAsyncQueryable());
             _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
-            _applicantAgentRepository.GetQueryableAsync().Returns(Array.Empty<ApplicantAgent>().AsAsyncQueryable());
             _applicationRepository.GetQueryableAsync().Returns(Array.Empty<Application>().AsAsyncQueryable());
         }
 
@@ -85,7 +80,7 @@ namespace Unity.GrantManager.ApplicantProfile
         }
 
         [Fact]
-        public async Task GetByApplicantIdAsync_ShouldAggregateAllThreeSources()
+        public async Task GetByApplicantIdAsync_ShouldIncludeBothNumberedContactsWithoutApplicantAgents()
         {
             // Arrange
             var applicantId = Guid.NewGuid();
@@ -106,33 +101,145 @@ namespace Unity.GrantManager.ApplicantProfile
             var appContact = WithId(new ApplicationContact
             {
                 ApplicationId = applicationId,
-                ContactType = "Primary",
-                ContactFullName = "App Contact",
+                ContactType = ApplicationContactOptionList.AdditionalContact,
+                ContactName = "App Contact",
                 CreationTime = new DateTime(2024, 2, 1)
             }, Guid.NewGuid());
-            var agent = WithId(new ApplicantAgent
+            var contactInfo = WithId(new ApplicationContact
             {
-                ApplicantId = applicantId,
                 ApplicationId = applicationId,
-                Name = "Agent",
-                RoleForApplicant = "Agent",
+                ContactType = ApplicationContactOptionList.ContactInformation,
+                ContactName = "Agent",
                 CreationTime = new DateTime(2024, 3, 1)
+            }, Guid.NewGuid());
+            var contact2 = WithId(new ApplicationContact
+            {
+                ApplicationId = applicationId,
+                ContactType = ApplicationContactOptionList.Contact2,
+                ContactName = "Contact 2"
             }, Guid.NewGuid());
 
             _contactRepository.GetQueryableAsync().Returns(new[] { contact }.AsAsyncQueryable());
             _contactLinkRepository.GetQueryableAsync().Returns(new[] { link }.AsAsyncQueryable());
-            _applicationContactRepository.GetQueryableAsync().Returns(new[] { appContact }.AsAsyncQueryable());
-            _applicantAgentRepository.GetQueryableAsync().Returns(new[] { agent }.AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(new[] { appContact, contactInfo, contact2 }.AsAsyncQueryable());
             _applicationRepository.GetQueryableAsync().Returns(new[] { application }.AsAsyncQueryable());
 
             // Act
             var result = await _service.GetByApplicantIdAsync(applicantId);
 
             // Assert
-            result.Contacts.Count.ShouldBe(3);
+            result.Contacts.Count.ShouldBe(4);
             result.Contacts.ShouldContain(c => c.ContactType == "Applicant" && c.IsEditable);
             result.Contacts.ShouldContain(c => c.ContactType == "Application" && !c.IsEditable && c.ReferenceNo == "APP-001");
-            result.Contacts.ShouldContain(c => c.ContactType == "ApplicantAgent" && !c.IsEditable && c.ReferenceNo == "APP-001");
+            result.Contacts.ShouldNotContain(c => c.ContactType == "ApplicantAgent");
+            result.Contacts.ShouldContain(c => c.Name == "Agent" && c.Role == "Contact #1");
+            result.Contacts.ShouldContain(c => c.Name == "Contact 2" && c.Role == "Contact #2");
+        }
+
+        [Theory]
+        [InlineData("Executive")]
+        [InlineData("SigningAuthority")]
+        [InlineData("Primary")]
+        public async Task GetByApplicantIdAsync_ShouldUseLinkedRoleForContactTwo(string role)
+        {
+            var applicantId = Guid.NewGuid();
+            var applicationId = Guid.NewGuid();
+            var contactId = Guid.NewGuid();
+            var linkedContact = WithId(new Contact
+            {
+                Name = "Signing Contact",
+                Title = "Director",
+                Email = "signing@example.com",
+                MobilePhoneNumber = "555-0101",
+                WorkPhoneNumber = "555-0102"
+            }, contactId);
+            var link = new ContactLink
+            {
+                ContactId = contactId,
+                RelatedEntityType = "Applicant",
+                RelatedEntityId = applicantId,
+                Role = role,
+                IsActive = true
+            };
+            var application = WithId(new Application { ApplicantId = applicantId, ReferenceNo = "APP-002" }, applicationId);
+            var contact2 = WithId(new ApplicationContact
+            {
+                ApplicationId = applicationId,
+                ContactType = ApplicationContactOptionList.Contact2,
+                ContactName = linkedContact.Name,
+                ContactTitle = linkedContact.Title,
+                ContactEmail = linkedContact.Email,
+                ContactMobilePhone = linkedContact.MobilePhoneNumber,
+                ContactWorkPhone = linkedContact.WorkPhoneNumber,
+                ContactWorkPhoneExtension = "123"
+            }, Guid.NewGuid());
+
+            _contactRepository.GetQueryableAsync().Returns(new[] { linkedContact }.AsAsyncQueryable());
+            _contactLinkRepository.GetQueryableAsync().Returns(new[] { link }.AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(new[] { contact2 }.AsAsyncQueryable());
+            _applicationRepository.GetQueryableAsync().Returns(new[] { application }.AsAsyncQueryable());
+
+            var result = await _service.GetByApplicantIdAsync(applicantId);
+
+            result.Contacts.Count.ShouldBe(1);
+            result.Contacts.Single().ContactId.ShouldBe(contactId);
+            result.Contacts.Single().Role.ShouldBe(role);
+            result.Contacts.Single().WorkPhoneExtension.ShouldBe("123");
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task GetByApplicantIdAsync_ShouldSuppressOnlyTheMatchingLinkedContactInformation(bool matches)
+        {
+            var applicantId = Guid.NewGuid();
+            var applicationId = Guid.NewGuid();
+            var contactId = Guid.NewGuid();
+            var linkedContact = WithId(new Contact
+            {
+                Name = "Contact One",
+                Title = "Coordinator",
+                Email = "contact@example.com",
+                MobilePhoneNumber = "555-0101",
+                WorkPhoneNumber = "555-0102"
+            }, contactId);
+            var link = new ContactLink
+            {
+                ContactId = contactId,
+                RelatedEntityType = "Applicant",
+                RelatedEntityId = applicantId,
+                IsActive = true,
+                IsPrimary = true
+            };
+            var application = WithId(new Application { ApplicantId = applicantId, ReferenceNo = "APP-001" }, applicationId);
+            var numberedContacts = new[]
+            {
+                ApplicationContactOptionList.ContactInformation,
+                ApplicationContactOptionList.Contact2
+            }.Select(type => WithId(new ApplicationContact
+            {
+                ApplicationId = applicationId,
+                ContactType = type,
+                ContactName = linkedContact.Name,
+                ContactTitle = matches ? linkedContact.Title : "Director",
+                ContactEmail = linkedContact.Email,
+                ContactMobilePhone = linkedContact.MobilePhoneNumber,
+                ContactWorkPhone = linkedContact.WorkPhoneNumber
+            }, Guid.NewGuid())).ToArray();
+
+            _contactRepository.GetQueryableAsync().Returns(new[] { linkedContact }.AsAsyncQueryable());
+            _contactLinkRepository.GetQueryableAsync().Returns(new[] { link }.AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(numberedContacts.AsAsyncQueryable());
+            _applicationRepository.GetQueryableAsync().Returns(new[] { application }.AsAsyncQueryable());
+
+            var result = await _service.GetByApplicantIdAsync(applicantId);
+
+            result.Contacts.Count.ShouldBe(matches ? 2 : 3);
+            var primary = result.Contacts.Single(c => c.IsPrimary);
+            primary.ContactId.ShouldBe(contactId);
+            primary.IsPrimaryInferred.ShouldBeFalse();
+            result.Contacts.ShouldContain(c => c.Role == "Contact #2" && c.ReferenceNo == "APP-001");
+            result.Contacts.Count(c => c.Role == "Contact #1").ShouldBe(1);
         }
 
         [Fact]
@@ -154,7 +261,7 @@ namespace Unity.GrantManager.ApplicantProfile
             _contactRepository.GetQueryableAsync().Returns(new[] { contact }.AsAsyncQueryable());
             _contactLinkRepository.GetQueryableAsync().Returns(new[] { link }.AsAsyncQueryable());
             _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
-            _applicantAgentRepository.GetQueryableAsync().Returns(Array.Empty<ApplicantAgent>().AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
             _applicationRepository.GetQueryableAsync().Returns(Array.Empty<Application>().AsAsyncQueryable());
 
             // Act
@@ -184,7 +291,7 @@ namespace Unity.GrantManager.ApplicantProfile
             _contactRepository.GetQueryableAsync().Returns(new[] { contact }.AsAsyncQueryable());
             _contactLinkRepository.GetQueryableAsync().Returns(new[] { link }.AsAsyncQueryable());
             _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
-            _applicantAgentRepository.GetQueryableAsync().Returns(Array.Empty<ApplicantAgent>().AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
             _applicationRepository.GetQueryableAsync().Returns(Array.Empty<Application>().AsAsyncQueryable());
 
             // Act
@@ -216,7 +323,7 @@ namespace Unity.GrantManager.ApplicantProfile
             _contactRepository.GetQueryableAsync().Returns(contacts.AsAsyncQueryable());
             _contactLinkRepository.GetQueryableAsync().Returns(links.AsAsyncQueryable());
             _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
-            _applicantAgentRepository.GetQueryableAsync().Returns(Array.Empty<ApplicantAgent>().AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
             _applicationRepository.GetQueryableAsync().Returns(Array.Empty<Application>().AsAsyncQueryable());
 
             // Act
@@ -249,7 +356,7 @@ namespace Unity.GrantManager.ApplicantProfile
             _contactRepository.GetQueryableAsync().Returns(contacts.AsAsyncQueryable());
             _contactLinkRepository.GetQueryableAsync().Returns(links.AsAsyncQueryable());
             _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
-            _applicantAgentRepository.GetQueryableAsync().Returns(Array.Empty<ApplicantAgent>().AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(Array.Empty<ApplicationContact>().AsAsyncQueryable());
             _applicationRepository.GetQueryableAsync().Returns(Array.Empty<Application>().AsAsyncQueryable());
 
             // Act
@@ -261,7 +368,7 @@ namespace Unity.GrantManager.ApplicantProfile
         }
 
         [Fact]
-        public async Task GetByApplicantIdAsync_ApplicationContactsAndAgents_ShouldBeReadOnly()
+        public async Task GetByApplicantIdAsync_ApplicationContacts_ShouldBeReadOnly()
         {
             // Arrange
             var applicantId = Guid.NewGuid();
@@ -272,20 +379,19 @@ namespace Unity.GrantManager.ApplicantProfile
             {
                 ApplicationId = applicationId,
                 ContactType = "Financial",
-                ContactFullName = "Finance Person"
+                ContactName = "Finance Person"
             }, Guid.NewGuid());
-            var agent = WithId(new ApplicantAgent
+            var contactInfo = WithId(new ApplicationContact
             {
-                ApplicantId = applicantId,
                 ApplicationId = applicationId,
-                Name = "Agent Person",
-                RoleForApplicant = "Executive"
+                ContactType = ApplicationContactOptionList.ContactInformation,
+                ContactName = "Agent Person"
             }, Guid.NewGuid());
 
             _contactRepository.GetQueryableAsync().Returns(Array.Empty<Contact>().AsAsyncQueryable());
             _contactLinkRepository.GetQueryableAsync().Returns(Array.Empty<ContactLink>().AsAsyncQueryable());
             _applicationContactRepository.GetQueryableAsync().Returns(new[] { appContact }.AsAsyncQueryable());
-            _applicantAgentRepository.GetQueryableAsync().Returns(new[] { agent }.AsAsyncQueryable());
+            _applicationContactRepository.GetQueryableAsync().Returns(new[] { appContact, contactInfo }.AsAsyncQueryable());
             _applicationRepository.GetQueryableAsync().Returns(new[] { application }.AsAsyncQueryable());
 
             // Act

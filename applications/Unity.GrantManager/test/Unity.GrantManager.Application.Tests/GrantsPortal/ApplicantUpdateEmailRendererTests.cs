@@ -25,8 +25,23 @@ public class ApplicantUpdateEmailRendererTests
         html.ShouldNotContain("<script>");
         html.ShouldContain("Previous value");
         html.ShouldContain("New value");
-        html.ShouldContain("<td>Active</td><td>Not provided</td>");
-        html.ShouldContain($"href=\"https://unity.example.test/GrantApplicants/Details?ApplicantId={applicantId}&amp;TenantId={tenantId}\">APP&lt;&amp;&gt;</a>");
+        html.ShouldContain(">Active</td>");
+        html.ShouldContain(">Not provided</td>");
+        html.ShouldContain($"href=\"https://unity.example.test/GrantApplicants/Details?ApplicantId={applicantId}&amp;TenantId={tenantId}\"");
+        html.ShouldContain(">APP&lt;&amp;&gt;</a>");
     }
 
+    [Fact]
+    public void ShouldUsePublicLogoWithoutChangingLocalApplicantLinks()
+    {
+        var tenantId = Guid.NewGuid();
+        var applicantId = Guid.NewGuid();
+        var html = ApplicantUpdateEmailRenderer.Render("https://localhost:44342/", tenantId, applicantId,
+            "APP-123", "Applicant", DateTime.UtcNow,
+            [new("Contact", [new("Email address", "new@example.test", "old@example.test")], true)]);
+
+        html.ShouldContain($"href=\"https://localhost:44342/GrantApplicants/Details?ApplicantId={applicantId}&amp;TenantId={tenantId}\"");
+        html.ShouldNotContain("{{");
+        html.ShouldNotContain("https://localhost:44342/images/");
+    }
 }

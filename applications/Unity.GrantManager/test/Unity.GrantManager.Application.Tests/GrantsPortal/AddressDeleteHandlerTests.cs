@@ -2,13 +2,13 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Shouldly;
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.GrantsPortal.Handlers;
 using Unity.GrantManager.GrantsPortal.Messages;
+using Unity.GrantManager.GrantsPortal.Notifications;
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Xunit;
@@ -27,6 +27,7 @@ public class AddressDeleteHandlerTests
 
     private readonly IApplicantAddressRepository _addressRepository;
     private readonly AddressDeleteHandler _handler;
+    private readonly IApplicantUpdateNotificationService _notifications = Substitute.For<IApplicantUpdateNotificationService>();
 
     public AddressDeleteHandlerTests()
     {
@@ -39,6 +40,7 @@ public class AddressDeleteHandlerTests
         _handler = new AddressDeleteHandler(
             _addressRepository,
             new ApplicantAddressManager(_addressRepository, Substitute.For<IApplicantRepository>(), Substitute.For<IApplicationRepository>()),
+            _notifications,
             NullLogger<AddressDeleteHandler>.Instance);
     }
 
@@ -62,6 +64,38 @@ public class AddressDeleteHandlerTests
     }
 
     #region Happy path
+
+    [Fact]
+    public async Task ShouldNotifyFullDeletedAddressSnapshot()
+    {
+        var applicantId = Guid.NewGuid();
+        var address = StubAddress(applicantId, AddressType.PhysicalAddress, isPrimary: true);
+        address.Unit = "4A";
+        address.Street = "123 Main";
+        address.Street2 = "Building B";
+        address.City = "Victoria";
+        address.Province = "BC";
+        address.Postal = "V8W 1A1";
+        address.Country = "Canada";
+        _addressRepository.FindByApplicantIdAsync(applicantId).Returns([address]);
+        ApplicantUpdateDetails? details = null;
+        _notifications.When(service => service.QueueAsync(applicantId, Arg.Any<ApplicantUpdateDetails>()))
+            .Do(call => details = call.Arg<ApplicantUpdateDetails>());
+
+        await _handler.HandleAsync(CreatePayload(address.Id));
+
+        details.ShouldNotBeNull();
+        details.IsDeletion.ShouldBeTrue();
+        details.IsComparison.ShouldBeFalse();
+        details.Fields.ShouldBe(new ApplicantUpdateField[]
+        {
+            new("Address type", "Physical address"), new("Unit", "4A"), new("Street", "123 Main"),
+            new("Street line 2", "Building B"), new("City", "Victoria"), new("Province", "BC"),
+            new("Postal code", "V8W 1A1"), new("Country", "Canada"), new("Primary address", "Yes")
+        });
+        address.City = "Later mutation";
+        details.Fields[4].Value.ShouldBe("Victoria");
+    }
 
     [Fact]
     public async Task HandleAsync_ShouldDeleteAddress()
@@ -95,6 +129,7 @@ public class AddressDeleteHandlerTests
         // Assert — should still return success (idempotent delete)
         result.ShouldBe("Address deleted successfully");
         await _addressRepository.DidNotReceive().DeleteAsync(Arg.Any<ApplicantAddress>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+        await _notifications.DidNotReceive().QueueAsync(Arg.Any<Guid>(), Arg.Any<ApplicantUpdateDetails>());
     }
 
     #endregion
