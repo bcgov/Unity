@@ -18,6 +18,7 @@ namespace Unity.GrantManager.Identity
     public class UserImportAppServiceTests(ITestOutputHelper outputHelper) : GrantManagerApplicationTestBase(outputHelper)
     {
         private const string Subject = "5FBEE124D7524CA784BD7BB37D1C74D0";
+        private const string StalePersonSubject = "66AA3D14C857424D95DB225DCE6C87DA";
         private const string Email = "aurelio.pascual@gov.bc.ca";
 
         private readonly ICssUsersApiService _cssUsersApiService = Substitute.For<ICssUsersApiService>();
@@ -90,6 +91,47 @@ namespace Unity.GrantManager.Identity
 
             result.Count.ShouldBe(1);
             result[0].UserGuid.ShouldBe(Subject);
+        }
+
+        [Fact]
+        public async Task SearchForRenameAsync_Should_Use_User_Account_Subject_When_Person_Subject_Is_Stale()
+        {
+            var service = CreateService(oidcSub: StalePersonSubject, userOidcSub: Subject);
+            _cssUsersApiService.FindUserAsync("IDIR", Subject).Returns(Found(DirectoryUser()));
+
+            var result = await service.SearchForRenameAsync(RenameSearch());
+
+            result.Count.ShouldBe(1);
+            result[0].UserGuid.ShouldBe(Subject);
+            await _cssUsersApiService.DidNotReceive().FindUserAsync(Arg.Any<string>(), StalePersonSubject);
+        }
+
+        [Fact]
+        public async Task RenameUserAsync_Should_Repair_Stale_Person_Subject_From_User_Account()
+        {
+            var service = CreateService(oidcSub: StalePersonSubject, userOidcSub: Subject, displayName: "Pascual, Aurelio JEDI:EX");
+            _cssUsersApiService.FindUserAsync("IDIR", Subject).Returns(Found(DirectoryUser()));
+
+            await service.RenameUserAsync(new RenameUserDto { UserId = _userId, NewUserGuid = Subject });
+
+            await _personRepository.Received(1).UpdateAsync(
+                Arg.Is<Person>(p => p.OidcSub == Subject && p.OidcDisplayName == "Pascual, Aurelio JEG:EX"),
+                true,
+                Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task RenameUserAsync_Should_Repair_Stale_Person_Subject_Even_When_Details_Are_Unchanged()
+        {
+            var service = CreateService(oidcSub: StalePersonSubject, userOidcSub: Subject);
+            _cssUsersApiService.FindUserAsync("IDIR", Subject).Returns(Found(DirectoryUser()));
+
+            await service.RenameUserAsync(new RenameUserDto { UserId = _userId, NewUserGuid = Subject });
+
+            await _personRepository.Received(1).UpdateAsync(
+                Arg.Is<Person>(p => p.OidcSub == Subject),
+                true,
+                Arg.Any<CancellationToken>());
         }
 
         [Fact]
@@ -196,7 +238,8 @@ namespace Unity.GrantManager.Identity
         private UserImportAppService CreateService(
             string oidcSub = Subject,
             string email = Email,
-            string displayName = "Pascual, Aurelio JEG:EX")
+            string displayName = "Pascual, Aurelio JEG:EX",
+            string? userOidcSub = null)
         {
             var person = new Person
             {
@@ -214,6 +257,10 @@ namespace Unity.GrantManager.Identity
                 Surname = "Pascual"
             };
             identityUser.SetProperty("DisplayName", displayName);
+            if (userOidcSub != null)
+            {
+                identityUser.SetProperty("OidcSub", userOidcSub);
+            }
             _identityUserRepository.GetAsync(_userId, Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(identityUser);
 
             _cssUsersApiService.FindUserAsync(default!, default!).ReturnsForAnyArgs(Found());

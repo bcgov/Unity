@@ -86,7 +86,15 @@ namespace Unity.GrantManager.History
 
         private static string CleanValue(string? value)
         {
-            return value?.Replace("\"", "") ?? "";
+            // ABP serializes property values as JSON, so a null value is stored as the literal text "null"
+            // and strings are wrapped in quotes. Treat JSON null and whitespace-only values as empty.
+            if (value == null || value.Trim() == "null")
+            {
+                return "";
+            }
+
+            string cleaned = value.Replace("\"", "");
+            return string.IsNullOrWhiteSpace(cleaned) ? "" : cleaned;
         }
     }
 }

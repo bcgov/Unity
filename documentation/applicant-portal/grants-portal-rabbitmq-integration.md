@@ -263,6 +263,58 @@ The return string becomes the `Details` field in the outbound acknowledgment.
 | `ADDRESS_DELETE_COMMAND` | `AddressDeleteHandler` | `ApplicantAddress` | Deletes the address entity. Idempotent — succeeds silently if address does not exist. |
 | `ORGANIZATION_EDIT_COMMAND` | `OrganizationEditHandler` | `Applicant` | Updates organization fields on the applicant entity. The `organizationId` corresponds to `Applicant.Id` returned by [OrgInfoDataProvider](./applicant-profile-data-providers.md#orginfordataprovider). |
 
+### Applicant change email notifications
+
+`ContactEditHandler`, `ContactDeleteHandler`, `AddressEditHandler`, and `AddressDeleteHandler`
+queue tenant email notifications through `ApplicantUpdateNotificationService`. Contact and
+address creation and organization edits also use this service.
+
+Edits snapshot the original values before mutation and include only changed fields, with
+previous and new values. Deletions snapshot all contact/address details before deleting
+the record; deleted contacts use their active applicant links to identify the applicant
+and preserve the role and primary flag. No-op edits and repeated deletes do not send emails.
+
+An update session is one successful save/unit of work. Notifications for the same applicant
+and tenant in that save are combined into one email, with a separate table for each change
+and all affected update types listed. The subject is
+`[Applicant ID] - [Applicant Name] - Deletion` when all changes are deletions, otherwise
+`[Applicant ID] - [Applicant Name] - Update` (including mixed updates and deletions).
+The displayed ID is the applicant's `UnityApplicantId`, never the internal GUID. When
+`UnityApplicantId` is blank, the subject omits the ID and its separator.
+Separate portal commands currently commit independently and therefore produce separate
+notifications.
+
+The email includes the applicant name, a linked Applicant ID pointing to the tenant's
+Unity Applicant Profile, and the update timestamp in Pacific time. It uses the tenant's
+active default configured email address and requires the `Unity.Notifications` feature
+and a valid HTTP(S) `App:SelfUrl`.
+The link text uses `UnityApplicantId` when available, otherwise the applicant name. The
+link target always retains the internal applicant GUID and tenant ID.
+
+Notification I/O starts only after the portal transaction commits, so rolled-back changes
+do not send emails. The service commits an applicant-owned `EmailLog` in a separate
+transaction, then immediately queues delivery through the existing email pipeline.
+The email is listed and viewable in the tenant's Notifications menu as an event-based
+applicant email. Notification failures are logged without undoing the saved portal change;
+`ApplicantUpdateEmailRecoveryWorker` retries committed initialized logs if queueing fails.
+
+#### Email layout
+
+The email is generated entirely from hard-coded values in `ApplicantUpdateEmailTemplate`
+(subject, inline-styled table layout, BC Government branding, green new-value cells and
+red deletion headings) rendered by `ApplicantUpdateEmailRenderer`. It is not stored in the
+templates table, is not seeded per tenant, and does not appear in the tenant's templates
+or in the email composer's template list. Changing the layout is a code change.
+
+The logo uses the public URL `https://grants.gov.bc.ca/images/logo/BCID_H_rgb_pos.png`,
+independently of `App:SelfUrl`, which still controls applicant profile links. PNG avoids
+email-client SVG filtering, though recipients may still need to allow remote images.
+
+The subject is `{{applicant_id}} - {{applicant_name}} - {{change_action}}` resolved as plain
+text. Both From and To use the active default email configured for the applicant's tenant,
+resolved after saving in that tenant's context. Different tenants use their own addresses;
+there is no shared or hardcoded sender fallback. With no active default configured, the
+notification is skipped and logged.
 ### Command Data Payloads
 
 Each command that requires inner data deserializes `payload.Data` to a typed class in `GrantsPortal/Messages/Commands/`:

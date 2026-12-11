@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Unity.GrantManager.Contacts;
 using Unity.GrantManager.GrantsPortal.Messages;
 using Unity.GrantManager.GrantsPortal.Messages.Commands;
+using Unity.GrantManager.GrantsPortal.Notifications;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Uow;
 
@@ -14,6 +15,7 @@ namespace Unity.GrantManager.GrantsPortal.Handlers;
 public class ContactEditHandler(
     IContactRepository contactRepository,
     IContactLinkRepository contactLinkRepository,
+    IApplicantUpdateNotificationService notificationService,
     ILogger<ContactEditHandler> logger) : IPortalCommandHandler, ITransientDependency
 {
     private const string ApplicantEntityType = "Applicant";
@@ -34,17 +36,26 @@ public class ContactEditHandler(
 
         logger.LogInformation("Editing contact {ContactId} for profile {ProfileId}", contactId, payload.ProfileId);
 
-        await UpdateContactAsync(contactId, innerData);
-        await SyncContactLinkAsync(contactId, innerData);
+        var contact = await contactRepository.GetAsync(contactId);
+        var contactLinks = await contactLinkRepository.GetListAsync(
+            cl => cl.RelatedEntityType == ApplicantEntityType
+                  && cl.RelatedEntityId == innerData.ApplicantId
+                  && cl.IsActive);
+        var targetLink = contactLinks.FirstOrDefault(cl => cl.ContactId == contactId);
+        var previousDetails = ApplicantUpdateDetails.ContactCreated(contact, targetLink, null);
+
+        await UpdateContactAsync(contact, innerData);
+        await SyncContactLinkAsync(contactId, innerData, contactLinks);
+        await notificationService.QueueAsync(innerData.ApplicantId,
+            ApplicantUpdateDetails.Compare(previousDetails,
+                ApplicantUpdateDetails.ContactCreated(contact, targetLink, null)));
 
         logger.LogInformation("Contact {ContactId} updated successfully", contactId);
         return "Contact updated successfully";
     }
 
-    private async Task UpdateContactAsync(Guid contactId, ContactEditData data)
+    private async Task UpdateContactAsync(Contact contact, ContactEditData data)
     {
-        var contact = await contactRepository.GetAsync(contactId);
-
         contact.Name = data.Name;
         contact.Email = data.Email;
         contact.Title = data.Title;
@@ -56,13 +67,8 @@ public class ContactEditHandler(
         await contactRepository.UpdateAsync(contact);
     }
 
-    private async Task SyncContactLinkAsync(Guid contactId, ContactEditData data)
+    private async Task SyncContactLinkAsync(Guid contactId, ContactEditData data, List<ContactLink> contactLinks)
     {
-        var contactLinks = await contactLinkRepository.GetListAsync(
-            cl => cl.RelatedEntityType == ApplicantEntityType
-                  && cl.RelatedEntityId == data.ApplicantId
-                  && cl.IsActive);
-
         if (data.IsPrimary)
         {
             await DemoteOtherPrimaryLinksAsync(contactLinks, contactId);

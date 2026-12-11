@@ -12,6 +12,7 @@ public static class GrantManagerDomainErrorCodes
     public const string DueDateInPast = "GrantManager:DueDateInPast";
     public const string DecisionDateInFuture = "GrantManager:DecisionDateInFuture";
     public const string ApprovedAmountRequired = "GrantManager:ApprovedAmountRequired";
+    public const string ApprovedAmountRequiredForApproval = "GrantManager:ApprovedAmountRequiredForApproval";
     public const string RecommendedAmountRequired = "GrantManager:RecommendedAmountRequired";
     public const string ProjectInfoZonesNotEnabled = "GrantManager:ProjectInfoZonesNotEnabled";
     public const string AttachmentResyncFailed = "GrantManager:AttachmentResyncFailed";

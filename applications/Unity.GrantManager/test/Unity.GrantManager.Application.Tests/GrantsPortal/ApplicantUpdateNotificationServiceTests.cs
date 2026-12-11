@@ -54,6 +54,7 @@ public class ApplicantUpdateNotificationServiceTests
         _addresses.GetListAsync(Arg.Any<Expression<Func<EmailAddressConfiguration, bool>>>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(call => _configuredAddresses.Where(call.ArgAt<Expression<Func<EmailAddressConfiguration, bool>>>(0).Compile()).ToList());
         _uowManager.Current.Returns(_portalUow);
+        _portalUow.Items.Returns(new Dictionary<string, object>());
         _uowManager.Begin(Arg.Any<AbpUnitOfWorkOptions>(), Arg.Any<bool>()).Returns(_notificationUow, _queueUow);
         _portalUow.When(uow => uow.OnCompleted(Arg.Any<Func<Task>>())).Do(call => _afterCommit = call.Arg<Func<Task>>());
         _logs.InsertAsync(Arg.Any<EmailLog>(), Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(call =>
@@ -80,6 +81,128 @@ public class ApplicantUpdateNotificationServiceTests
     {
         _afterCommit.ShouldNotBeNull();
         await _afterCommit();
+    }
+
+    [Fact]
+    public async Task ShouldGenerateBrandedEmailFromHardCodedTemplate()
+    {
+        var applicant = Applicant();
+
+        await _service.QueueAsync(applicant, Details);
+        await CompletePortalUpdateAsync();
+
+        _savedEmail.ShouldNotBeNull();
+        _savedEmail.Subject.ShouldBe("APP-123 - Applicant Name - Update");
+        _savedEmail.Body.ShouldContain("Applicant profile changes");
+        _savedEmail.Body.ShouldContain("Jane Doe");
+        _savedEmail.Body.ShouldContain($"ApplicantId={applicant.Id}&amp;TenantId={_tenantId}");
+        _savedEmail.Body.ShouldNotContain("{{");
+        _savedEmail.FromAddress.ShouldBe("default@example.test");
+        _savedEmail.ToAddress.ShouldBe("default@example.test");
+        EmailOwnership.GetTemplateId(_savedEmail).ShouldBeNull();
+        await _emailManager.Received(1).QueueEmailAsync(_savedEmail);
+    }
+
+    [Theory]
+    [InlineData("APP-123", true)]
+    [InlineData("APP-123", false)]
+    [InlineData(null, true)]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData(" ", false)]
+    public async Task Should_UseUnityApplicantIdForDisplay_WithoutChangingApplicantLink(string? unityApplicantId, bool useSnapshot)
+    {
+        var applicant = Applicant();
+        applicant.UnityApplicantId = unityApplicantId;
+        _applicants.GetAsync(applicant.Id, Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(applicant);
+
+        if (useSnapshot)
+        {
+            await _service.QueueAsync(applicant, Details);
+        }
+        else
+        {
+            await _service.QueueAsync(applicant.Id, Details);
+        }
+        await CompletePortalUpdateAsync();
+
+        _savedEmail.ShouldNotBeNull();
+        var hasUnityId = !string.IsNullOrWhiteSpace(unityApplicantId);
+        _savedEmail.Subject.ShouldBe(hasUnityId
+            ? $"{unityApplicantId} - Applicant Name - Update"
+            : "Applicant Name - Update");
+        _savedEmail.Subject.ShouldNotContain(applicant.Id.ToString());
+        _savedEmail.Body.ShouldContain($"ApplicantId={applicant.Id}&amp;TenantId={_tenantId}");
+        _savedEmail.Body.ShouldContain($">{(hasUnityId ? unityApplicantId : applicant.ApplicantName)}</a>");
+        _savedEmail.Body.ShouldNotContain($">{applicant.Id}</a>");
+        _savedEmail.ApplicantId.ShouldBe(applicant.Id);
+    }
+
+    [Theory]
+    [InlineData(true, "Deletion")]
+    [InlineData(false, "Update")]
+    public async Task ShouldAggregateChangesInOneSaveAndUseUpdateSubjectForMixedChanges(bool onlyDeletions, string subject)
+    {
+        var applicant = Applicant();
+        var contactFields = new List<ApplicantUpdateField> { new("Contact name", "Deleted Jane") };
+        await _service.QueueAsync(applicant.Id, new("Contact", contactFields, IsDeletion: true));
+        await _service.QueueAsync(applicant, new("Address",
+            [new("City", "Victoria", onlyDeletions ? null : "Vancouver")],
+            IsComparison: !onlyDeletions, IsDeletion: onlyDeletions));
+        contactFields.Clear();
+
+        _portalUow.Received(1).OnCompleted(Arg.Any<Func<Task>>());
+        _savedEmail.ShouldBeNull();
+        await CompletePortalUpdateAsync();
+
+        _savedEmail.ShouldNotBeNull();
+        _savedEmail.Subject.ShouldBe($"APP-123 - Applicant Name - {subject}");
+        _savedEmail.Body.ShouldContain("Contact, Address");
+        _savedEmail.Body.ShouldContain("Contact - Deletion");
+        _savedEmail.Body.ShouldContain("Deleted Jane");
+        _savedEmail.Body.ShouldContain("Victoria");
+        if (!onlyDeletions)
+        {
+            _savedEmail.Body.ShouldContain("Address - Update");
+            _savedEmail.Body.ShouldContain("Previous value");
+            _savedEmail.Body.ShouldContain("Vancouver");
+        }
+        await _logs.Received(1).InsertAsync(Arg.Any<EmailLog>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+        await _emailManager.Received(1).QueueEmailAsync(_savedEmail);
+    }
+
+    [Fact]
+    public async Task ShouldNotCombineDifferentApplicantsOrTenants()
+    {
+        var applicant = Applicant();
+        await _service.QueueAsync(applicant, Details);
+        await _service.QueueAsync(Applicant(), Details);
+        _tenant.Id.Returns(Guid.NewGuid());
+        await _service.QueueAsync(applicant, Details);
+
+        _portalUow.Received(3).OnCompleted(Arg.Any<Func<Task>>());
+    }
+
+    [Fact]
+    public async Task ShouldSendSeparateEmailsForSeparateSaves()
+    {
+        var applicant = Applicant();
+        await _service.QueueAsync(applicant, Details);
+        await CompletePortalUpdateAsync();
+
+        var nextSave = Substitute.For<IUnitOfWork>();
+        nextSave.Items.Returns(new Dictionary<string, object>());
+        nextSave.When(uow => uow.OnCompleted(Arg.Any<Func<Task>>()))
+            .Do(call => _afterCommit = call.Arg<Func<Task>>());
+        _uowManager.Current.Returns(nextSave);
+        await _service.QueueAsync(applicant, new("Address", [new("City", "Victoria")], IsDeletion: true));
+        await CompletePortalUpdateAsync();
+
+        await _logs.Received(2).InsertAsync(Arg.Any<EmailLog>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+        await _emailManager.Received(2).QueueEmailAsync(Arg.Any<EmailLog>());
+        _savedEmail.ShouldNotBeNull();
+        _savedEmail.Subject.ShouldBe("APP-123 - Applicant Name - Deletion");
+        _savedEmail.Body.ShouldNotContain("Jane Doe");
     }
 
     [Fact]
@@ -319,13 +442,43 @@ public class ApplicantUpdateNotificationServiceTests
         await _service.QueueAsync(applicant, Details);
         await CompletePortalUpdateAsync();
         _savedEmail.ShouldNotBeNull();
-        _savedEmail.Subject.ShouldBe($"{applicant.Id} - Organization Name - Update");
+        _savedEmail.Subject.ShouldBe("Organization Name - Update");
+        _savedEmail.Subject.ShouldNotContain(applicant.Id.ToString());
     }
 
-    [Theory]
-    [InlineData(null, "NoReply@gov.bc.ca")]
-    [InlineData(" ", "NoReply@gov.bc.ca")]
-    [InlineData(" sender@example.test ", "sender@example.test")]
-    public void ShouldResolveSenderWithFallback(string? configured, string expected) =>
-        ApplicantUpdateNotificationService.ResolveFromAddress(configured).ShouldBe(expected);
+    [Fact]
+    public async Task ShouldUseEachTenantsOwnDefaultForBothAddresses()
+    {
+        var secondTenant = Guid.NewGuid();
+        var activeTenant = _tenantId;
+        var callbacks = new List<Func<Task>>();
+        _portalUow.When(uow => uow.OnCompleted(Arg.Any<Func<Task>>()))
+            .Do(call => callbacks.Add(call.Arg<Func<Task>>()));
+        _tenant.When(tenant => tenant.Change(Arg.Any<Guid?>(), Arg.Any<string>()))
+            .Do(call => activeTenant = call.ArgAt<Guid?>(0) ?? throw new InvalidOperationException("Tenant context is required."));
+        _addresses.GetListAsync(Arg.Any<Expression<Func<EmailAddressConfiguration, bool>>>(),
+            Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(call =>
+                new List<EmailAddressConfiguration>
+                {
+                    new(Guid.NewGuid(), activeTenant == _tenantId ? "first@example.test" : "second@example.test",
+                        "Sender", "", true)
+                });
+        var applicant = Applicant();
+        await _service.QueueAsync(applicant, Details);
+        _tenant.Id.Returns(secondTenant);
+        await _service.QueueAsync(applicant, Details);
+        _tenant.Id.Returns(Guid.NewGuid());
+
+        await callbacks[0]();
+        _savedEmail.ShouldNotBeNull();
+        _savedEmail.TenantId.ShouldBe(_tenantId);
+        _savedEmail.FromAddress.ShouldBe("first@example.test");
+        _savedEmail.ToAddress.ShouldBe("first@example.test");
+
+        await callbacks[1]();
+        _savedEmail.ShouldNotBeNull();
+        _savedEmail.TenantId.ShouldBe(secondTenant);
+        _savedEmail.FromAddress.ShouldBe("second@example.test");
+        _savedEmail.ToAddress.ShouldBe("second@example.test");
+    }
 }

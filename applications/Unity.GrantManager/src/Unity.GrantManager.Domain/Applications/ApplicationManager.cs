@@ -247,6 +247,11 @@ public class ApplicationManager : DomainService, IApplicationManager
             throw new UserFriendlyException("The Decision Date is Required.");
         }
 
+        if (triggerAction == GrantApplicationAction.Approve && application.ApprovedAmount <= 0m)
+        {
+            throw new BusinessException(GrantManagerDomainErrorCodes.ApprovedAmountRequiredForApproval);
+        }
+
         // NOTE: Should be mapped to ApplicationStatus ID through enum value instead of nav property
         var Workflow = new UnityWorkflow<GrantApplicationState, GrantApplicationAction>(
             () => statusChange,

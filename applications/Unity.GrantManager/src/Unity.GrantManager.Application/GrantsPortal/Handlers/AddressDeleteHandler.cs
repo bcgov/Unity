@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.GrantsPortal.Messages;
+using Unity.GrantManager.GrantsPortal.Notifications;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Uow;
 
@@ -11,6 +12,7 @@ namespace Unity.GrantManager.GrantsPortal.Handlers;
 public class AddressDeleteHandler(
     IApplicantAddressRepository applicantAddressRepository,
     IApplicantAddressManager applicantAddressManager,
+    IApplicantUpdateNotificationService notificationService,
     ILogger<AddressDeleteHandler> logger) : IPortalCommandHandler, ITransientDependency
 {
     public string DataType => "ADDRESS_DELETE_COMMAND";
@@ -28,6 +30,7 @@ public class AddressDeleteHandler(
             var wasPrimary = address.IsFlaggedPrimary();
             var addressType = address.AddressType;
             var applicantId = address.ApplicantId;
+            var deletedDetails = ApplicantUpdateDetails.AddressCreated(address, wasPrimary) with { IsDeletion = true };
 
             await applicantAddressRepository.DeleteAsync(address);
 
@@ -35,6 +38,10 @@ public class AddressDeleteHandler(
             {
                 // The address type group just lost its primary, so promote the most recent survivor.
                 await applicantAddressManager.ElectPrimaryAsync(applicantId.Value, addressType, addressId);
+            }
+            if (applicantId.HasValue)
+            {
+                await notificationService.QueueAsync(applicantId.Value, deletedDetails);
             }
         }
 
