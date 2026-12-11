@@ -11,7 +11,7 @@ using Volo.Abp.Identity.Integration;
 using Volo.Abp.Uow;
 using Volo.Abp.Users;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.GrantApplications;
 
@@ -42,7 +42,7 @@ public class ApplicationAppServiceTests : GrantManagerApplicationTestBase
     {        
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];        
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];        
 
         var users = await _identityUserLookupAppService.SearchAsync(new UserLookupSearchInputDto());
         if (users != null && users.Items.Count > 0)
@@ -51,7 +51,7 @@ public class ApplicationAppServiceTests : GrantManagerApplicationTestBase
 
             // Act
             await _applicationAssignmentsService.InsertAssigneeAsync(application.Id, uData.Id,"");
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
 
             // Assert
@@ -61,7 +61,7 @@ public class ApplicationAppServiceTests : GrantManagerApplicationTestBase
 
             // Act
             await _applicationAssignmentsService.DeleteAssigneeAsync(application.Id, uData.Id);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             IQueryable<ApplicationAssignment> queryableAssignment2 = await _userAssignmentRepository.GetQueryableAsync();
             var assignments2 = queryableAssignment2.ToList();
@@ -77,7 +77,7 @@ public class ApplicationAppServiceTests : GrantManagerApplicationTestBase
         Login(GrantManagerTestData.User1_UserId);
 
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var applicationComments = (await _applicationCommentsRepository.GetQueryableAsync()).Where(s => s.ApplicationId == application.Id).ToList();
         var count = applicationComments.Count;
         var comment = "Test Application Comment Integration";
@@ -101,7 +101,7 @@ public class ApplicationAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var applicationComment = (await _applicationCommentsRepository.GetQueryableAsync()).Where(s => s.ApplicationId == application.Id).ToList()[0];
         var updateComment = "Updated Comment";
 
@@ -114,7 +114,7 @@ public class ApplicationAppServiceTests : GrantManagerApplicationTestBase
         });
 
         // Assert
-        var updatedComment = await _applicationCommentsRepository.GetAsync(updatedCommentDto.Id);
+        var updatedComment = await _applicationCommentsRepository.GetAsync(updatedCommentDto.Id, cancellationToken: TestContext.Current.CancellationToken);
         updatedComment.Comment.ShouldBe(updateComment);
     }
 
@@ -124,7 +124,7 @@ public class ApplicationAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
         // Act
         var assessmentComments = (await _commentsAppService.GetListAsync(new QueryCommentsByTypeDto() 

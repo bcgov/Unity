@@ -24,7 +24,7 @@ public class OpenAITransportServiceTests
             "2024-10-21",
             "v1");
 
-        var result = await service.GenerateSummaryAsync("content", "system", settings);
+        var result = await service.GenerateSummaryAsync("content", "system", settings, TestContext.Current.CancellationToken);
 
         result.Outcome.ShouldBe(AIOperationOutcome.PermanentFailure);
         result.Response?.Content.ShouldContain("Unsupported provider");

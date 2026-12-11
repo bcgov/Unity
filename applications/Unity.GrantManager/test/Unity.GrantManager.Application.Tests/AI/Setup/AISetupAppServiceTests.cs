@@ -14,7 +14,7 @@ using Unity.AI.Setup;
 using Unity.Modules.Shared.Permissions;
 using Volo.Abp;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.AI.Setup;
 
@@ -349,7 +349,7 @@ public class AISetupAppServiceTests(ITestOutputHelper outputHelper) : GrantManag
         var result = await tester.TestAsync(new AIModel(Guid.NewGuid(), "gpt-5-mini", AISetupConsts.OpenAIProvider)
         {
             ApiVersion = apiVersion ?? string.Empty
-        });
+        }, TestContext.Current.CancellationToken);
 
         result.Success.ShouldBeFalse();
         result.ErrorCode.ShouldBe(expectedErrorCode);
@@ -382,7 +382,7 @@ public class AISetupAppServiceTests(ITestOutputHelper outputHelper) : GrantManag
         {
             Type = AIModelType.Embedding,
             ApiVersion = "2024-10-21"
-        });
+        }, TestContext.Current.CancellationToken);
 
         result.Success.ShouldBeFalse();
         result.HttpStatusCode.ShouldBeNull();

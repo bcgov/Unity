@@ -5,7 +5,7 @@ using System.Linq;
 using System;
 using Volo.Abp.Domain.Repositories;
 using Unity.GrantManager.Applications;
-using Xunit.Abstractions;
+
 using System.Collections.Generic;
 
 namespace Unity.GrantManager.GrantApplications
@@ -27,7 +27,7 @@ namespace Unity.GrantManager.GrantApplications
         public async Task GetListByApplicationAsync_Should_Return_ApplicationLinks()
         {
             // Arrange
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
           
             var applicationLinks = (await _applicationLinksService.GetListByApplicationAsync(application.Id)).ToList();
             applicationLinks.Count.ShouldBeGreaterThanOrEqualTo(0);

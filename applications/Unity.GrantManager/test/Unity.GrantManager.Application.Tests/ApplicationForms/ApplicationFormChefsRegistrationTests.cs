@@ -14,7 +14,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Security.Encryption;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.ApplicationForms;
 
@@ -57,7 +57,7 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
 
         exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ChefsFormAlreadyRegistered);
         exception.Data["ApplicationFormName"].ShouldBe(original.ApplicationFormName);
-        (await _forms.GetAsync(other.Id)).ChefsApplicationFormGuid.ShouldNotBe(chefsFormId);
+        (await _forms.GetAsync(other.Id, cancellationToken: TestContext.Current.CancellationToken)).ChefsApplicationFormGuid.ShouldNotBe(chefsFormId);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
 
         await _service.UpdateAsync(form.Id, UpdateInput(form, chefsFormId, "test-key"));
 
-        var persisted = await _forms.GetAsync(form.Id);
+        var persisted = await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken);
         persisted.ChefsApplicationFormGuid.ShouldBe(chefsFormId);
         persisted.ApplicationFormName.ShouldBe(ChefsFormName);
     }
@@ -103,7 +103,7 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
             _service.UpdateAsync(form.Id, UpdateInput(form, newChefsFormId, "wrong-key")));
 
         exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ChefsFormInitializationFailed);
-        (await _forms.GetAsync(form.Id)).ChefsApplicationFormGuid.ShouldBe(form.ChefsApplicationFormGuid);
+        (await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken)).ChefsApplicationFormGuid.ShouldBe(form.ChefsApplicationFormGuid);
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
         var result = await _service.UpdateAsync(form.Id, UpdateInput(form, newChefsFormId, "new-key"));
 
         result.ApplicationFormName.ShouldBe(ChefsFormName);
-        var persisted = await _forms.GetAsync(form.Id);
+        var persisted = await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken);
         persisted.ChefsApplicationFormGuid.ShouldBe(newChefsFormId);
         persisted.ApplicationFormName.ShouldBe(ChefsFormName);
     }

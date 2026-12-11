@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Unity.AI;
 using Unity.AI.Features;
@@ -32,7 +33,7 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Features;
 using Volo.Abp.Uow;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.ApplicationForms;
 
@@ -47,7 +48,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         {
             ApplicationFormId = Guid.NewGuid()
         };
-        repository.GetAsync(formVersionId).Returns(formVersion);
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
 
         var generationService = Substitute.For<IAIGenerationAppService>();
         var service = CreateService(repository, generationService);
@@ -69,7 +70,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
     {
         var formVersionId = Guid.NewGuid();
         var repository = Substitute.For<IRepository<ApplicationFormVersion, Guid>>();
-        repository.GetAsync(formVersionId).Returns(new ApplicationFormVersion { ApplicationFormId = Guid.NewGuid() });
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(new ApplicationFormVersion { ApplicationFormId = Guid.NewGuid() });
         var generationService = Substitute.For<IAIGenerationAppService>();
         var reviewRepository = Substitute.For<IGenerationReviewRepository>();
         reviewRepository.FindLatestByOperationAndFormVersionAsync(AIGenerationOperations.FormMapping, formVersionId)
@@ -132,7 +133,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         };
         var worksheet = BuildAiWorksheet(formId, formVersionId, published: false);
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(formVersion);
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
         worksheetRepository.GetByNameAsync(Arg.Any<string>(), true).Returns(worksheet);
         var reviewRepository = CreateActiveWorksheetReviewRepository(formVersionId);
@@ -161,7 +162,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         var formVersion = new ApplicationFormVersion { ApplicationFormId = formId };
         var publishedSuggestion = BuildAiWorksheet(formId, formVersionId, published: true);
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(formVersion);
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
         worksheetRepository.GetByNameAsync(Arg.Any<string>(), true).Returns(publishedSuggestion);
 
@@ -174,7 +175,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
 
         await service.DiscardAiWorksheetSuggestionsAsync(formVersionId);
 
-        await worksheetRepository.DidNotReceive().DeleteAsync(Arg.Any<Worksheet>(), Arg.Any<bool>());
+        await worksheetRepository.DidNotReceive().DeleteAsync(Arg.Any<Worksheet>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -194,12 +195,12 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         }));
 
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(formVersion);
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var repository = Substitute.For<IRepository<ApplicationFormVersion, Guid>>();
-        repository.GetAsync(formVersionId).Returns(formVersion);
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
         worksheetRepository.GetByNameAsync(Arg.Any<string>(), true).Returns(worksheet);
-        worksheetRepository.FindAsync(worksheet.Id).Returns(worksheet);
+        worksheetRepository.FindAsync(worksheet.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(worksheet);
         var worksheetLinkRepository = Substitute.For<Unity.Flex.Domain.WorksheetLinks.IWorksheetLinkRepository>();
         var link = new Unity.Flex.Domain.WorksheetLinks.WorksheetLink(
             Guid.NewGuid(), worksheet.Id, formVersionId, Unity.Modules.Shared.Correlation.CorrelationConsts.FormVersion, string.Empty);
@@ -225,8 +226,8 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
 
         await service.ResetAiFlowAsync(formVersionId);
 
-        await worksheetLinkRepository.Received(1).DeleteAsync(link, true);
-        await worksheetRepository.Received(1).DeleteAsync(worksheet, true);
+        await worksheetLinkRepository.Received(1).DeleteAsync(link, true, Arg.Any<CancellationToken>());
+        await worksheetRepository.Received(1).DeleteAsync(worksheet, true, Arg.Any<CancellationToken>());
         formVersion.SubmissionHeaderMapping.ShouldBe("{}");
     }
 
@@ -245,12 +246,12 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         worksheetReview.Discard();
 
         var repository = Substitute.For<IRepository<ApplicationFormVersion, Guid>>();
-        repository.GetAsync(formVersionId).Returns(formVersion);
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(formVersion);
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
         worksheetRepository.GetByNameAsync(Arg.Any<string>(), true).Returns((Worksheet?)null);
-        worksheetRepository.FindAsync(worksheet.Id).Returns(worksheet);
+        worksheetRepository.FindAsync(worksheet.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(worksheet);
         var reviewRepository = Substitute.For<IGenerationReviewRepository>();
         reviewRepository.GetListByOperationAndFormVersionAsync(AIGenerationOperations.FormMapping, formVersionId).Returns([]);
         reviewRepository.GetListByOperationAndFormVersionAsync(AIGenerationOperations.FormWorksheet, formVersionId).Returns([worksheetReview]);
@@ -261,9 +262,8 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
 
         await service.ResetAiFlowAsync(formVersionId);
 
-        await worksheetRepository.Received(1).DeleteAsync(worksheet, true);
-        await reviewRepository.Received(1).DeleteManyAsync(
-            Arg.Is<IEnumerable<GenerationReview>>(reviews => reviews.Single() == worksheetReview), true);
+        await worksheetRepository.Received(1).DeleteAsync(worksheet, true, Arg.Any<CancellationToken>());
+        await reviewRepository.Received(1).DeleteManyAsync(Arg.Is<IEnumerable<GenerationReview>>(reviews => reviews.Single() == worksheetReview), true, Arg.Any<CancellationToken>());
         formVersion.SubmissionHeaderMapping.ShouldBe("{}");
     }
 
@@ -283,7 +283,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         worksheetReview.Discard();
 
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
-        worksheetRepository.FindAsync(worksheet.Id).Returns(worksheet);
+        worksheetRepository.FindAsync(worksheet.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(worksheet);
         var worksheetLinkRepository = Substitute.For<Unity.Flex.Domain.WorksheetLinks.IWorksheetLinkRepository>();
         worksheetLinkRepository.GetListByCorrelationAsync(formVersionId, Unity.Modules.Shared.Correlation.CorrelationConsts.FormVersion).Returns([]);
         var reviewRepository = Substitute.For<IGenerationReviewRepository>();
@@ -336,14 +336,13 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         };
         var worksheet = BuildAiWorksheet(formId, formVersionId, published: false, fieldCount: 2);
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(formVersion);
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
         worksheetRepository.GetByNameAsync(Arg.Any<string>(), true).Returns(worksheet);
         var customFieldRepository = Substitute.For<IRepository<CustomField, Guid>>();
         var reviewRepository = CreateActiveWorksheetReviewRepository(formVersionId);
         Worksheet? createdDraft = null;
-        worksheetRepository.InsertAsync(Arg.Do<Worksheet>(worksheet => createdDraft = worksheet), true)
-            .Returns(Task.FromResult<Worksheet>(null!));
+        worksheetRepository.InsertAsync(Arg.Do<Worksheet>(worksheet => createdDraft = worksheet), true, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Worksheet>(null!));
 
         var service = CreateService(
             Substitute.For<IRepository<ApplicationFormVersion, Guid>>(),
@@ -374,8 +373,8 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         createdDraft.Sections.Single().Fields.Single().Definition.ShouldBe("""{"required":true}""");
         worksheet.Published.ShouldBeFalse();
         worksheet.Sections.Single().Fields.Select(field => field.Id).ShouldBe([remainingFieldId]);
-        await customFieldRepository.Received(1).DeleteAsync(selectedFieldId);
-        await worksheetRepository.Received(1).UpdateAsync(worksheet, true);
+        await customFieldRepository.Received(1).DeleteAsync(selectedFieldId, cancellationToken: Arg.Any<CancellationToken>());
+        await worksheetRepository.Received(1).UpdateAsync(worksheet, true, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -389,7 +388,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         };
         var worksheet = BuildAiWorksheet(formId, formVersionId, published: false, fieldCount: 2);
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(formVersion);
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
         worksheetRepository.GetByNameAsync(Arg.Any<string>(), true).Returns(worksheet);
         var customFieldRepository = Substitute.For<IRepository<CustomField, Guid>>();
@@ -397,8 +396,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         Worksheet? createdDraft = null;
         worksheetRepository.GetByNameAsync("ai-riskreview-v1", false).Returns(new Worksheet(Guid.NewGuid(), "ai-riskreview-v1", "Existing"));
         worksheetRepository.GetByNameAsync("ai-riskreview-v2", false).Returns((Worksheet?)null);
-        worksheetRepository.InsertAsync(Arg.Do<Worksheet>(worksheet => createdDraft = worksheet), true)
-            .Returns(Task.FromResult<Worksheet>(null!));
+        worksheetRepository.InsertAsync(Arg.Do<Worksheet>(worksheet => createdDraft = worksheet), true, Arg.Any<CancellationToken>()).Returns(Task.FromResult<Worksheet>(null!));
 
         var service = CreateService(
             Substitute.For<IRepository<ApplicationFormVersion, Guid>>(),
@@ -418,8 +416,8 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
 
         createdDraft!.Name.ShouldBe("ai-riskreview-v2");
         createdDraft.Published.ShouldBeFalse();
-        await customFieldRepository.Received(2).DeleteAsync(Arg.Any<Guid>());
-        await worksheetRepository.Received(1).DeleteAsync(worksheet, true);
+        await customFieldRepository.Received(2).DeleteAsync(Arg.Any<Guid>(), cancellationToken: Arg.Any<CancellationToken>());
+        await worksheetRepository.Received(1).DeleteAsync(worksheet, true, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -428,7 +426,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         var formVersionId = Guid.NewGuid();
         var formId = Guid.NewGuid();
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(new ApplicationFormVersion { ApplicationFormId = formId });
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(new ApplicationFormVersion { ApplicationFormId = formId });
         var scoresheet = new Scoresheet(Guid.NewGuid(), "AI Scoresheet", AiScoresheetSuggestionName.Build(formVersionId));
         scoresheet.Instances.Add(new Unity.Flex.Domain.ScoresheetInstances.ScoresheetInstance(Guid.NewGuid(), scoresheet.Id, Guid.NewGuid(), "FormVersion"));
         var scoresheetRepository = Substitute.For<IScoresheetRepository>();
@@ -443,7 +441,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         service.LazyServiceProvider = GetRequiredService<IAbpLazyServiceProvider>();
 
         await Should.ThrowAsync<Volo.Abp.BusinessException>(() => service.DiscardAiScoresheetSuggestionsAsync(formVersionId));
-        await scoresheetRepository.DidNotReceive().DeleteAsync(Arg.Any<Scoresheet>(), Arg.Any<bool>());
+        await scoresheetRepository.DidNotReceive().DeleteAsync(Arg.Any<Scoresheet>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
     }
     [Theory]
     [InlineData(GenerationReviewStatus.Completed)]
@@ -455,7 +453,7 @@ public class ApplicationFormVersionAppServiceTests(ITestOutputHelper outputHelpe
         var formVersion = new ApplicationFormVersion { ApplicationFormId = formId };
         var worksheet = BuildAiWorksheet(formId, formVersionId, published: false);
         var formVersionRepository = Substitute.For<IApplicationFormVersionRepository>();
-        formVersionRepository.GetAsync(formVersionId).Returns(formVersion);
+        formVersionRepository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
         worksheetRepository.GetByNameAsync(Arg.Any<string>(), true).Returns(worksheet);
         var reviewRepository = CreateActiveWorksheetReviewRepository(formVersionId);

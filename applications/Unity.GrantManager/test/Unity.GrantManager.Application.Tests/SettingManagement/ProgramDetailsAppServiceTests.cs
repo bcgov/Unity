@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using NSubstitute;
 using Shouldly;
@@ -9,7 +10,7 @@ using Volo.Abp.Domain.Entities;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.TenantManagement;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.SettingManagement;
 
@@ -26,7 +27,7 @@ public class ProgramDetailsAppServiceTests(ITestOutputHelper outputHelper) : Gra
         tenant.SetProperty("Description", "Sample description");
 
         var tenantRepository = Substitute.For<ITenantRepository>();
-        tenantRepository.FindAsync(tenantId).Returns(tenant);
+        tenantRepository.FindAsync(tenantId, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
 
         var appService = CreateAppService(tenantRepository);
         var currentTenant = GetRequiredService<ICurrentTenant>();
@@ -50,7 +51,7 @@ public class ProgramDetailsAppServiceTests(ITestOutputHelper outputHelper) : Gra
         var tenant = CreateTenant(tenantId);
 
         var tenantRepository = Substitute.For<ITenantRepository>();
-        tenantRepository.FindAsync(tenantId).Returns(tenant);
+        tenantRepository.FindAsync(tenantId, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
 
         var appService = CreateAppService(tenantRepository);
         var currentTenant = GetRequiredService<ICurrentTenant>();
@@ -85,7 +86,7 @@ public class ProgramDetailsAppServiceTests(ITestOutputHelper outputHelper) : Gra
     {
         var tenantId = Guid.NewGuid();
         var tenantRepository = Substitute.For<ITenantRepository>();
-        tenantRepository.FindAsync(tenantId).Returns((Tenant?)null);
+        tenantRepository.FindAsync(tenantId, cancellationToken: Arg.Any<CancellationToken>()).Returns((Tenant?)null);
 
         var appService = CreateAppService(tenantRepository);
         var currentTenant = GetRequiredService<ICurrentTenant>();
@@ -103,7 +104,7 @@ public class ProgramDetailsAppServiceTests(ITestOutputHelper outputHelper) : Gra
         var tenant = CreateTenant(tenantId);
 
         var tenantRepository = Substitute.For<ITenantRepository>();
-        tenantRepository.FindAsync(tenantId).Returns(tenant);
+        tenantRepository.FindAsync(tenantId, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
 
         var appService = CreateAppService(tenantRepository);
         var currentTenant = GetRequiredService<ICurrentTenant>();
@@ -125,7 +126,7 @@ public class ProgramDetailsAppServiceTests(ITestOutputHelper outputHelper) : Gra
         tenant.GetProperty("Division")?.ToString().ShouldBe("Housing Division");
         tenant.GetProperty("Branch")?.ToString().ShouldBe(string.Empty);
         tenant.GetProperty("Description")?.ToString().ShouldBe(string.Empty);
-        await tenantRepository.Received(1).UpdateAsync(tenant);
+        await tenantRepository.Received(1).UpdateAsync(tenant, cancellationToken: Arg.Any<CancellationToken>());
     }
 
     [Fact]

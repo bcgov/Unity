@@ -9,7 +9,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Uow;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.Notifications;
 
@@ -29,7 +29,7 @@ public class ScheduledNotificationTemplateLockTests(ITestOutputHelper outputHelp
         {
             TenantId = GetRequiredService<ICurrentTenant>().Id
         };
-        await templates.InsertAsync(template, autoSave: true);
+        await templates.InsertAsync(template, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         await Should.ThrowAsync<BusinessException>(() => scheduleService.CreateAsync(
             new CreateUpdateNotificationDto { EmailTemplateId = Guid.NewGuid() }));
@@ -39,20 +39,20 @@ public class ScheduledNotificationTemplateLockTests(ITestOutputHelper outputHelp
 
         var inUse = await Should.ThrowAsync<BusinessException>(() => templateService.DeleteTemplate(template.Id));
         inUse.Code.ShouldBe(NotificationsErrorCodes.TemplateInUse);
-        (await templates.GetAsync(template.Id)).ShouldNotBeNull();
+        (await templates.GetAsync(template.Id, cancellationToken: TestContext.Current.CancellationToken)).ShouldNotBeNull();
 
         var deletedTemplate = new EmailTemplate(Guid.NewGuid(), "deleted template", "", "", "", "", "")
         {
             TenantId = GetRequiredService<ICurrentTenant>().Id
         };
-        await templates.InsertAsync(deletedTemplate, autoSave: true);
+        await templates.InsertAsync(deletedTemplate, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         await templateService.DeleteTemplate(deletedTemplate.Id);
 
         await Should.ThrowAsync<BusinessException>(() => scheduleService.CreateAsync(
             new CreateUpdateNotificationDto { EmailTemplateId = deletedTemplate.Id }));
         await Should.ThrowAsync<BusinessException>(() => scheduleService.UpdateAsync(schedule.Id,
             new CreateUpdateNotificationDto { EmailTemplateId = deletedTemplate.Id }));
-        (await schedules.GetAsync(schedule.Id)).EmailTemplateId.ShouldBe(template.Id);
+        (await schedules.GetAsync(schedule.Id, cancellationToken: TestContext.Current.CancellationToken)).EmailTemplateId.ShouldBe(template.Id);
     }
 
     [Theory]
@@ -72,7 +72,7 @@ public class ScheduledNotificationTemplateLockTests(ITestOutputHelper outputHelp
         {
             TenantId = tenant.Id
         };
-        await templates.InsertAsync(template, autoSave: true);
+        await templates.InsertAsync(template, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var firstSchedule = await scheduleService.CreateAsync(
             new CreateUpdateNotificationDto { EmailTemplateId = template.Id });
@@ -90,7 +90,7 @@ public class ScheduledNotificationTemplateLockTests(ITestOutputHelper outputHelp
             Status = emailStatus
         };
         EmailOwnership.SetTemplateId(email, template.Id);
-        await emails.InsertAsync(email, autoSave: true);
+        await emails.InsertAsync(email, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         // Delivery status does not retire an active plan.
         var activePlanError = await Should.ThrowAsync<BusinessException>(
@@ -109,12 +109,12 @@ public class ScheduledNotificationTemplateLockTests(ITestOutputHelper outputHelp
         (await templateService.GetTemplateById(Guid.NewGuid())).ShouldBeNull();
         foreach (var scheduleId in new[] { firstSchedule.Id, secondSchedule.Id })
         {
-            var cancelledPlan = await schedules.GetAsync(scheduleId);
+            var cancelledPlan = await schedules.GetAsync(scheduleId, cancellationToken: TestContext.Current.CancellationToken);
             cancelledPlan.IsActive.ShouldBeFalse();
             cancelledPlan.EmailTemplateId.ShouldBe(template.Id);
         }
 
-        var retainedEmail = await emails.GetAsync(email.Id);
+        var retainedEmail = await emails.GetAsync(email.Id, cancellationToken: TestContext.Current.CancellationToken);
         retainedEmail.Subject.ShouldBe(email.Subject);
         retainedEmail.Body.ShouldBe(email.Body);
         retainedEmail.Status.ShouldBe(emailStatus);
@@ -125,20 +125,20 @@ public class ScheduledNotificationTemplateLockTests(ITestOutputHelper outputHelp
         var reactivationError = await Should.ThrowAsync<BusinessException>(() => scheduleService.UpdateAsync(
             firstSchedule.Id, new CreateUpdateNotificationDto { EmailTemplateId = template.Id, IsActive = true }));
         reactivationError.Code.ShouldBe(NotificationsErrorCodes.TemplateNotAvailable);
-        (await schedules.GetAsync(firstSchedule.Id)).IsActive.ShouldBeFalse();
+        (await schedules.GetAsync(firstSchedule.Id, cancellationToken: TestContext.Current.CancellationToken)).IsActive.ShouldBeFalse();
 
         var replacement = new EmailTemplate(Guid.NewGuid(), "replacement template", "", "", "", "", "")
         {
             TenantId = tenant.Id
         };
-        await templates.InsertAsync(replacement, autoSave: true);
+        await templates.InsertAsync(replacement, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         await scheduleService.UpdateAsync(firstSchedule.Id,
             new CreateUpdateNotificationDto { EmailTemplateId = replacement.Id, IsActive = true });
 
-        var reactivatedPlan = await schedules.GetAsync(firstSchedule.Id);
+        var reactivatedPlan = await schedules.GetAsync(firstSchedule.Id, cancellationToken: TestContext.Current.CancellationToken);
         reactivatedPlan.IsActive.ShouldBeTrue();
         reactivatedPlan.EmailTemplateId.ShouldBe(replacement.Id);
-        EmailOwnership.GetTemplateId(await emails.GetAsync(email.Id)).ShouldBe(template.Id);
+        EmailOwnership.GetTemplateId(await emails.GetAsync(email.Id, cancellationToken: TestContext.Current.CancellationToken)).ShouldBe(template.Id);
     }
 }

@@ -23,9 +23,11 @@ internal static class IdentityExtraPropertiesCopier
 public partial class IdentityRoleDtoToAssignedRoleViewModelMapper : MapperBase<IdentityRoleDto, AssignedRoleViewModel>
 {
     [MapperIgnoreTarget(nameof(AssignedRoleViewModel.IsAssigned))]
+    [MapperIgnoreTarget(nameof(AssignedRoleViewModel.IsAssignable))]
     public override partial AssignedRoleViewModel Map(IdentityRoleDto source);
 
     [MapperIgnoreTarget(nameof(AssignedRoleViewModel.IsAssigned))]
+    [MapperIgnoreTarget(nameof(AssignedRoleViewModel.IsAssignable))]
     public override partial void Map(IdentityRoleDto source, AssignedRoleViewModel destination);
 }
 

@@ -23,8 +23,7 @@ public class AIPromptDataSeederTests
         var promptRepository = Substitute.For<IRepository<AIPrompt, Guid>>();
         var insertedPrompts = new List<AIPrompt>();
         promptRepository
-            .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>())
-            .Returns((AIPrompt?)null);
+            .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns((AIPrompt?)null);
         promptRepository
             .InsertAsync(Arg.Any<AIPrompt>(), Arg.Any<bool>(), Arg.Any<System.Threading.CancellationToken>())
             .ReturnsForAnyArgs(callInfo =>
@@ -75,11 +74,10 @@ public class AIPromptDataSeederTests
         var promptRepository = Substitute.For<IRepository<AIPrompt, Guid>>();
         var insertedPrompts = new List<AIPrompt>();
         promptRepository
-            .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>())
-            .ReturnsForAnyArgs(callInfo =>
+            .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).ReturnsForAnyArgs(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIPrompt, bool>>>().Compile();
-                return Task.FromResult<AIPrompt>(predicate(newest) ? newest : null!);
+                return Task.FromResult<AIPrompt?>(predicate(newest) ? newest : null);
             });
         promptRepository
             .InsertAsync(Arg.Any<AIPrompt>(), Arg.Any<bool>(), Arg.Any<System.Threading.CancellationToken>())
@@ -112,12 +110,11 @@ public class AIPromptDataSeederTests
         var promptVersion = existingPrompt.VersionNumber;
         var promptRepository = Substitute.For<IRepository<AIPrompt, Guid>>();
         promptRepository
-            .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>())
-            .ReturnsForAnyArgs(callInfo =>
+            .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).ReturnsForAnyArgs(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIPrompt, bool>>>().Compile();
                 var probe = new AIPrompt(Guid.NewGuid(), promptName, promptVersion, string.Empty, string.Empty);
-                return Task.FromResult<AIPrompt>(predicate(probe) ? existingPrompt : null!);
+                return Task.FromResult<AIPrompt?>(predicate(probe) ? existingPrompt : null);
             });
         promptRepository
             .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>(), Arg.Any<System.Threading.CancellationToken>())
@@ -125,7 +122,7 @@ public class AIPromptDataSeederTests
             {
                 var predicate = callInfo.Arg<Expression<Func<AIPrompt, bool>>>().Compile();
                 var probe = new AIPrompt(Guid.NewGuid(), promptName, promptVersion, string.Empty, string.Empty);
-                return Task.FromResult<AIPrompt>(predicate(probe) ? existingPrompt : null!);
+                return Task.FromResult<AIPrompt?>(predicate(probe) ? existingPrompt : null);
             });
         promptRepository
             .UpdateAsync(Arg.Any<AIPrompt>(), true, Arg.Any<System.Threading.CancellationToken>())
@@ -141,7 +138,7 @@ public class AIPromptDataSeederTests
         existingPrompt.UserPrompt.ShouldBe("old user prompt");
         existingPrompt.MetadataJson.ShouldBe("old metadata");
         existingPrompt.IsActive.ShouldBeFalse();
-        await promptRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, default);
+        await promptRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, TestContext.Current.CancellationToken);
     }
     private static void AssertVersions(
         IEnumerable<AIPrompt> prompts,

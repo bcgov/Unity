@@ -6,7 +6,7 @@ using System;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Uow;
 using Unity.GrantManager.Applications;
-using Xunit.Abstractions;
+
 using System.Collections.Generic;
 using Unity.GrantManager.GlobalTag;
 using System.Xml.Linq;
@@ -44,7 +44,7 @@ namespace Unity.GrantManager.GrantApplications
         {
             // Arrange            
             // Arrange
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             // Act
             List<Guid> ids = new List<Guid>();
@@ -64,7 +64,7 @@ namespace Unity.GrantManager.GrantApplications
             // Arrange            
             Login(GrantManagerTestData.User1_UserId);
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             var newTag = await _tagsService.CreateTagsAsync(new TagDto { Name = "Environment" });
 

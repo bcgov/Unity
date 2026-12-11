@@ -31,11 +31,9 @@ public class CasPaymentRequestCoordinatorTests
     public async Task UpdatePaymentRequestStatus_RetriesAfterConcurrencyConflict()
     {
         var repository = Substitute.For<IPaymentRequestRepository>();
-        repository.GetAsync(PaymentRequestId)
-            .Returns(CreatePaymentRequest(), CreatePaymentRequest(), CreatePaymentRequest());
+        repository.GetAsync(PaymentRequestId, cancellationToken: Arg.Any<CancellationToken>()).Returns(CreatePaymentRequest(), CreatePaymentRequest(), CreatePaymentRequest());
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.CompleteAsync()
-            .Returns(Task.FromException(new AbpDbConcurrencyException()), Task.CompletedTask);
+        unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(Task.FromException(new AbpDbConcurrencyException()), Task.CompletedTask);
         var coordinator = CreateCoordinator(repository, unitOfWork);
 
         var result = await coordinator.UpdatePaymentRequestStatus(TenantId, PaymentRequestId, CreateCasResult());
@@ -43,76 +41,72 @@ public class CasPaymentRequestCoordinatorTests
         result.ShouldNotBeNull();
         result!.PaymentStatus.ShouldBe("Paid");
         _ = repository.Received(2).UpdateAsync(Arg.Any<PaymentRequest>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
-        _ = unitOfWork.Received(2).CompleteAsync();
+        _ = unitOfWork.Received(2).CompleteAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task UpdatePaymentRequestStatus_ReturnsCurrentRequestWhenResultIsAlreadyApplied()
     {
         var repository = Substitute.For<IPaymentRequestRepository>();
-        repository.GetAsync(PaymentRequestId)
-            .Returns(CreatePaymentRequest(), CreatePaymentRequest(paymentStatus: "Paid"));
+        repository.GetAsync(PaymentRequestId, cancellationToken: Arg.Any<CancellationToken>()).Returns(CreatePaymentRequest(), CreatePaymentRequest(paymentStatus: "Paid"));
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.CompleteAsync().Returns(Task.FromException(new AbpDbConcurrencyException()));
+        unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(Task.FromException(new AbpDbConcurrencyException()));
         var coordinator = CreateCoordinator(repository, unitOfWork);
 
         var result = await coordinator.UpdatePaymentRequestStatus(TenantId, PaymentRequestId, CreateCasResult());
 
         result!.PaymentStatus.ShouldBe("Paid");
         _ = repository.Received(1).UpdateAsync(Arg.Any<PaymentRequest>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
-        _ = unitOfWork.Received(1).CompleteAsync();
+        _ = unitOfWork.Received(1).CompleteAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task UpdatePaymentRequestStatus_RejectsStaleCasResult()
     {
         var repository = Substitute.For<IPaymentRequestRepository>();
-        repository.GetAsync(PaymentRequestId)
-            .Returns(CreatePaymentRequest(), CreatePaymentRequest(invoiceStatus: "Paid"));
+        repository.GetAsync(PaymentRequestId, cancellationToken: Arg.Any<CancellationToken>()).Returns(CreatePaymentRequest(), CreatePaymentRequest(invoiceStatus: "Paid"));
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.CompleteAsync().Returns(Task.FromException(new AbpDbConcurrencyException()));
+        unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(Task.FromException(new AbpDbConcurrencyException()));
         var coordinator = CreateCoordinator(repository, unitOfWork);
 
         var result = await coordinator.UpdatePaymentRequestStatus(TenantId, PaymentRequestId, CreateCasResult());
 
         result!.InvoiceStatus.ShouldBe("Paid");
         _ = repository.Received(1).UpdateAsync(Arg.Any<PaymentRequest>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
-        _ = unitOfWork.Received(1).CompleteAsync();
+        _ = unitOfWork.Received(1).CompleteAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task UpdatePaymentRequestStatus_RejectsStateChangedBeforeRetryLoad()
     {
         var repository = Substitute.For<IPaymentRequestRepository>();
-        repository.GetAsync(PaymentRequestId)
-            .Returns(
+        repository.GetAsync(PaymentRequestId, cancellationToken: Arg.Any<CancellationToken>()).Returns(
                 CreatePaymentRequest(),
                 CreatePaymentRequest(),
                 CreatePaymentRequest(invoiceStatus: "Paid"));
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.CompleteAsync().Returns(Task.FromException(new AbpDbConcurrencyException()));
+        unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(Task.FromException(new AbpDbConcurrencyException()));
         var coordinator = CreateCoordinator(repository, unitOfWork);
 
         var result = await coordinator.UpdatePaymentRequestStatus(TenantId, PaymentRequestId, CreateCasResult());
 
         result!.InvoiceStatus.ShouldBe("Paid");
         _ = repository.Received(1).UpdateAsync(Arg.Any<PaymentRequest>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
-        _ = unitOfWork.Received(1).CompleteAsync();
+        _ = unitOfWork.Received(1).CompleteAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task UpdatePaymentRequestStatus_ThrowsAfterMaximumConcurrencyAttempts()
     {
         var repository = Substitute.For<IPaymentRequestRepository>();
-        repository.GetAsync(PaymentRequestId)
-            .Returns(
+        repository.GetAsync(PaymentRequestId, cancellationToken: Arg.Any<CancellationToken>()).Returns(
                 CreatePaymentRequest(),
                 CreatePaymentRequest(),
                 CreatePaymentRequest(),
                 CreatePaymentRequest(),
                 CreatePaymentRequest());
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.CompleteAsync().Returns(
+        unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(
             Task.FromException(new AbpDbConcurrencyException()),
             Task.FromException(new AbpDbConcurrencyException()),
             Task.FromException(new AbpDbConcurrencyException()));
@@ -121,7 +115,7 @@ public class CasPaymentRequestCoordinatorTests
         await Should.ThrowAsync<AbpDbConcurrencyException>(() =>
             coordinator.UpdatePaymentRequestStatus(TenantId, PaymentRequestId, CreateCasResult()));
 
-        _ = unitOfWork.Received(3).CompleteAsync();
+        _ = unitOfWork.Received(3).CompleteAsync(Arg.Any<CancellationToken>());
     }
 
     [Theory]
@@ -136,9 +130,9 @@ public class CasPaymentRequestCoordinatorTests
         var paymentRequest = CreatePaymentRequest(paymentStatus: paymentStatus);
         paymentRequest.SetPaymentRequestStatus(workflowStatus);
         var repository = Substitute.For<IPaymentRequestRepository>();
-        repository.GetAsync(PaymentRequestId).Returns(paymentRequest);
+        repository.GetAsync(PaymentRequestId, cancellationToken: Arg.Any<CancellationToken>()).Returns(paymentRequest);
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.CompleteAsync().Returns(Task.CompletedTask);
+        unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
         var eventBus = Substitute.For<ILocalEventBus>();
         var coordinator = CreateCoordinator(repository, unitOfWork, eventBus);
 
@@ -163,9 +157,9 @@ public class CasPaymentRequestCoordinatorTests
         var paymentRequest = CreatePaymentRequest(paymentStatus: previousCasPaymentStatus);
         paymentRequest.SetPaymentRequestStatus(workflowStatus);
         var repository = Substitute.For<IPaymentRequestRepository>();
-        repository.GetAsync(PaymentRequestId).Returns(paymentRequest);
+        repository.GetAsync(PaymentRequestId, cancellationToken: Arg.Any<CancellationToken>()).Returns(paymentRequest);
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.CompleteAsync().Returns(Task.CompletedTask);
+        unitOfWork.CompleteAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
         var eventBus = Substitute.For<ILocalEventBus>();
         var coordinator = CreateCoordinator(repository, unitOfWork, eventBus);
         var casResult = new CasPaymentSearchResult

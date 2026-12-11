@@ -5,9 +5,8 @@ using System.Threading.Tasks;
 using Volo.Abp.Features;
 using Volo.Abp.Users;
 using Xunit;
-using Xunit.Abstractions;
-
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+using Xunit.Sdk;
+using Xunit.v3;
 
 namespace Unity.GrantManager;
 
@@ -20,14 +19,12 @@ public abstract class GrantManagerApplicationTestBase : GrantManagerTestBase<Gra
     {        
     }
 
-    public virtual async Task InitializeAsync()
-    {
-        await Task.CompletedTask;
-    }
+    public virtual ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    public virtual async Task DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
-        await Task.Delay(15);        
+        await Task.Delay(15);
+        base.Dispose();
     }
 
     protected override void AfterAddApplication(IServiceCollection services)

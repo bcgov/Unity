@@ -37,7 +37,7 @@ public class ApplicationAnalysisServiceTests
             Schema = JsonSerializer.SerializeToElement(new { required_fields = new[] { "Project Name (projectName)" } }),
             Attachments = new List<AIAttachmentItem>(),
             PromptVersion = "v1"
-        });
+        }, TestContext.Current.CancellationToken);
 
         result.ShouldContain("\"Decision\": \"ok\"");
         capturedRequest.ShouldNotBeNull();

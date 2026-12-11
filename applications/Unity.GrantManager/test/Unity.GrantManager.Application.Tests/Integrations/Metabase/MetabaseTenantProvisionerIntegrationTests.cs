@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -11,7 +12,7 @@ using Volo.Abp.Identity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.PermissionManagement;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.Integrations.Metabase;
 
@@ -51,7 +52,7 @@ public class MetabaseTenantProvisionerIntegrationTests(ITestOutputHelper outputH
                     Guid.NewGuid(), "GrantApplicationManagement.Applications", UserPermissionValueProvider.ProviderName, otherId.ToString(), tenantId));
             }
         });
-        _metabaseApiClient.GetGroupMembersAsync(22).Returns(new List<MetabaseGroupMember>());
+        _metabaseApiClient.GetGroupMembersAsync(22, Arg.Any<CancellationToken>()).Returns(new List<MetabaseGroupMember>());
 
         var rows = await WithUnitOfWorkAsync(() =>
             GetRequiredService<MetabaseTenantProvisioner>().GetMembersAsync(tenantId, 22));

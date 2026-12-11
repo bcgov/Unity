@@ -17,7 +17,7 @@ using Volo.Abp.ObjectMapping;
 using Volo.Abp.PermissionManagement;
 using Volo.Abp.Security.Encryption;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.ApplicationForms;
 
@@ -43,7 +43,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
         var after = await _service.GetListAsync(new PagedAndSortedResultRequestDto());
         after.TotalCount.ShouldBe(before.TotalCount - 1);
         after.Items.ShouldNotContain(item => item.Id == form.Id);
-        var persisted = await _forms.GetAsync(form.Id);
+        var persisted = await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken);
         persisted.IsHiddenFromList.ShouldBeTrue();
         persisted.IsDeleted.ShouldBeFalse();
         persisted.DeletionTime.ShouldBeNull();
@@ -60,7 +60,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
     {
         var form = await CreateFormAsync("Form with existing application");
         var applications = GetRequiredService<IApplicationRepository>();
-        var seededApplication = await applications.GetAsync(GrantManagerTestData.Application1_Id, includeDetails: false);
+        var seededApplication = await applications.GetAsync(GrantManagerTestData.Application1_Id, includeDetails: false, cancellationToken: TestContext.Current.CancellationToken);
         var application = await applications.InsertAsync(new Application
         {
             ApplicationFormId = form.Id,
@@ -70,7 +70,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
             ReferenceNo = "FORM-VISIBILITY-TEST",
             SubmissionDate = seededApplication.SubmissionDate,
             Payload = "{}"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         var versions = GetRequiredService<IApplicationFormVersionRepository>();
         var version = await versions.InsertAsync(new ApplicationFormVersion
         {
@@ -78,7 +78,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
             Version = 3,
             Published = true,
             SubmissionHeaderMapping = "{\"field\":\"ApplicantName\"}"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         var submissions = GetRequiredService<IApplicationFormSubmissionRepository>();
         var submission = await submissions.InsertAsync(new ApplicationFormSubmission
         {
@@ -87,7 +87,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
             ApplicationFormId = form.Id,
             ApplicationFormVersionId = version.Id,
             Submission = "{\"field\":\"original value\"}"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var beforeDeletion = await applications.GetWithFullDetailsByIdAsync(application.Id);
         beforeDeletion.ShouldNotBeNull();
@@ -103,8 +103,8 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
         loaded.ApplicationForm.Id.ShouldBe(form.Id);
         loaded.ApplicationForm.IsHiddenFromList.ShouldBeTrue();
         loaded.IsDeleted.ShouldBeFalse();
-        (await versions.GetAsync(version.Id)).SubmissionHeaderMapping.ShouldBe(version.SubmissionHeaderMapping);
-        (await submissions.GetAsync(submission.Id)).Submission.ShouldBe(submission.Submission);
+        (await versions.GetAsync(version.Id, cancellationToken: TestContext.Current.CancellationToken)).SubmissionHeaderMapping.ShouldBe(version.SubmissionHeaderMapping);
+        (await submissions.GetAsync(submission.Id, cancellationToken: TestContext.Current.CancellationToken)).Submission.ShouldBe(submission.Submission);
         var details = await _service.GetFormDetailsByApplicationIdAsync(application.Id);
         details.ApplicationFormName.ShouldBe(form.ApplicationFormName);
         details.ApplicationFormVersion.ShouldBe(3);
@@ -158,7 +158,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
             }));
 
         exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ParentFormUnavailable);
-        (await _forms.GetAsync(child.Id)).ParentFormId.ShouldBeNull();
+        (await _forms.GetAsync(child.Id, cancellationToken: TestContext.Current.CancellationToken)).ParentFormId.ShouldBeNull();
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
 
         await _service.SavePaymentConfiguration(configuration);
 
-        var persisted = await _forms.GetAsync(child.Id);
+        var persisted = await _forms.GetAsync(child.Id, cancellationToken: TestContext.Current.CancellationToken);
         persisted.ParentFormId.ShouldBe(parent.Id);
         persisted.PaymentApprovalThreshold.ShouldBe(2500m);
         (await _service.GetAsync(parent.Id)).ApplicationFormName.ShouldBe(parent.ApplicationFormName);
@@ -201,8 +201,8 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
             _service.PatchAiConfig(form.Id, new AIConfigDto { AutomaticallyGenerateAIAnalysis = true }));
         await Should.ThrowAsync<EntityNotFoundException>(() =>
             _service.SavePaymentConfiguration(new FormPaymentConfigurationDto { ApplicationFormId = form.Id }));
-        (await _forms.GetAsync(form.Id)).IsHiddenFromList.ShouldBeTrue();
-        (await _forms.GetAsync(form.Id)).ApplicationFormName.ShouldBe(form.ApplicationFormName);
+        (await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken)).IsHiddenFromList.ShouldBeTrue();
+        (await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken)).ApplicationFormName.ShouldBe(form.ApplicationFormName);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
         await _service.DeleteAsync(form.Id);
         await _service.DeleteAsync(form.Id);
 
-        var persisted = await _forms.GetAsync(form.Id);
+        var persisted = await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken);
         persisted.IsHiddenFromList.ShouldBeTrue();
         persisted.IsDeleted.ShouldBeFalse();
     }
@@ -237,8 +237,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
         var grants = GetRequiredService<IPermissionGrantRepository>();
         foreach (var role in UnityRoles.DefinedRoles)
         {
-            var permissions = await grants.GetListAsync(
-                [GrantManagerPermissions.ApplicationForms.Delete], RolePermissionValueProvider.ProviderName, role);
+            var permissions = await grants.GetListAsync([GrantManagerPermissions.ApplicationForms.Delete], RolePermissionValueProvider.ProviderName, role, TestContext.Current.CancellationToken);
 
             permissions.Count.ShouldBe(role == UnityRoles.ProgramManager ? 1 : 0);
         }
@@ -259,7 +258,7 @@ public class ApplicationFormDeletionTests : GrantManagerApplicationTestBase
 
         using (tenant.Change(otherTenantId))
         {
-            (await _forms.GetAsync(form.Id)).IsHiddenFromList.ShouldBeFalse();
+            (await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken)).IsHiddenFromList.ShouldBeFalse();
         }
     }
 

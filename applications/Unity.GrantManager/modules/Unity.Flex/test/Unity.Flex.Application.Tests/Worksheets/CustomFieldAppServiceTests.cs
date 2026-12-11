@@ -1,7 +1,7 @@
 ﻿using System.Threading.Tasks;
 using System;
 using Unity.Flex.Domain.Worksheets;
-using Xunit.Abstractions;
+
 using Xunit;
 using Shouldly;
 using Volo.Abp.Uow;
@@ -56,7 +56,7 @@ namespace Unity.Flex.Worksheets
             });
 
             // Assert
-            var customField = await _customFieldRepository.GetAsync(customFieldId);
+            var customField = await _customFieldRepository.GetAsync(customFieldId, cancellationToken: TestContext.Current.CancellationToken);
             customField.ShouldNotBeNull();
             customField.Key.ShouldBe("editKeyU");
             customField.Label.ShouldBe("editLabelU");
@@ -74,7 +74,7 @@ namespace Unity.Flex.Worksheets
             await _customFieldAppService.DeleteAsync(customFieldId);
 
             // Assert
-            await _customFieldRepository.GetAsync(customFieldId).ShouldThrowAsync<EntityNotFoundException>();
+            await _customFieldRepository.GetAsync(customFieldId, cancellationToken: TestContext.Current.CancellationToken).ShouldThrowAsync<EntityNotFoundException>();
         }
 
         private async Task<Guid> CreateCustomField(string key, string label)
