@@ -45,6 +45,7 @@ public static class GrantManagerDomainErrorCodes
     /* CHEFS FORM REGISTRATION */
     public const string ChefsFormInitializationFailed = "GrantManager:ChefsFormInitializationFailed";
     public const string ChefsFormAlreadyRegistered = "GrantManager:ChefsFormAlreadyRegistered";
+    public const string ChefsFormBelongsToDeletedForm = "GrantManager:ChefsFormBelongsToDeletedForm";
 
     /* APPLICANT PORTAL EXTERNAL LINKS */
     public const string RenewalLinkRequiredForVisibility = "GrantManager:RenewalLinkRequiredForVisibility";

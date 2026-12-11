@@ -25,5 +25,7 @@ namespace Unity.GrantManager.ApplicationForms
         Task<ApplicationFormDetailsDto> GetFormDetailsByApplicationIdAsync(Guid applicationId);
         Task SavePaymentConfiguration(FormPaymentConfigurationDto dto);
         Task<PagedResultDto<ParentFormLookupDto>> GetParentFormLookupAsync(ParentFormLookupRequestDto input);
+        Task<ChefsFormRegistrationDto> GetChefsFormRegistrationAsync(string chefsFormId);
+        Task<ApplicationFormDto> RestoreAsync(Guid id);
     }
 }
