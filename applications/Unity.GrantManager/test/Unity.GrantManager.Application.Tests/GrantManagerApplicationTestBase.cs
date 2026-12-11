@@ -26,7 +26,8 @@ public abstract class GrantManagerApplicationTestBase : GrantManagerTestBase<Gra
 
     public virtual async ValueTask DisposeAsync()
     {
-        await Task.Delay(15);        
+        await Task.Delay(15);
+        base.Dispose();
     }
 
     protected override void AfterAddApplication(IServiceCollection services)

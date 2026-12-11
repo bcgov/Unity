@@ -17,7 +17,9 @@ namespace Unity.GrantManager;
  */
 public abstract class GrantManagerTestBase<TStartupModule> : AbpIntegratedTest<TStartupModule>
     where TStartupModule : IAbpModule
-{    
+{
+    private bool _disposed;
+
     protected GrantManagerTestBase()
     {
     }
@@ -29,6 +31,12 @@ public abstract class GrantManagerTestBase<TStartupModule> : AbpIntegratedTest<T
 
     public override void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
         // ABP builds IConfiguration with reloadOnChange and SetBasePath, and nothing disposes the
         // resulting PhysicalFileProvider, so each test host leaks an appsettings.json file watcher
         // (an inotify instance on Linux, capped at 128 on CI runners). Disposing the root alone
