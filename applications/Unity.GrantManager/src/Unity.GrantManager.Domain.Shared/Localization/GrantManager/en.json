@@ -341,6 +341,7 @@
     "GrantManager:DueDateInPast": "Due Date cannot be a past date.",
     "GrantManager:DecisionDateInFuture": "Decision Date cannot be a future date.",
     "GrantManager:ApprovedAmountRequired": "Approved amount cannot be 0.",
+    "GrantManager:ApprovedAmountRequiredForApproval": "The approved amount cannot be zero. Please enter a valid amount before approving this application.",
     "GrantManager:RecommendedAmountRequired": "Recommended amount cannot be 0.",
     "GrantManager:ProjectInfoZonesNotEnabled": "The Project Info zones are not enabled for this application form.",
     "GrantManager:AttachmentResyncFailed": "Attachments could not be resynced from CHEFS. The existing attachments are unchanged.",
