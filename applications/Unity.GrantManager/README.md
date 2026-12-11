@@ -20,6 +20,8 @@ This is the main grant management application for the Unity platform. It include
 
 Restore JavaScript dependencies with `abp install-libs` before running `Unity.GrantManager.Web.Tests` on a clean checkout. The welcome-page test renders the application's style and script bundles, which require the Git-ignored files under `src/Unity.GrantManager.Web/wwwroot/libs` (including `abp/core/abp.css`). The branch-protection workflows restore these assets only for the web-test matrix job.
 
+The HTTP test host uses real authorization; the shared integrated tests' always-allow services are replaced only in that host. `WebTestFixture` supplies static OpenID Connect discovery configuration so anonymous-request tests can verify login challenges without contacting an identity provider. Both web and Flex component fixtures use the main web project's content root, including when running in Development.
+
 ### Running Application Tests
 
 Run `dotnet test test/Unity.GrantManager.Application.Tests/Unity.GrantManager.Application.Tests.csproj` from this folder. CI uses the four-thread conservative parallel profile in `test/Unity.GrantManager.Application.Tests/xunit.runner.ci.json`. Integrated test hosts use a shared no-op logger factory because Quartz stores its logging provider process-wide; disposing one host must not invalidate logging for another. Production logging is unchanged.

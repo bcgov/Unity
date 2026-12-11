@@ -1,10 +1,13 @@
 using System;
 using System.Linq;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Unity.Modules.Shared.MessageBrokers.RabbitMQ.Interfaces;
 using Xunit;
 
@@ -20,6 +23,17 @@ public class WebTestFixture : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
+            services.PostConfigure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, options =>
+            {
+                options.ClientId = "web-tests";
+                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(
+                    new OpenIdConnectConfiguration
+                    {
+                        Issuer = "https://identity.example.test",
+                        AuthorizationEndpoint = "https://identity.example.test/authorize"
+                    });
+            });
+
             var hostedServices = services
                 .Where(d => typeof(IHostedService)
                     .IsAssignableFrom(d.ServiceType))
