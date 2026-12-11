@@ -5,8 +5,6 @@ using System.Threading.Tasks;
 using Volo.Abp.Features;
 using Volo.Abp.Users;
 using Xunit;
-using Xunit.Sdk;
-using Xunit.v3;
 
 namespace Unity.GrantManager;
 

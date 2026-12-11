@@ -10,6 +10,7 @@ using Volo.Abp.Security.Encryption;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.DependencyInjection;
 using Unity.Modules.Shared.Http;
+using Unity.Modules.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
 
 namespace Unity.GrantManager.Integrations.Chefs
@@ -111,10 +112,11 @@ namespace Unity.GrantManager.Integrations.Chefs
             var sanitizedUrl = url.Replace(Environment.NewLine, string.Empty, StringComparison.Ordinal)
                                   .Replace("\n", string.Empty, StringComparison.Ordinal)
                                   .Replace("\r", string.Empty, StringComparison.Ordinal);
+            var formGuidForLogging = chefsApplicationFormGuid;
             logger.LogInformation(
                 "Sending GET request to {Url} using basic auth with FormGuid: {FormGuid}",
                 sanitizedUrl,
-                chefsApplicationFormGuid
+                formGuidForLogging?.RemoveNewLines()
             );
 
             var response = await resilientRestClient.HttpAsync(

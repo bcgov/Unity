@@ -3,7 +3,6 @@ using NSubstitute;
 using Shouldly;
 using System;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Unity.GrantManager.ApplicantProfile;
 using Unity.GrantManager.ApplicantProfile.ProfileData;

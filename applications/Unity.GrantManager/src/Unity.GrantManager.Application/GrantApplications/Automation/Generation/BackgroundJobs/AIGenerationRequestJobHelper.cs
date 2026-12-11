@@ -3,7 +3,6 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Unity.AI.Domain;
 using Unity.AI.RateLimit;
 using Unity.GrantManager.Applications;
 using Volo.Abp.AspNetCore.ExceptionHandling;

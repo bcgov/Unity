@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Unity.Reporting.Domain.Configuration;
 
 namespace Unity.Reporting.Configuration.FieldsProviders
 {

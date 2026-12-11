@@ -5,10 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Unity.AI.Models;
 using Unity.AI.Operations;
 using Unity.Flex.Scoresheets.Enums;
-using Unity.GrantManager.Applications;
 using Xunit;
 
 namespace Unity.GrantManager.AI.Operations;

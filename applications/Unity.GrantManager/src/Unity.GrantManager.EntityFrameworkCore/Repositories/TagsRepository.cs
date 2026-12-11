@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.GlobalTag;
 using Unity.GrantManager.EntityFrameworkCore;
-using Unity.GrantManager.Applications;
 using Unity.Payments.EntityFrameworkCore;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;

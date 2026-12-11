@@ -101,17 +101,15 @@ def _sanitize_card_id(card_id):
     return None
 
 
-def _error_response(error_type, message, status, detail=None):
+def _error_response(error_type, message, status):
     """Build a consistent error JSON response.
 
     Schema:
         error_type  – machine-readable key (rate_limit | connection_error | ai_failure | server_error | preparing)
         message     – user-facing text
-        detail      – optional developer-facing detail (not shown to users)
+    Internal exception details belong only in server-side logs.
     """
     body = {"error_type": error_type, "message": message}
-    if detail:
-        body["detail"] = detail
     return jsonify(body), status
 
 
@@ -132,7 +130,6 @@ def _classify_sql_generation_error(error):
             "rate_limit",
             "Azure OpenAI rate limit exceeded. Please try again in a few moments.",
             429,
-            detail=error_str,
         )
     if isinstance(error, (openai.APITimeoutError, openai.APIConnectionError)):
         logger.error("Connection/timeout error talking to Azure OpenAI")
@@ -140,7 +137,6 @@ def _classify_sql_generation_error(error):
             "connection_error",
             "Connection error during SQL generation. Please try again.",
             503,
-            detail=error_str,
         )
     if isinstance(error, (openai.AuthenticationError, openai.PermissionDeniedError)):
         logger.error("Azure OpenAI auth error - check API key/permissions configuration")
@@ -148,7 +144,6 @@ def _classify_sql_generation_error(error):
             "server_error",
             "Service configuration error. Please contact support.",
             503,
-            detail=error_str,
         )
     if isinstance(error, openai.APIStatusError):
         logger.error("Azure OpenAI returned an error status")
@@ -156,7 +151,6 @@ def _classify_sql_generation_error(error):
             "server_error",
             "Something went wrong during SQL generation. Please try again.",
             500,
-            detail=error_str,
         )
 
     # Check if it's a rate limit
@@ -166,7 +160,6 @@ def _classify_sql_generation_error(error):
             "rate_limit",
             "Azure OpenAI rate limit exceeded. Please try again in a few moments.",
             429,
-            detail=error_str
         )
 
     # Check if it's a connection / network / config error
@@ -182,7 +175,6 @@ def _classify_sql_generation_error(error):
             "connection_error",
             "Connection error during SQL generation. Please try again.",
             503,
-            detail=error_str
         )
 
     # Check if it's an authentication/authorization error (e.g. missing/invalid Azure OpenAI API key)
@@ -192,7 +184,6 @@ def _classify_sql_generation_error(error):
             "server_error",
             "Service configuration error. Please contact support.",
             503,
-            detail=error_str
         )
 
     logger.error("Unknown error during SQL generation")
@@ -200,7 +191,6 @@ def _classify_sql_generation_error(error):
         "server_error",
         "Something went wrong during SQL generation. Please try again.",
         500,
-        detail=error_str
     )
 
 
@@ -982,7 +972,6 @@ def ask():
             "server_error",
             "Something went wrong on our end. Please try again.",
             500,
-            detail=str(e)
         )
 
 
@@ -1008,7 +997,6 @@ def get_data_model_views():
             "server_error",
             "Failed to discover available views. Please try again.",
             500,
-            detail=str(e)
         )
 
 
@@ -1084,7 +1072,6 @@ def preview_data_models():
             "server_error",
             "Failed to generate data model proposal. Please try again.",
             500,
-            detail=str(e)
         )
 
 
@@ -1155,7 +1142,7 @@ def list_data_models():
     except Exception as e:
         logger.exception(f"Error in /api/data-models/list: {e}")
         return _error_response(
-            "server_error", "Failed to list existing models.", 500, detail=str(e)
+            "server_error", "Failed to list existing models.", 500
         )
 
 
@@ -1192,7 +1179,7 @@ def data_model_detail():
     except Exception as e:
         logger.exception(f"Error in /api/data-models/detail: {e}")
         return _error_response(
-            "server_error", "Failed to fetch model detail.", 500, detail=str(e)
+            "server_error", "Failed to fetch model detail.", 500
         )
 
 
@@ -1229,7 +1216,7 @@ def data_model_preview_data():
     except Exception as e:
         logger.exception(f"Error in /api/data-models/preview-data: {e}")
         return _error_response(
-            "server_error", "Failed to preview model data.", 500, detail=str(e)
+            "server_error", "Failed to preview model data.", 500
         )
 
 

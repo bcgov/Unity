@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 interface Dot {
   x: number;
@@ -35,6 +35,7 @@ function randomUnit(): number {
 @Component({
   selector: 'sql-loader',
   templateUrl: './sql-loader.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./sql-loader.css']
 })
 export class SqlLoaderComponent implements AfterViewInit, OnDestroy {

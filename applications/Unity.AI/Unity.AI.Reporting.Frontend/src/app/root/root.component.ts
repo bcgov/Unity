@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router, RouterOutlet } from '@angular/router';
 import { ApiService } from '../services/api.service';
@@ -19,6 +19,7 @@ import { LoggerService } from '../services/logger.service';
       <router-outlet></router-outlet>
     }
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .loading-container {
       display: flex;

@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Authorization;
 using Unity.Payments.Permissions;
 using Unity.Payments.Domain.Suppliers;
 using Unity.GrantManager.Payments;
+using Unity.Modules.Shared.Utils;
 
 
 namespace Unity.Payments.Web.Pages.Payments
@@ -77,7 +78,7 @@ namespace Unity.Payments.Web.Pages.Payments
 
                 if (applicationIds == null || applicationIds.Count == 0)
                 {
-                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey);
+                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey?.RemoveNewLines());
                     ViewData["Error"] = "The session has expired. Please select applications and try again.";
                     DisableSubmit = true;
                     return;

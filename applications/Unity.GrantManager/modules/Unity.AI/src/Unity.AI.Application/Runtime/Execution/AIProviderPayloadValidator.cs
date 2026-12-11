@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using Unity.AI.Models;
 
 namespace Unity.AI.Runtime.Execution
 {

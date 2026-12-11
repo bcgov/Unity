@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Unity.AI.Models;
 using Unity.AI.Runtime.Prompts;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;

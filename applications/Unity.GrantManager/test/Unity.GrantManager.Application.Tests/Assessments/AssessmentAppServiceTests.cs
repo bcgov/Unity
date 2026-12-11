@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
-using Unity.GrantManager.Comments;
 using Unity.GrantManager.Localization;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;

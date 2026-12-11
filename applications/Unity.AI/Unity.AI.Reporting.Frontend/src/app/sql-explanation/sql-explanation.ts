@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, OnDestroy, ChangeDetectorRef, inject, ChangeDetectionStrategy } from '@angular/core';
 
 
 @Component({
@@ -18,6 +18,7 @@ import { Component, Input, OnChanges, SimpleChanges, OnDestroy, ChangeDetectorRe
       </div>
     }
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .sql-explanation-bubble {
       position: relative;
