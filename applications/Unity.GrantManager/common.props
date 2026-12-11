@@ -34,4 +34,11 @@
                       Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"
+                      Condition="'$(MSBuildProjectName)' == 'Unity.GrantManager.Application' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Application.Contracts' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Application.Tests' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.DbMigrator' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Domain' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Domain.Tests' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.EntityFrameworkCore' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.EntityFrameworkCore.Tests' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.HttpApi' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.TestBase' Or '$(MSBuildProjectName)' == 'Unity.SharedKernel'" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16"
+                      Condition="'$(MSBuildProjectName)' == 'Unity.GrantManager.Application' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Application.Tests' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.DbMigrator' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Domain' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Domain.Tests' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.EntityFrameworkCore' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.EntityFrameworkCore.Tests' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.TestBase' Or '$(MSBuildProjectName)' == 'Unity.GrantManager.Web.Tests'" />
+  </ItemGroup>
+
 </Project>

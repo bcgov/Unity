@@ -6,7 +6,7 @@ using Unity.Flex.Reporting.Configuration;
 using Unity.Flex.Scoresheets.Enums;
 using Unity.Flex.Worksheets.Definitions;
 using Xunit;
-using Xunit.Abstractions;
+
 using ScoresheetEntity = Unity.Flex.Domain.Scoresheets.Scoresheet;
 
 namespace Unity.Flex.Tests.Reporting

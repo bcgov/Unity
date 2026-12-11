@@ -34,7 +34,7 @@ public class GrantManagerWebTestModule : AbpModule
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         ConfigureLocalizationServices(context.Services);
-        ConfigureNavigationServices(context.Services);        
+        ConfigureNavigationServices(context.Services);
     }
 
     private static void ConfigureLocalizationServices(IServiceCollection services)

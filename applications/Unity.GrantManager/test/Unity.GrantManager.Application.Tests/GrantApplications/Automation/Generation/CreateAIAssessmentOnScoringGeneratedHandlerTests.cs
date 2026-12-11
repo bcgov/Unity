@@ -12,7 +12,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Features;
 using Volo.Abp.Uow;
 using Xunit;
-using Xunit.Abstractions;
+
 namespace Unity.GrantManager.GrantApplications.Automation;
 public class CreateAIAssessmentOnScoringGeneratedHandlerTests : GrantManagerApplicationTestBase
 {

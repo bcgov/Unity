@@ -13,7 +13,7 @@ using Volo.Abp.BackgroundJobs;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.Reporting.Application.Tests.Configuration
 {
