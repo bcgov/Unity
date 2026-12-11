@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.Contacts;
+using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.TestHelpers;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
