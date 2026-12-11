@@ -75,6 +75,23 @@ jobs:
         with:
           global-json-file: applications/Unity.GrantManager/global.json
 
+      - name: Set up Node.js for web test assets
+        if: matrix.project == 'applications/Unity.GrantManager/test/Unity.GrantManager.Web.Tests/Unity.GrantManager.Web.Tests.csproj'
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Restore web client libraries
+        if: matrix.project == 'applications/Unity.GrantManager/test/Unity.GrantManager.Web.Tests/Unity.GrantManager.Web.Tests.csproj'
+        working-directory: applications/Unity.GrantManager/src/Unity.GrantManager.Web
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+        run: |
+          corepack enable
+          dotnet tool install --tool-path "$RUNNER_TEMP/abp-cli" Volo.Abp.Cli --version 10.7.0
+          "$RUNNER_TEMP/abp-cli/abp" install-libs
+          test -s wwwroot/libs/abp/core/abp.css
+
       - name: Ensure TestResults folder exists
         run: mkdir -p TestResults
 

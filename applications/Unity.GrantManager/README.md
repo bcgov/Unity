@@ -16,6 +16,10 @@ This is the main grant management application for the Unity platform. It include
 4. **Create the Database**: If you are using Visual Studio, right click on the `Unity.GrantManager.DbMigrator` project, select Set as StartUp Project, then hit Ctrl+F5 to run it without debugging. It will create the initial database and seed the initial data.
 5. **Run the Web Application**: Right click on the `Unity.GrantManager.Web` project, select Set as StartUp Project and run the application (F5 or Ctrl+F5 in Visual Studio).
 
+### Running Web Tests
+
+Restore JavaScript dependencies with `abp install-libs` before running `Unity.GrantManager.Web.Tests` on a clean checkout. The welcome-page test renders the application's style and script bundles, which require the Git-ignored files under `src/Unity.GrantManager.Web/wwwroot/libs` (including `abp/core/abp.css`). The branch-protection workflows restore these assets only for the web-test matrix job.
+
 ### Creating Entity Framework Migrations
 
 1. Update the entity classes and DbContext class
