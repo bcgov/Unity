@@ -48,7 +48,7 @@ public class ApplicantUpdateEmailRecoveryWorkerTests
         var records = new[] { pending, sent, failed, cancelled, attempted, unrelated, recent, boundary };
 
         var tenants = Substitute.For<ITenantRepository>();
-        tenants.GetListAsync(cancellationToken: TestContext.Current.CancellationToken).Returns(new List<Tenant> { CreateTenant(tenantId) });
+        tenants.GetListAsync(cancellationToken: Arg.Any<CancellationToken>()).Returns(new List<Tenant> { CreateTenant(tenantId) });
         var logs = Substitute.For<IEmailLogsRepository>();
         logs.GetQueryableAsync().Returns(records.AsQueryable());
         var executer = Substitute.For<IAsyncQueryableExecuter>();

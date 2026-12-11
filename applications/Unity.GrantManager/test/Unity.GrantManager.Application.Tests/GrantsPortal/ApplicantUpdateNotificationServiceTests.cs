@@ -348,7 +348,7 @@ public class ApplicantUpdateNotificationServiceTests
         _savedEmail.ShouldNotBeNull();
         _savedEmail.Status.ShouldBe(EmailStatus.Initialized);
         _savedEmail.RetryAttempts.ShouldBe(0);
-        await _notificationUow.Received(1).CompleteAsync(TestContext.Current.CancellationToken);
+        await _notificationUow.Received(1).CompleteAsync(Arg.Any<CancellationToken>());
     }
 
     [Theory]
@@ -384,7 +384,7 @@ public class ApplicantUpdateNotificationServiceTests
                     .Returns(Task.FromException<EmailLog>(error));
                 break;
             case "commit":
-                _notificationUow.CompleteAsync(TestContext.Current.CancellationToken).Returns(Task.FromException(error));
+                _notificationUow.CompleteAsync(Arg.Any<CancellationToken>()).Returns(Task.FromException(error));
                 break;
         }
 

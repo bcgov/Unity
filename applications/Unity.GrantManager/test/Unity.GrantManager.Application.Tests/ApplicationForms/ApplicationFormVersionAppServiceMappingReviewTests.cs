@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using NSubstitute;
 using Microsoft.Extensions.Localization;
@@ -40,7 +41,7 @@ public class ApplicationFormVersionAppServiceMappingReviewTests(ITestOutputHelpe
         var remainingSuggestionId = Guid.NewGuid();
         var formVersion = new ApplicationFormVersion { SubmissionHeaderMapping = "{}" };
         var repository = Substitute.For<IRepository<ApplicationFormVersion, Guid>>();
-        repository.GetAsync(formVersionId, cancellationToken: TestContext.Current.CancellationToken).Returns(formVersion);
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var review = CreateReview(formVersionId, [
             new FormMappingSuggestionDto
             {
@@ -72,8 +73,8 @@ public class ApplicationFormVersionAppServiceMappingReviewTests(ITestOutputHelpe
         formVersion.SubmissionHeaderMapping.ShouldContain("ChefsProjectName");
         var payload = JsonSerializer.Deserialize<FormMappingReviewPayload>(review.ReviewData)!;
         payload.PendingSuggestions.Select(suggestion => suggestion.Id).ShouldBe([remainingSuggestionId]);
-        await repository.Received(1).UpdateAsync(formVersion, true, TestContext.Current.CancellationToken);
-        await reviewRepository.Received(1).UpdateAsync(review, true, TestContext.Current.CancellationToken);
+        await repository.Received(1).UpdateAsync(formVersion, true, Arg.Any<CancellationToken>());
+        await reviewRepository.Received(1).UpdateAsync(review, true, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -96,8 +97,8 @@ public class ApplicationFormVersionAppServiceMappingReviewTests(ITestOutputHelpe
                 new AcceptMappingSuggestionsDto { SuggestionIds = [Guid.NewGuid()] });
         });
 
-        await repository.DidNotReceive().UpdateAsync(Arg.Any<ApplicationFormVersion>(), Arg.Any<bool>(), TestContext.Current.CancellationToken);
-        await reviewRepository.DidNotReceive().UpdateAsync(Arg.Any<GenerationReview>(), Arg.Any<bool>(), TestContext.Current.CancellationToken);
+        await repository.DidNotReceive().UpdateAsync(Arg.Any<ApplicationFormVersion>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+        await reviewRepository.DidNotReceive().UpdateAsync(Arg.Any<GenerationReview>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -110,7 +111,7 @@ public class ApplicationFormVersionAppServiceMappingReviewTests(ITestOutputHelpe
             SubmissionHeaderMapping = "{\"TargetA\":\"SourceA\",\"TargetB\":\"SourceB\"}"
         };
         var repository = Substitute.For<IRepository<ApplicationFormVersion, Guid>>();
-        repository.GetAsync(formVersionId, cancellationToken: TestContext.Current.CancellationToken).Returns(formVersion);
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var review = new GenerationReview(Guid.NewGuid(), AIGenerationOperations.FormMapping, formVersionId, sequence: 2);
         review.SetReviewData(JsonSerializer.Serialize(new FormMappingReviewPayload
         {
@@ -175,7 +176,7 @@ public class ApplicationFormVersionAppServiceMappingReviewTests(ITestOutputHelpe
         }));
 
         var repository = Substitute.For<IRepository<ApplicationFormVersion, Guid>>();
-        repository.GetAsync(formVersionId, cancellationToken: TestContext.Current.CancellationToken).Returns(formVersion);
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var generationService = Substitute.For<IAIGenerationAppService>();
         var reviewRepository = Substitute.For<IGenerationReviewRepository>();
         reviewRepository.FindLatestByOperationAndFormVersionAsync(AIGenerationOperations.FormMapping, formVersionId)
@@ -183,8 +184,8 @@ public class ApplicationFormVersionAppServiceMappingReviewTests(ITestOutputHelpe
         reviewRepository.FindLatestByOperationAndFormVersionAsync(AIGenerationOperations.FormWorksheet, formVersionId)
             .Returns(worksheetReview);
         var worksheetRepository = Substitute.For<IWorksheetRepository>();
-        worksheetRepository.FindAsync(assignedDraft.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(assignedDraft);
-        worksheetRepository.FindAsync(unassignedDraft.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(unassignedDraft);
+        worksheetRepository.FindAsync(assignedDraft.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(assignedDraft);
+        worksheetRepository.FindAsync(unassignedDraft.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(unassignedDraft);
         var worksheetLinkRepository = Substitute.For<IWorksheetLinkRepository>();
         worksheetLinkRepository.GetListByCorrelationAsync(formVersionId, CorrelationConsts.FormVersion)
             .Returns([
@@ -246,7 +247,7 @@ public class ApplicationFormVersionAppServiceMappingReviewTests(ITestOutputHelpe
         worksheetReview.Complete();
 
         var repository = Substitute.For<IRepository<ApplicationFormVersion, Guid>>();
-        repository.GetAsync(formVersionId, cancellationToken: TestContext.Current.CancellationToken).Returns(formVersion);
+        repository.GetAsync(formVersionId, cancellationToken: Arg.Any<CancellationToken>()).Returns(formVersion);
         var generationService = Substitute.For<IAIGenerationAppService>();
         var reviewRepository = Substitute.For<IGenerationReviewRepository>();
         reviewRepository.FindLatestByOperationAndFormVersionAsync(AIGenerationOperations.FormMapping, formVersionId)

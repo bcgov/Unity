@@ -178,6 +178,6 @@ public class MetabaseTenantRegistrationStepTests
 
         await step.ExecuteAsync(tenant.Id);
 
-        await metabaseApiClient.Received(1).FindOrCreateDatabaseAsync(tenant.Name, Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<bool>(), TestContext.Current.CancellationToken);
+        await metabaseApiClient.Received(1).FindOrCreateDatabaseAsync(tenant.Name, Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
     }
 }

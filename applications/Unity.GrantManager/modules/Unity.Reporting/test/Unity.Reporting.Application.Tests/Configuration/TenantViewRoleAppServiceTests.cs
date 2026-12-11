@@ -95,7 +95,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     {
         var tenant = CreateTenant("acme");
         tenant.ExtraProperties["LicencePlate"] = "T_ABC123";
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns((string?)null);
         _reportColumnsMapRepository.RoleExistsAsync("T_ABC123_readonly").Returns(true);
         _reportColumnsMapRepository.RoleExistsAsync("T_ABC123").Returns(false);
@@ -114,7 +114,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     public async Task GetAsync_NoLicencePlateAndNoSavedRole_HasNoViewRole()
     {
         var tenant = CreateTenant("acme");
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns((string?)null);
 
         var result = await _service.GetAsync(tenant.Id);
@@ -132,7 +132,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     {
         var tenant = CreateTenant("acme");
         tenant.ExtraProperties["LicencePlate"] = "T_ABC123";
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns("legacy_custom_role");
         _reportColumnsMapRepository.RoleExistsAsync(Arg.Any<string>()).Returns(true);
 
@@ -149,7 +149,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     public async Task GetAsync_LegacyTenantWithSavedRole_ChecksSavedRoleExists()
     {
         var tenant = CreateTenant("acme");
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns("acme_readonly");
         _reportColumnsMapRepository.RoleExistsAsync("acme_readonly").Returns(false);
 
@@ -164,7 +164,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     public async Task AssignRoleToViewsAsync_NoLicencePlateAndNoSavedRole_ThrowsUserFriendlyException()
     {
         var tenant = CreateTenant("acme");
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns((string?)null);
 
         await Should.ThrowAsync<UserFriendlyException>(() => _service.AssignRoleToViewsAsync(tenant.Id));
@@ -203,7 +203,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     {
         var tenant = CreateTenant("acme");
         tenant.ExtraProperties["LicencePlate"] = "T_ABC123";
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns((string?)null);
         _reportColumnsMapRepository.RoleExistsAsync("T_ABC123_readonly").Returns(true);
 
@@ -223,7 +223,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     {
         var tenant = CreateTenant("acme");
         tenant.ExtraProperties["LicencePlate"] = "T_ABC123";
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns((string?)null);
         _reportColumnsMapRepository.RoleExistsAsync("T_ABC123_readonly").Returns(true);
         _reportColumnsMapRepository.GetReportingViewGrantsAsync("T_ABC123_readonly").Returns(
@@ -267,7 +267,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     {
         var tenant = CreateTenant("acme");
         var tenantId = tenant.Id;
-        _tenantRepository.GetAsync(tenantId, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenantId, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenantId.ToString()).Returns("ghost_role");
         _reportColumnsMapRepository.RoleExistsAsync("ghost_role").Returns(false);
         _reportColumnsMapRepository.GetReportingViewGrantsAsync(null).Returns([new ReportingViewGrant("ok_view", false)]);
@@ -291,7 +291,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     {
         var tenant = CreateTenant("acme");
         var tenantId = tenant.Id;
-        _tenantRepository.GetAsync(tenantId, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenantId, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenantId.ToString()).Returns("acme_readonly");
         _reportColumnsMapRepository.RoleExistsAsync("acme_readonly").Returns(true);
         _reportColumnsMapRepository.GetReportingViewGrantsAsync(Arg.Any<string?>())
@@ -308,7 +308,7 @@ public class TenantViewRoleAppServiceTests : ReportingApplicationTestBase<Report
     {
         var tenant = CreateTenant("acme");
         tenant.ExtraProperties["LicencePlate"] = "T_ABC123";
-        _tenantRepository.GetAsync(tenant.Id, cancellationToken: TestContext.Current.CancellationToken).Returns(tenant);
+        _tenantRepository.GetAsync(tenant.Id, cancellationToken: Arg.Any<CancellationToken>()).Returns(tenant);
         _settingManager.GetOrNullAsync(SettingName, "T", tenant.Id.ToString()).Returns("legacy_role");
         _reportColumnsMapRepository.RoleExistsAsync("legacy_role").Returns(true);
         _reportColumnsMapRepository.RoleExistsAsync("T_ABC123").Returns(true);

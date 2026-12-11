@@ -119,7 +119,7 @@ public class OpenAIConfigurationResolverTests
             });
 
         operationRepository
-            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns(callInfo =>
+            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>(), cancellationToken: Arg.Any<CancellationToken>()).Returns(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIOperation, bool>>>();
                 ArgumentNullException.ThrowIfNull(predicate);

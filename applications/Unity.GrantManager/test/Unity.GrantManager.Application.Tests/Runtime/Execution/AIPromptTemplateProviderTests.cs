@@ -3,6 +3,7 @@ using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Unity.AI.Domain;
 using Unity.AI.Runtime.Prompts;
@@ -76,7 +77,7 @@ public class AIPromptTemplateProviderTests
         var multiTenantDataFilter = Substitute.For<IDataFilter<IMultiTenant>>();
         multiTenantDataFilter.Disable().Returns(Substitute.For<IDisposable>());
 
-        promptRepository.GetListAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>())
+        promptRepository.GetListAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>(), cancellationToken: Arg.Any<CancellationToken>())
             .Returns(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIPrompt, bool>>>();
