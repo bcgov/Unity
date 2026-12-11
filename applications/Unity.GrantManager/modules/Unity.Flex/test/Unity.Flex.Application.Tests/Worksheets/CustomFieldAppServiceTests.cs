@@ -5,6 +5,7 @@ using Xunit.Abstractions;
 using Xunit;
 using Shouldly;
 using Volo.Abp.Uow;
+using Volo.Abp;
 using Volo.Abp.Domain.Entities;
 
 namespace Unity.Flex.Worksheets
@@ -65,6 +66,21 @@ namespace Unity.Flex.Worksheets
 
         [Fact]
         [Trait("Category", "Integration")]
+        public async Task Should_Throw_When_EditingFieldInPublishedWorksheet()
+        {
+            var customFieldId = await CreateCustomField("key", "label", published: true);
+
+            await _customFieldAppService.EditAsync(customFieldId, new EditCustomFieldDto()
+            {
+                Key = "editKeyP",
+                Type = CustomFieldType.Text,
+                Label = "editLabelP",
+                Definition = null
+            }).ShouldThrowAsync<UserFriendlyException>();
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
         public async Task DeleteCustomField()
         {
             // Arrange                                  
@@ -77,11 +93,12 @@ namespace Unity.Flex.Worksheets
             await _customFieldRepository.GetAsync(customFieldId).ShouldThrowAsync<EntityNotFoundException>();
         }
 
-        private async Task<Guid> CreateCustomField(string key, string label)
+        private async Task<Guid> CreateCustomField(string key, string label, bool published = false)
         {
             var customFieldId = Guid.NewGuid();
             var uow = _unitOfWorkManager.Begin();
             var newWorksheet = new Worksheet(Guid.NewGuid(), "unittest-v1", "Title");
+            newWorksheet.SetPublished(published);
             var section1 = new WorksheetSection(Guid.NewGuid(), "section1").SetOrder(1);
             newWorksheet.Sections.Add(section1);
             section1.Fields.Add(new CustomField(customFieldId, key, "unittest-v1", label, CustomFieldType.Text, null));
