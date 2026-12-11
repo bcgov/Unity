@@ -1,5 +1,3 @@
-using System;
-
 namespace Unity.Reporting.Configuration
 {
     /// <summary>

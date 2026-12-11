@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using Unity.Modules.Shared.Utils;
 using Volo.Abp.Caching;
 using Volo.Abp.DependencyInjection;
 
@@ -82,21 +83,21 @@ namespace Unity.GrantManager.Applications
 
                 if (applicationIds == null)
                 {
-                    _logger.LogWarning("No data found for cache key: {CacheKey} (expired or invalid)", cacheKey);
+                    _logger.LogWarning("No data found for cache key: {CacheKey} (expired or invalid)", cacheKey.RemoveNewLines());
                 }
                 else
                 {
                     _logger.LogInformation(
                         "Retrieved {Count} application IDs from cache with key: {CacheKey}",
                         applicationIds.Count,
-                        cacheKey);
+                        cacheKey.RemoveNewLines());
                 }
 
                 return applicationIds;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to retrieve application IDs from cache with key: {CacheKey}", cacheKey);
+                _logger.LogError(ex, "Failed to retrieve application IDs from cache with key: {CacheKey}", cacheKey.RemoveNewLines());
                 return null;
             }
         }
@@ -115,11 +116,11 @@ namespace Unity.GrantManager.Applications
             try
             {
                 await _cache.RemoveAsync(cacheKey);
-                _logger.LogInformation("Removed cache entry with key: {CacheKey}", cacheKey);
+                _logger.LogInformation("Removed cache entry with key: {CacheKey}", cacheKey.RemoveNewLines());
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to remove cache entry with key: {CacheKey}", cacheKey);
+                _logger.LogError(ex, "Failed to remove cache entry with key: {CacheKey}", cacheKey.RemoveNewLines());
                 // Don't throw - cache removal failure is not critical
             }
         }

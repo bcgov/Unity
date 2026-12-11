@@ -1,5 +1,3 @@
-using System;
-
 namespace Unity.AI.Runtime.Execution;
 
 public sealed record AIPromptTemplateSnapshot(

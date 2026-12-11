@@ -1,10 +1,8 @@
-using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Unity.AI;
-using Unity.AI.Domain;
 using Unity.AI.Generation;
 using Unity.AI.Operations;
 using Unity.AI.Requests;
@@ -15,11 +13,7 @@ using Unity.Flex.Domain.Scoresheets;
 using Unity.Flex.Domain.ScoresheetInstances;
 using Unity.Flex.Scoresheets;
 using Volo.Abp;
-using Volo.Abp.BackgroundJobs;
 using Volo.Abp.DependencyInjection;
-using Volo.Abp.Domain.Repositories;
-using Volo.Abp.MultiTenancy;
-using Volo.Abp.Uow;
 using Volo.Abp.Guids;
 
 using Unity.GrantManager.GrantApplications.Automation.BackgroundJobs;

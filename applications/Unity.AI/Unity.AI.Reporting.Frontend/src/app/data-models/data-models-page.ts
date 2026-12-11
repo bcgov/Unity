@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -24,6 +24,7 @@ type Stage = 'mode' | 'select' | 'review' | 'done';
   standalone: true,
   imports: [FormsModule],
   templateUrl: './data-models-page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./data-models-page.css'],
 })
 export class DataModelsPageComponent implements OnInit {

@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.GrantApplications;
+using Unity.Modules.Shared.Utils;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace Unity.GrantManager.Web.Pages.ApplicationLinks
@@ -307,7 +308,8 @@ namespace Unity.GrantManager.Web.Pages.ApplicationLinks
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Error getting application details for reference number: {ReferenceNumber}", referenceNumber);
+                var referenceNumberForLogging = referenceNumber;
+                Logger.LogError(ex, "Error getting application details for reference number: {ReferenceNumber}", referenceNumberForLogging?.RemoveNewLines());
                 return new JsonResult(new ApplicationLinksInfoDto
                 {
                     ReferenceNumber = referenceNumber,

@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using NSubstitute;
 using Shouldly;
-using Unity.Notifications.Templates;
 using Volo.Abp.MultiTenancy;
 using Xunit;
 

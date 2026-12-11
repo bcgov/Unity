@@ -18,7 +18,6 @@ using Volo.Abp;
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Services;
-using Volo.Abp.Settings;
 
 namespace Unity.Notifications.EmailNotifications
 {

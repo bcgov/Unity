@@ -10,7 +10,6 @@ using Unity.Payments.Domain.PaymentRequests;
 using Unity.Payments.Integrations.Cas;
 using Unity.Payments.Enums;
 using Unity.Payments.Events;
-using Unity.Notifications.Integrations.RabbitMQ;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;

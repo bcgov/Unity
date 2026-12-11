@@ -1,16 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
-using System;
-using System.Threading.Tasks;
-using Unity.AI.Domain;
+﻿using System.Threading.Tasks;
 using Unity.AI.Generation;
 using Unity.AI.Operations;
 using Unity.GrantManager.Applications;
-using Unity.GrantManager.GrantApplications;
 using Volo.Abp.ObjectMapping;
-using Volo.Abp.BackgroundJobs;
 using Volo.Abp.DependencyInjection;
-using Volo.Abp.Domain.Repositories;
-using Volo.Abp.MultiTenancy;
 using Volo.Abp.Uow;
 
 using Unity.GrantManager.GrantApplications.Automation.BackgroundJobs;

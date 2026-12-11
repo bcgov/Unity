@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.ApplicationForms;
+using Unity.Modules.Shared.Utils;
 using Unity.Payments.Domain.Services;
 using Unity.Payments.Domain.Shared;
 using Unity.Payments.Enums;
@@ -54,7 +55,7 @@ namespace Unity.Payments.Web.Pages.PaymentApprovals
 
                 if (paymentIds == null || paymentIds.Count == 0)
                 {
-                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey);
+                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey?.RemoveNewLines());
                     ViewData["Error"] = "The session has expired. Please select payment requests and try again.";
                     DisableSubmit = true;
                     return;

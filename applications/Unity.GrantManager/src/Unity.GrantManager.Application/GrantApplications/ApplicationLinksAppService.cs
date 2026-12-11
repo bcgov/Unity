@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.ApplicationForms;
 using Unity.GrantManager.Applications;
+using Unity.Modules.Shared.Utils;
 using Volo.Abp;
 using Volo.Abp.Application.Services;
 using Volo.Abp.DependencyInjection;
@@ -349,7 +350,8 @@ public class ApplicationLinksAppService(IRepository<ApplicationLink, Guid> repos
 
     public async Task<ApplicationLinksInfoDto> GetApplicationDetailsByReferenceAsync(string referenceNumber)
     {
-        Logger.LogInformation("GetApplicationDetailsByReferenceAsync called with referenceNumber: {ReferenceNumber}", referenceNumber);
+        var referenceNumberForLogging = referenceNumber;
+        Logger.LogInformation("GetApplicationDetailsByReferenceAsync called with referenceNumber: {ReferenceNumber}", referenceNumberForLogging?.RemoveNewLines());
 
         try
         {
@@ -361,7 +363,7 @@ public class ApplicationLinksAppService(IRepository<ApplicationLink, Guid> repos
 
             if (application == null)
             {
-                Logger.LogWarning("Application not found with ReferenceNumber: {ReferenceNumber}", referenceNumber);
+                Logger.LogWarning("Application not found with ReferenceNumber: {ReferenceNumber}", referenceNumberForLogging?.RemoveNewLines());
                 return new ApplicationLinksInfoDto
                 {
                     Id = Guid.Empty,
@@ -429,7 +431,7 @@ public class ApplicationLinksAppService(IRepository<ApplicationLink, Guid> repos
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Critical error in GetApplicationDetailsByReferenceAsync for referenceNumber: {ReferenceNumber}", referenceNumber);
+            Logger.LogError(ex, "Critical error in GetApplicationDetailsByReferenceAsync for referenceNumber: {ReferenceNumber}", referenceNumberForLogging?.RemoveNewLines());
 
             return new ApplicationLinksInfoDto
             {

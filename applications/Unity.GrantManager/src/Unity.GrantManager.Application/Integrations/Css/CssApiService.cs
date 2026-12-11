@@ -123,15 +123,14 @@ namespace Unity.GrantManager.Integrations.Css
                     }
                     catch (JsonException ex)
                     {
-                        Logger.LogError(ex, "Failed to deserialize user search result. JSON: {Json}", json);
+                        Logger.LogError("Failed to deserialize user search result. Line: {LineNumber}, byte position: {BytePosition}",
+                            ex.LineNumber, ex.BytePositionInLine);
                         return CreateErrorResult("Failed to parse response from CSS API");
                     }
                 }
 
                 var statusCode = response?.StatusCode.ToString() ?? "Unknown";
-                var errorContent = response?.Content != null ? await response.Content.ReadAsStringAsync() : "No response";
-                Logger.LogWarning("CSS API request failed. Status: {StatusCode}, Content: {Content}, URL: {Url}", 
-                    statusCode, errorContent, url);
+                Logger.LogWarning("CSS API user search failed. Status: {StatusCode}", statusCode);
                 
                 return CreateErrorResult($"CSS API request failed with status {statusCode}");
             }
@@ -190,9 +189,7 @@ namespace Unity.GrantManager.Integrations.Css
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    var errorContent = response.Content != null ? await response.Content.ReadAsStringAsync() : "No content";
-                    Logger.LogError("Failed to fetch CSS API token. Status: {StatusCode}, Content: {ErrorContent}, URL: {Url}",
-                        response.StatusCode, errorContent, cssTokenApiUrl);
+                    Logger.LogError("Failed to fetch CSS API token. Status: {StatusCode}", response.StatusCode);
                     throw new UserFriendlyException($"Failed to authenticate with CSS API: {response.StatusCode}");
                 }
 
@@ -217,7 +214,8 @@ namespace Unity.GrantManager.Integrations.Css
                 }
                 catch (JsonException ex)
                 {
-                    Logger.LogError(ex, "Failed to deserialize token response. Content: {Content}", content);
+                    Logger.LogError("Failed to deserialize token response. Line: {LineNumber}, byte position: {BytePosition}",
+                        ex.LineNumber, ex.BytePositionInLine);
                     throw new UserFriendlyException("Failed to parse token response");
                 }
 

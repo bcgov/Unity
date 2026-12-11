@@ -9,7 +9,6 @@ using Unity.GrantManager.Applications;
 
 using System.Collections.Generic;
 using Unity.GrantManager.GlobalTag;
-using System.Xml.Linq;
 
 namespace Unity.GrantManager.GrantApplications
 {

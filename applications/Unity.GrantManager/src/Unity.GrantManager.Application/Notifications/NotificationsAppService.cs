@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Unity.GrantManager.Applications;
 using Unity.GrantManager.Notifications.Logs;
 using Unity.Notifications.Teams;
 using Volo.Abp;

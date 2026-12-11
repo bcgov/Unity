@@ -1,7 +1,6 @@
 using System;
 using System.Security.Claims;
 using Shouldly;
-using Unity.GrantManager.Assessments;
 using Volo.Abp.Security.Claims;
 using Xunit;
 
