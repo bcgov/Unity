@@ -16,6 +16,7 @@
             <caption></caption>
             <thead>
                 <tr>
+                    <th class="radio-options-preview-column"></th>
                     <th>Value</th>
                     <th>Label</th>
                     <th class="radio-options-actions-column"></th>
@@ -26,6 +27,7 @@
                 {
                     var option = Model.Options[i];
                     <tr>
+                        <td class="radio-options-preview-column"><input type="radio" name="radio_input" aria-label="@option.Label" /></td>
                         <td><input type="text" class="form-control key-input" name="RadioValues" value="@option.Value" minlength="1" maxlength="100" required id="radio-value-@i" aria-label="Value" /></td>
                         <td><input type="text" class="form-control" name="RadioLabels" value="@option.Label" maxlength="250" required id="radio-label-@i" aria-label="Label" /></td>
                         <td>

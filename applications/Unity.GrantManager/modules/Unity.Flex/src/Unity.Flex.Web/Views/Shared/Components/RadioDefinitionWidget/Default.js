@@ -44,7 +44,8 @@ $(function () {
     function getRowTemplate(value, label) {
         newRowIndex++;
         let rowId = `new-radio-${newRowIndex}`;
-        return `<tr><td><input type="text" class="form-control key-input" name="RadioValues" value="${value}" minlength="1" maxlength="100" required id="${rowId}-value" aria-label="Value" />
+        return `<tr><td class="radio-options-preview-column"><input type="radio" name="radio_input" aria-label="${label}" />
+        </td><td><input type="text" class="form-control key-input" name="RadioValues" value="${value}" minlength="1" maxlength="100" required id="${rowId}-value" aria-label="Value" />
         </td><td><input type="text" class="form-control" name="RadioLabels" value="${label}" maxlength="250" required id="${rowId}-label" aria-label="Label" />
         </td><td><button id="${rowId}-delete-btn" class="delete-radio-option btn btn-danger" type="button" data-busy-text="Processing..." data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Delete" data-bs-original-title="Delete">
         <i class="fa-regular fa-trash-can"></i></button></td></tr>`;

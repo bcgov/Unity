@@ -2,6 +2,16 @@
     width: 1rem;
 }
 
+.radio-options-preview-column {
+    width: 1.5rem;
+    text-align: center;
+}
+
+    .radio-options-preview-column input[type="radio"] {
+        width: auto;
+        margin: 0;
+    }
+
 .radio-options-list {
     margin-top: 1rem;
     max-height: 200px;
