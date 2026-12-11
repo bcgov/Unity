@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using Unity.Flex.Worksheets.Definitions;
 
 namespace Unity.Flex.Web.Views.Shared.Components.RadioDefinitionWidget
 {
@@ -18,6 +19,6 @@ namespace Unity.Flex.Web.Views.Shared.Components.RadioDefinitionWidget
 
 
         [BindProperty]
-        public List<string> Options { get; set; } = [];
+        public List<RadioOption> Options { get; set; } = [];
     }
 }

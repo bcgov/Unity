@@ -9,6 +9,7 @@ using System.Linq;
 using Unity.Flex.Web.Views.Shared.Components.Worksheets;
 using Unity.Flex.Web.Views.Shared.Components.CheckboxGroupDefinitionWidget;
 using Unity.Flex.Web.Views.Shared.Components.SelectListDefinitionWidget;
+using Unity.Flex.Web.Views.Shared.Components.RadioDefinitionWidget;
 using Unity.Flex.Web.Views.Shared.Components.DataGridDefinitionWidget;
 using Unity.Flex.Web.Views.Shared.Components.DataGridWidget;
 using Unity.Flex.Web.Views.Shared.Components.WorksheetInstanceWidget;
@@ -22,6 +23,7 @@ namespace Unity.Flex.Web.Views.Shared.Components.WorksheetList;
         typeof(WorksheetWidgetScriptBundleContributor),
         typeof(CheckboxGroupDefinitionWidgetScriptBundleContributor),
         typeof(SelectListDefinitionWidgetScriptBundleContributor),
+        typeof(RadioDefinitionWidgetScriptBundleContributor),
         typeof(DataGridDefinitionWidgetScriptBundleContributor),
         typeof(DataGridWidgetScriptBundleContributor)
     ],
@@ -31,6 +33,7 @@ namespace Unity.Flex.Web.Views.Shared.Components.WorksheetList;
         typeof(WorksheetInstanceWidgetStyleBundleContributor),
         typeof(CheckboxGroupDefinitionWidgetStyleBundleContributor),
         typeof(SelectListDefinitionWidgetStyleBundleContributor),
+        typeof(RadioDefinitionWidgetStyleBundleContributor),
         typeof(DataGridDefinitionWidgetStyleBundleContributor),
         typeof(DataGridWidgetStyleBundleContributor)
     ],
