@@ -47,6 +47,8 @@ input#search {
 
 .date-input-filter-div {
     display: inline-block;
+    position: relative;
+    top: -2px;
     padding: 10px;
     padding-top: 0px;
     margin-top: -10px;
@@ -204,9 +206,4 @@ input#search {
 #notificationEmailModal .notification-email-text {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-}
-
-.date-input-filter-div {
-  position: relative;
-  top: -2px;
 }

@@ -85,7 +85,6 @@ body {
     --bs-btn-disabled-bg: var(--bc-colors-grey-hover);
     --bs-btn-hover-color: var(--bc-colors-primary-hover);
     --bs-btn-border-radius: var(--bc-layout-margin-xsmall);
-    --bs-btn-disabled-color: var(--bc-colors-grey-text-100);
 }
 
 .btn-nav {
@@ -110,7 +109,6 @@ body {
     --bs-btn-border-radius: var(--bc-layout-margin-xsmall);
     --bs-btn-hover-color: var(--bc-colors-blue-primary);
     --bs-btn-hover-bg: var(--bc-colors-white-primary-500);
-    --bs-btn-active-color: var(--bc-colors-blue-primary);
 }
 
 .dt-orderable-none .dt-column-order {
