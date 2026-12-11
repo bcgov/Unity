@@ -84,6 +84,10 @@
                 return handleRedStopAction();
             }
 
+            if (triggerActionEnum === 'Approve') {
+                return handleApproveAction(triggerActionEnum);
+            }
+
             let promptConfig = getActionPromptConfig()[triggerActionEnum];
             if (promptConfig) {
                 return showActionFieldPrompt(triggerActionEnum, promptConfig);
@@ -163,6 +167,32 @@
             });
         }
         
+        // Read the approved amount fresh from the server so unrefreshed edits on other tabs are respected
+        function handleApproveAction(triggerActionEnum) {
+            unity.grantManager.grantApplications.grantApplication
+                .get(widgetAppId)
+                .then(function (application) {
+                    if (!(Number(application.approvedAmount) > 0)) {
+                        return showApprovedAmountRequiredError();
+                    }
+                    showActionFieldPrompt(triggerActionEnum, getActionPromptConfig()[triggerActionEnum]);
+                })
+                .catch(function () { widgetManager.refresh(); });
+        }
+
+        function showApprovedAmountRequiredError() {
+            return Swal.fire({
+                icon: "error",
+                text: l("GrantManager:ApprovedAmountRequiredForApproval"),
+                confirmButtonText: 'Ok',
+                customClass: {
+                    confirmButton: 'btn btn-primary'
+                }
+            }).then(() => {
+                widgetManager.refresh();
+            });
+        }
+
         function handleRedStopAction() {
             return Swal.fire({
                 icon: "error",

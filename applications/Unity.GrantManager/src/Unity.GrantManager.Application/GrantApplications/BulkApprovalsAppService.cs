@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.Events;
 using Unity.GrantManager.Permissions;
+using Volo.Abp;
 using Volo.Abp.EventBus.Local;
 using Volo.Abp.Uow;
 
@@ -80,11 +81,24 @@ namespace Unity.GrantManager.GrantApplications
                         applicationToUpdateAndApprove.ReferenceNo);
 
                     // Add to error list or handle as needed
-                    bulkApprovalResult.Failures.Add(new KeyValuePair<string, string>(application?.ReferenceNo ?? string.Empty, ex.Message));
+                    bulkApprovalResult.Failures.Add(new KeyValuePair<string, string>(application?.ReferenceNo ?? string.Empty, GetFailureMessage(ex)));
                 }
             }
 
             return bulkApprovalResult;
+        }
+
+        /// <summary>
+        /// Code-only BusinessExceptions carry a generic message, so resolve their localized text instead
+        /// </summary>
+        private string GetFailureMessage(Exception ex)
+        {
+            if (ex is BusinessException { Code: not null } businessException)
+            {
+                return L[businessException.Code].Value;
+            }
+
+            return ex.Message;
         }
 
         /// <summary>

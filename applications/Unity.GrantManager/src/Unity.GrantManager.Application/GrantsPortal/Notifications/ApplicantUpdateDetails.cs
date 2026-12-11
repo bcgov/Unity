@@ -10,8 +10,22 @@ namespace Unity.GrantManager.GrantsPortal.Notifications;
 
 public record ApplicantUpdateField(string Name, string? Value, string? PreviousValue = null);
 
-public record ApplicantUpdateDetails(string UpdateType, IReadOnlyList<ApplicantUpdateField> Fields, bool IsComparison = false)
+public record ApplicantUpdateDetails(string UpdateType, IReadOnlyList<ApplicantUpdateField> Fields,
+    bool IsComparison = false, bool IsDeletion = false)
 {
+    public static ApplicantUpdateDetails Compare(ApplicantUpdateDetails previous, ApplicantUpdateDetails current)
+    {
+        var previousValues = previous.Fields.ToDictionary(field => field.Name, field => field.Value);
+        return current with
+        {
+            IsComparison = true,
+            Fields = current.Fields
+                .Where(field => !string.Equals(previousValues[field.Name], field.Value, StringComparison.Ordinal))
+                .Select(field => field with { PreviousValue = previousValues[field.Name] })
+                .ToArray()
+        };
+    }
+
     // Capture values, not the tracked entity, before OrganizationEditHandler mutates it.
     public static IReadOnlyList<ApplicantUpdateField> CaptureApplicantInformation(Applicant applicant) =>
     [
@@ -28,26 +42,35 @@ public record ApplicantUpdateDetails(string UpdateType, IReadOnlyList<ApplicantU
     public static ApplicantUpdateDetails ApplicantInformation(
         IReadOnlyList<ApplicantUpdateField> previous, Applicant applicant)
     {
-        var previousValues = previous.ToDictionary(field => field.Name, field => field.Value);
-        var changes = CaptureApplicantInformation(applicant)
-            .Where(field => !string.Equals(previousValues[field.Name], field.Value, StringComparison.Ordinal))
-            .Select(field => field with { PreviousValue = previousValues[field.Name] })
-            .ToArray();
-        return new("Applicant Information", changes, IsComparison: true);
+        var details = Compare(new("Applicant Information", previous),
+            new("Applicant Information", CaptureApplicantInformation(applicant)));
+
+        var unityApplicantId = applicant.UnityApplicantId;
+        if (string.IsNullOrWhiteSpace(unityApplicantId))
+        {
+            return details;
+        }
+
+        return details with
+        {
+            Fields = details.Fields
+                .Append(new ApplicantUpdateField("Unity Applicant ID", unityApplicantId))
+                .ToArray()
+        };
     }
 
-    public static ApplicantUpdateDetails ContactCreated(Contact contact, ContactLink link, string? contactType) => new("Contact",
+    public static ApplicantUpdateDetails ContactCreated(Contact contact, ContactLink? link, string? contactType) => new("Contact",
     [
         new("Contact name", contact.Name),
         new("Title", contact.Title),
         new("Contact type", contactType),
-        new("Role", link.Role),
+        new("Role", link?.Role),
         new("Email address", contact.Email),
         new("Home phone", contact.HomePhoneNumber),
         new("Mobile phone", contact.MobilePhoneNumber),
         new("Work phone", contact.WorkPhoneNumber),
         new("Work phone extension", contact.WorkPhoneExtension),
-        new("Primary contact", link.IsPrimary ? "Yes" : "No")
+        new("Primary contact", link == null ? null : link.IsPrimary ? "Yes" : "No")
     ]);
 
     public static ApplicantUpdateDetails AddressCreated(ApplicantAddress address, bool isPrimary) => new("Address",

@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Unity.GrantManager.Contacts;
 using Unity.GrantManager.GrantsPortal.Handlers;
 using Unity.GrantManager.GrantsPortal.Messages;
+using Unity.GrantManager.GrantsPortal.Notifications;
 using Volo.Abp.Domain.Entities;
 using Xunit;
 
@@ -19,6 +20,7 @@ public class ContactDeleteHandlerTests
     private readonly IContactRepository _contactRepository;
     private readonly IContactLinkRepository _contactLinkRepository;
     private readonly ContactDeleteHandler _handler;
+    private readonly IApplicantUpdateNotificationService _notifications = Substitute.For<IApplicantUpdateNotificationService>();
 
     public ContactDeleteHandlerTests()
     {
@@ -35,6 +37,7 @@ public class ContactDeleteHandlerTests
         _handler = new ContactDeleteHandler(
             _contactRepository,
             _contactLinkRepository,
+            _notifications,
             NullLogger<ContactDeleteHandler>.Instance);
     }
 
@@ -58,6 +61,47 @@ public class ContactDeleteHandlerTests
     }
 
     #region Happy path
+
+    [Fact]
+    public async Task ShouldCaptureDeletedContactAndApplicantRelationshipWithoutNotifyingOtherEntityTypes()
+    {
+        var contactId = Guid.NewGuid();
+        var applicantId = Guid.NewGuid();
+        var contact = WithId(new Contact
+        {
+            Name = "Jane", Title = "Manager", Email = "jane@example.test",
+            HomePhoneNumber = "111", MobilePhoneNumber = "222", WorkPhoneNumber = "333", WorkPhoneExtension = "44"
+        }, contactId);
+        var link = new ContactLink
+        {
+            ContactId = contactId, RelatedEntityType = "Applicant", RelatedEntityId = applicantId,
+            Role = "Owner", IsPrimary = true
+        };
+        _contactRepository.FindAsync(contactId, Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(contact);
+        _contactLinkRepository.GetListAsync(Arg.Any<Expression<Func<ContactLink, bool>>>(),
+            Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns([link, new ContactLink { RelatedEntityType = "Application" }]);
+        ApplicantUpdateDetails? details = null;
+        _notifications.When(service => service.QueueAsync(applicantId, Arg.Any<ApplicantUpdateDetails>()))
+            .Do(call => details = call.Arg<ApplicantUpdateDetails>());
+
+        await _handler.HandleAsync(CreatePayload(contactId));
+
+        details.ShouldNotBeNull();
+        details.IsDeletion.ShouldBeTrue();
+        details.IsComparison.ShouldBeFalse();
+        details.Fields.ShouldBe(new ApplicantUpdateField[]
+        {
+            new("Contact name", "Jane"), new("Title", "Manager"), new("Contact type", null),
+            new("Role", "Owner"), new("Email address", "jane@example.test"), new("Home phone", "111"),
+            new("Mobile phone", "222"), new("Work phone", "333"), new("Work phone extension", "44"),
+            new("Primary contact", "Yes")
+        });
+        await _notifications.Received(1).QueueAsync(Arg.Any<Guid>(), Arg.Any<ApplicantUpdateDetails>());
+        contact.Name = "Later mutation";
+        link.Role = "Later role";
+        details.Fields[0].Value.ShouldBe("Jane");
+        details.Fields[3].Value.ShouldBe("Owner");
+    }
 
     [Fact]
     public async Task HandleAsync_ShouldDeleteContactAndLinks()
@@ -122,6 +166,7 @@ public class ContactDeleteHandlerTests
         // Assert — should still return success (idempotent delete)
         result.ShouldBe("Contact deleted successfully");
         await _contactRepository.DidNotReceive().DeleteAsync(Arg.Any<Contact>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+        await _notifications.DidNotReceive().QueueAsync(Arg.Any<Guid>(), Arg.Any<ApplicantUpdateDetails>());
     }
 
     #endregion

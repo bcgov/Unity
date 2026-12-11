@@ -10,6 +10,7 @@ using Unity.GrantManager.Applications;
 using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.GrantsPortal.Handlers;
 using Unity.GrantManager.GrantsPortal.Messages;
+using Unity.GrantManager.GrantsPortal.Notifications;
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Xunit;
@@ -27,6 +28,7 @@ public class AddressEditHandlerTests
 
     private readonly IApplicantAddressRepository _addressRepository;
     private readonly AddressEditHandler _handler;
+    private readonly IApplicantUpdateNotificationService _notifications = Substitute.For<IApplicantUpdateNotificationService>();
 
     public AddressEditHandlerTests()
     {
@@ -38,6 +40,7 @@ public class AddressEditHandlerTests
         _handler = new AddressEditHandler(
             _addressRepository,
             new ApplicantAddressManager(_addressRepository, Substitute.For<IApplicantRepository>(), Substitute.For<IApplicationRepository>()),
+            _notifications,
             NullLogger<AddressEditHandler>.Instance);
     }
 
@@ -77,6 +80,35 @@ public class AddressEditHandlerTests
     }
 
     #region Happy path
+
+    [Fact]
+    public async Task ShouldNotifyChangedAddressFieldsWithPreviousValues()
+    {
+        var applicantId = Guid.NewGuid();
+        var address = StubAddress(applicantId, AddressType.MailingAddress, isPrimary: false);
+        address.Street = "Old street";
+        address.City = "Victoria";
+        address.Unit = null;
+        address.Street2 = null;
+        address.Country = null;
+        var payload = CreatePayload(address.Id, JObject.FromObject(new
+        {
+            street = "New street", city = "Victoria", addressType = "MAILING", isPrimary = false
+        }));
+        ApplicantUpdateDetails? details = null;
+        _notifications.When(service => service.QueueAsync(applicantId, Arg.Any<ApplicantUpdateDetails>()))
+            .Do(call => details = call.Arg<ApplicantUpdateDetails>());
+
+        await _handler.HandleAsync(payload);
+
+        details.ShouldNotBeNull();
+        details.IsComparison.ShouldBeTrue();
+        details.Fields.ShouldBe(new ApplicantUpdateField[] { new("Street", "New street", "Old street") });
+        _notifications.ClearReceivedCalls();
+        await _handler.HandleAsync(payload);
+        await _notifications.Received(1).QueueAsync(applicantId,
+            Arg.Is<ApplicantUpdateDetails>(change => change.Fields.Count == 0));
+    }
 
     [Fact]
     public async Task HandleAsync_ShouldUpdateAddressFields()
