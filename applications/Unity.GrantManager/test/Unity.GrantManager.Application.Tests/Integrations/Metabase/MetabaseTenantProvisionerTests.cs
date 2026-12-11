@@ -66,7 +66,8 @@ public class MetabaseTenantProvisionerTests
 
     private static Fixture CreateProvisioner(
         string? encryptedReadOnlyConnectionString = "encrypted-blob", string? dbHostOverride = null, bool? dbSslOverride = null,
-        string? additionalMembers = null, string? aiReportingGroupName = null)
+        string? additionalMembers = null, string? aiReportingGroupName = null,
+        string? decryptedReadOnlyConnectionString = DecryptedConnectionString)
     {
         var tenant = CreateTenant("AG-MARB");
         if (encryptedReadOnlyConnectionString != null)
@@ -93,7 +94,7 @@ public class MetabaseTenantProvisionerTests
             .ReturnsForAnyArgs(_ => programManagers.Concat(otherUsers).ToList());
 
         var encryptionService = Substitute.For<IStringEncryptionService>();
-        encryptionService.Decrypt(Arg.Any<string>()).Returns(DecryptedConnectionString);
+        encryptionService.Decrypt(Arg.Any<string>()).Returns(decryptedReadOnlyConnectionString);
 
         var settingManager = Substitute.For<ISettingManager>();
         settingManager.GetOrNullAsync(MetabaseSettings.UserEmails, TenantSettingValueProvider.ProviderName, tenant.Id.ToString())
@@ -189,6 +190,23 @@ public class MetabaseTenantProvisionerTests
         ex.Message.ShouldContain(ReadOnlyConnectionStringName);
 
         await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateDatabaseAsync(default!, default!, default, default!, default!, default!, default, TestContext.Current.CancellationToken);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task SetupAsync_EmptyDecryptedConnectionString_ThrowsWithoutCallingMetabase(string? decryptedConnectionString)
+    {
+        var f = CreateProvisioner(decryptedReadOnlyConnectionString: decryptedConnectionString);
+
+        var ex = await Should.ThrowAsync<InvalidOperationException>(() => f.Provisioner.SetupAsync(f.Tenant.Id));
+
+        ex.Message.ShouldContain(ReadOnlyConnectionStringName);
+        ex.Message.ShouldContain("decrypted");
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateDatabaseAsync(
+            default!, default!, default, default!, default!, default!, default, Arg.Any<CancellationToken>());
+        await f.SettingManager.DidNotReceiveWithAnyArgs().SetAsync(default!, default, default!, default);
     }
 
     [Fact]

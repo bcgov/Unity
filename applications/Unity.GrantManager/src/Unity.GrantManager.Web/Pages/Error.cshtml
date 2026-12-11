@@ -44,8 +44,8 @@
         @if (isWrongTenant)
         {
             <p class="mt-3">
-                @(isApplicant ? L["WrongTenantError:ApplicantTenant", Model.ApplicationTenantName] : L["WrongTenantError:ApplicationTenant", Model.ApplicationTenantName])<br />
-                @L["WrongTenantError:CurrentTenant", Model.CurrentTenantName]
+                @(isApplicant ? L["WrongTenantError:ApplicantTenant", Model.ApplicationTenantName ?? string.Empty] : L["WrongTenantError:ApplicationTenant", Model.ApplicationTenantName ?? string.Empty])<br />
+                @L["WrongTenantError:CurrentTenant", Model.CurrentTenantName ?? string.Empty]
             </p>
             <p>@L["WrongTenantError:Instructions"]</p>
         }
@@ -53,7 +53,7 @@
         {
             <p class="mt-3">
                 @(isApplicant ? L["WrongTenantError:ApplicantNotFoundPossibleTenant"] : L["WrongTenantError:ApplicationNotFoundPossibleTenant"])<br />
-                @L["WrongTenantError:CurrentTenant", Model.CurrentTenantName]
+                @L["WrongTenantError:CurrentTenant", Model.CurrentTenantName ?? string.Empty]
             </p>
             <p>@L["WrongTenantError:Instructions"]</p>
         }

@@ -77,7 +77,7 @@ public class AIPromptDataSeederTests
             .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).ReturnsForAnyArgs(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIPrompt, bool>>>().Compile();
-                return Task.FromResult<AIPrompt>(predicate(newest) ? newest : null!);
+                return Task.FromResult<AIPrompt?>(predicate(newest) ? newest : null);
             });
         promptRepository
             .InsertAsync(Arg.Any<AIPrompt>(), Arg.Any<bool>(), Arg.Any<System.Threading.CancellationToken>())
@@ -114,7 +114,7 @@ public class AIPromptDataSeederTests
             {
                 var predicate = callInfo.Arg<Expression<Func<AIPrompt, bool>>>().Compile();
                 var probe = new AIPrompt(Guid.NewGuid(), promptName, promptVersion, string.Empty, string.Empty);
-                return Task.FromResult<AIPrompt>(predicate(probe) ? existingPrompt : null!);
+                return Task.FromResult<AIPrompt?>(predicate(probe) ? existingPrompt : null);
             });
         promptRepository
             .FirstOrDefaultAsync(Arg.Any<Expression<Func<AIPrompt, bool>>>(), Arg.Any<System.Threading.CancellationToken>())
@@ -122,7 +122,7 @@ public class AIPromptDataSeederTests
             {
                 var predicate = callInfo.Arg<Expression<Func<AIPrompt, bool>>>().Compile();
                 var probe = new AIPrompt(Guid.NewGuid(), promptName, promptVersion, string.Empty, string.Empty);
-                return Task.FromResult<AIPrompt>(predicate(probe) ? existingPrompt : null!);
+                return Task.FromResult<AIPrompt?>(predicate(probe) ? existingPrompt : null);
             });
         promptRepository
             .UpdateAsync(Arg.Any<AIPrompt>(), true, Arg.Any<System.Threading.CancellationToken>())

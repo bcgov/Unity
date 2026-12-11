@@ -21,7 +21,8 @@
        ABP Identity's Microsoft.AspNetCore.DataProtection (10.0.11). Both are vulnerable (fixed in 10.0.13).
        Pinning it also lifts its dependency System.Security.Cryptography.Pkcs to the patched version.
        Pinned at 10.0.15 to match Microsoft.AspNetCore.DataProtection(.StackExchangeRedis) 10.0.15 (NU1605 otherwise).
-       Unity.GrantManager.Web sets ExcludeExplicitCryptographyXml to true, because the ASP.NET Core
+       Unity.GrantManager.Web and Unity.GrantManager.Web.Tests.Host set ExcludeExplicitCryptographyXml
+       to true, because the ASP.NET Core
        shared framework already ships this assembly and the pin there raises NU1510.
        Projects under modules/Unity.AI, Flex, Notifications, Payments and Reporting import their own
        module common.props instead of this file. They get the pinned version through their project references,
