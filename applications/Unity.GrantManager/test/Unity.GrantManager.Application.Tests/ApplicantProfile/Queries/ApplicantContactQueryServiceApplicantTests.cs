@@ -3,7 +3,6 @@ using Shouldly;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Unity.GrantManager.ApplicantProfile;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.Contacts;
 using Unity.GrantManager.GrantApplications;

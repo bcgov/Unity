@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Unity.GrantManager.Applications;
+using Unity.GrantManager.Events;
 using Unity.Notifications.EmailAddresses;
 using Unity.Notifications.EmailNotifications;
 using Unity.Notifications.Emails;
@@ -30,6 +32,7 @@ public class ApplicantUpdateNotificationService(
     ILogger<ApplicantUpdateNotificationService> logger) : IApplicantUpdateNotificationService, ITransientDependency
 {
     public const string EmailTag = "GrantsPortal.ApplicantUpdate";
+    private const string PendingNotificationsKey = EmailTag + ".Pending";
 
     public Task QueueAsync(Applicant applicant, ApplicantUpdateDetails details) =>
         ScheduleAsync(applicant.Id, applicant, details);
@@ -58,8 +61,25 @@ public class ApplicantUpdateNotificationService(
             var identity = applicant == null ? null : ApplicantIdentity.From(applicant);
             var snapshot = details with { Fields = details.Fields.ToArray() };
             var updatedAtUtc = clock.Now;
-            portalUow.OnCompleted(() => NotifyAfterCommitAsync(
-                tenantId.Value, applicantId, identity, snapshot, updatedAtUtc));
+            if (!portalUow.Items.TryGetValue(PendingNotificationsKey, out var value))
+            {
+                value = new Dictionary<(Guid TenantId, Guid ApplicantId), PendingNotification>();
+                portalUow.Items[PendingNotificationsKey] = value;
+            }
+            var pending = (Dictionary<(Guid TenantId, Guid ApplicantId), PendingNotification>)value;
+            var key = (tenantId.Value, applicantId);
+            if (pending.TryGetValue(key, out var notification))
+            {
+                notification.Changes.Add(snapshot);
+                notification.Identity ??= identity;
+            }
+            else
+            {
+                notification = new PendingNotification(identity, updatedAtUtc, snapshot);
+                pending.Add(key, notification);
+                portalUow.OnCompleted(() => NotifyAfterCommitAsync(
+                    tenantId.Value, applicantId, notification.Identity, notification.Changes, notification.UpdatedAtUtc));
+            }
         }
         catch (Exception ex)
         {
@@ -69,7 +89,7 @@ public class ApplicantUpdateNotificationService(
     }
 
     private async Task NotifyAfterCommitAsync(Guid tenantId, Guid applicantId, ApplicantIdentity? identity,
-        ApplicantUpdateDetails details, DateTime updatedAtUtc)
+        IReadOnlyList<ApplicantUpdateDetails> details, DateTime updatedAtUtc)
     {
         try
         {
@@ -103,7 +123,7 @@ public class ApplicantUpdateNotificationService(
     }
 
     private async Task<EmailLog?> CreateEmailLogAsync(Guid tenantId, Guid applicantId, ApplicantIdentity? identity,
-        ApplicantUpdateDetails details, DateTime updatedAtUtc)
+        IReadOnlyList<ApplicantUpdateDetails> details, DateTime updatedAtUtc)
     {
         if (!await featureChecker.IsEnabledAsync("Unity.Notifications"))
         {
@@ -129,14 +149,25 @@ public class ApplicantUpdateNotificationService(
         }
 
         identity ??= ApplicantIdentity.From(await applicantRepository.GetAsync(applicantId));
+        var action = details.All(change => change.IsDeletion) ? "Deletion" : "Update";
+        var subject = ScheduledNotificationHelper.RenderTemplate(
+            string.IsNullOrWhiteSpace(identity.DisplayId)
+                ? "{{applicant_name}} - {{change_action}}"
+                : ApplicantUpdateEmailTemplate.Subject,
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["applicant_id"] = identity.DisplayId,
+                ["applicant_name"] = identity.Name,
+                ["change_action"] = action
+            });
         var emailLog = new EmailLog
         {
             Id = guidGenerator.Create(),
             TenantId = tenantId,
             ApplicantId = applicantId,
-            FromAddress = ResolveFromAddress(recipient),
+            FromAddress = recipient,
             ToAddress = recipient,
-            Subject = $"{identity.DisplayId} - {identity.Name} - Update",
+            Subject = subject,
             Body = ApplicantUpdateEmailRenderer.Render(uri.AbsoluteUri, tenantId, applicantId,
                 identity.DisplayId, identity.Name, updatedAtUtc, details),
             BodyType = "html",
@@ -157,11 +188,16 @@ public class ApplicantUpdateNotificationService(
     private sealed record ApplicantIdentity(string DisplayId, string Name)
     {
         public static ApplicantIdentity From(Applicant applicant) => new(
-            string.IsNullOrWhiteSpace(applicant.UnityApplicantId) ? applicant.Id.ToString() : applicant.UnityApplicantId,
+            applicant.UnityApplicantId?.Trim() ?? string.Empty,
             !string.IsNullOrWhiteSpace(applicant.ApplicantName) ? applicant.ApplicantName
                 : !string.IsNullOrWhiteSpace(applicant.OrgName) ? applicant.OrgName : "Unnamed applicant");
     }
 
-    public static string ResolveFromAddress(string? defaultAddress) =>
-        string.IsNullOrWhiteSpace(defaultAddress) ? "NoReply@gov.bc.ca" : defaultAddress.Trim();
+    private sealed class PendingNotification(ApplicantIdentity? identity, DateTime updatedAtUtc, ApplicantUpdateDetails details)
+    {
+        public ApplicantIdentity? Identity { get; set; } = identity;
+        public DateTime UpdatedAtUtc { get; } = updatedAtUtc;
+        public List<ApplicantUpdateDetails> Changes { get; } = [details];
+    }
+
 }
