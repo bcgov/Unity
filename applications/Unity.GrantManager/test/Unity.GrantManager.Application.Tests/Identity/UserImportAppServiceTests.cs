@@ -217,8 +217,8 @@ namespace Unity.GrantManager.Identity
                 NewUserGuid = "0123456789ABCDEF0123456789ABCDEF"
             }));
 
-            await _identityUserRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, default);
-            await _personRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, default);
+            await _identityUserRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, TestContext.Current.CancellationToken);
+            await _personRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -232,7 +232,7 @@ namespace Unity.GrantManager.Identity
                 NewUserGuid = Subject
             }));
 
-            await _personRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, default);
+            await _personRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default, TestContext.Current.CancellationToken);
         }
 
         private UserImportAppService CreateService(

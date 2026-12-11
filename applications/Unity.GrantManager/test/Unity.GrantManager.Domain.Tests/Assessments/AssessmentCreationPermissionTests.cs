@@ -73,7 +73,7 @@ public class AssessmentCreationPermissionTests
 
         error.Code.ShouldBe(GrantManagerDomainErrorCodes.StartAssessmentPermissionRequired);
         application.ApplicationStatus.StatusCode.ShouldBe(state);
-        await _assessments.DidNotReceiveWithAnyArgs().InsertAsync(default!, default, default);
+        await _assessments.DidNotReceiveWithAnyArgs().InsertAsync(default!, default, TestContext.Current.CancellationToken);
         await _applications.DidNotReceiveWithAnyArgs().TriggerAction(default, default, default, default);
     }
 
@@ -137,7 +137,7 @@ public class AssessmentCreationPermissionTests
         var error = await Should.ThrowAsync<BusinessException>(() => _manager.CreateAsync(ApplicationIn(state), _user));
 
         error.Code.ShouldBe(GrantManagerDomainErrorCodes.CantCreateAssessmentForFinalStateApplication);
-        await _assessments.DidNotReceiveWithAnyArgs().InsertAsync(default!, default, default);
+        await _assessments.DidNotReceiveWithAnyArgs().InsertAsync(default!, default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class AssessmentCreationPermissionTests
             _manager.CreateAsync(ApplicationIn(GrantApplicationState.UNDER_ASSESSMENT), _user));
 
         error.Code.ShouldBe(GrantManagerDomainErrorCodes.AssessmentUserAssignmentAlreadyExists);
-        await _assessments.DidNotReceiveWithAnyArgs().InsertAsync(default!, default, default);
+        await _assessments.DidNotReceiveWithAnyArgs().InsertAsync(default!, default, TestContext.Current.CancellationToken);
     }
 
     private Application ApplicationIn(GrantApplicationState state) => new ApplicationSeed(_applicationId)

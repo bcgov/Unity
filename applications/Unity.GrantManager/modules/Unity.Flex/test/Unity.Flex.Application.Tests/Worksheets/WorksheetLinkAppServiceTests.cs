@@ -29,8 +29,8 @@ namespace Unity.Flex.Worksheets
             // Arrange
             var correlationProviderForm = "Form Version";
             var correlationProviderWs = "Application";
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true);
-            var worksheetDb2 = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get2", "Get Me 2"), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true, TestContext.Current.CancellationToken);
+            var worksheetDb2 = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get2", "Get Me 2"), true, TestContext.Current.CancellationToken);
 
             // Act
             _ = await _worksheetLinkAppService.UpdateWorksheetLinksAsync(new UpdateWorksheetLinksDto()
@@ -44,7 +44,7 @@ namespace Unity.Flex.Worksheets
             });
 
             // Assert
-            var worksheetLinks = await _worksheetLinkRepository.GetListAsync();
+            var worksheetLinks = await _worksheetLinkRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken);
             worksheetLinks.Count.ShouldBe(2);
         }
 
@@ -57,10 +57,10 @@ namespace Unity.Flex.Worksheets
             var correlationProviderForm = "Form Version";
             var correlationProviderWs = "Application";
             var anchor = "UiAnchor";
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true);
-            var worksheetDb2 = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get2", "Get Me 2"), true);
-            await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb.Id, correlationId, correlationProviderForm, anchor), true);
-            await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb2.Id, correlationId, correlationProviderForm, anchor), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true, TestContext.Current.CancellationToken);
+            var worksheetDb2 = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get2", "Get Me 2"), true, TestContext.Current.CancellationToken);
+            await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb.Id, correlationId, correlationProviderForm, anchor), true, TestContext.Current.CancellationToken);
+            await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb2.Id, correlationId, correlationProviderForm, anchor), true, TestContext.Current.CancellationToken);
 
             // Act
 
@@ -74,7 +74,7 @@ namespace Unity.Flex.Worksheets
             });
 
             // Assert
-            var worksheetLinks = await _worksheetLinkRepository.GetListAsync();
+            var worksheetLinks = await _worksheetLinkRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken);
             worksheetLinks.Count.ShouldBe(1);
         }
 
@@ -87,8 +87,8 @@ namespace Unity.Flex.Worksheets
             var correlationProvider = "Unit Test";
             var anchor = "Anchor";
 
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true);
-            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb.Id, correlationId, correlationProvider, anchor), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true, TestContext.Current.CancellationToken);
+            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb.Id, correlationId, correlationProvider, anchor), true, TestContext.Current.CancellationToken);
 
             // Act
             var worksheets = await _worksheetLinkAppService.GetListByCorrelationAsync(correlationId, correlationProvider);
@@ -107,8 +107,8 @@ namespace Unity.Flex.Worksheets
             var correlationProvider = "Unit Test";
             var anchor = "Anchor";
 
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true);
-            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb.Id, correlationId, correlationProvider, anchor), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true, TestContext.Current.CancellationToken);
+            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheetDb.Id, correlationId, correlationProvider, anchor), true, TestContext.Current.CancellationToken);
 
             // Act
             var worksheets = await _worksheetLinkAppService.GetListByWorksheetAsync(worksheetDb.Id, correlationProvider);

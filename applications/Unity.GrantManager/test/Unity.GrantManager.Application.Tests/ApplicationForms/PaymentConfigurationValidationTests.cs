@@ -72,7 +72,7 @@ public class PaymentConfigurationValidationTests : GrantManagerApplicationTestBa
             ApplicationFormName = "Parent Form For Validation",
             Payable = true,
             FormHierarchy = FormHierarchyType.Parent
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         await _applicationFormAppService.SavePaymentConfiguration(new FormPaymentConfigurationDto
         {
@@ -82,7 +82,7 @@ public class PaymentConfigurationValidationTests : GrantManagerApplicationTestBa
             ParentFormId = parentForm.Id
         });
 
-        var savedForm = await _applicationFormRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id);
+        var savedForm = await _applicationFormRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id, cancellationToken: TestContext.Current.CancellationToken);
         savedForm.ParentFormId.ShouldBe(parentForm.Id);
         savedForm.FormHierarchy.ShouldBe(FormHierarchyType.Child);
     }

@@ -37,7 +37,7 @@ namespace Unity.GrantManager.Comments
         public async Task GetListAsync_Should_Return_ApplicationComments()
         {
             // Arrange
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             // Act
             var applicationComments = (await _commentsAppService.GetListAsync(new QueryCommentsByTypeDto()
@@ -56,7 +56,7 @@ namespace Unity.GrantManager.Comments
         public async Task GetListAsync_Should_Return_AssessmentComments()
         {
             // Arrange            
-            var assessment = (await _assessmentsRepository.GetListAsync())[0];
+            var assessment = (await _assessmentsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             // Act
             var assessmentComments = (await _commentsAppService.GetListAsync(new QueryCommentsByTypeDto()
@@ -77,7 +77,7 @@ namespace Unity.GrantManager.Comments
             // Arrange            
             Login(GrantManagerTestData.User1_UserId);
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var comment = "Test Add ApplicationComment Through Comment Api";
 
             // Act
@@ -101,7 +101,7 @@ namespace Unity.GrantManager.Comments
             // Arrange
             Login(GrantManagerTestData.User1_UserId);
             using var uow = _unitOfWorkManager.Begin();
-            var assessment = (await _assessmentsRepository.GetListAsync())[0];
+            var assessment = (await _assessmentsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var comment = "Test Add AssessmentComment Through Comment Api";
 
             // Act
@@ -124,7 +124,7 @@ namespace Unity.GrantManager.Comments
         {
             // Arrange
             using var uow = _unitOfWorkManager.Begin();
-            var assessment = (await _assessmentsRepository.GetListAsync())[0];
+            var assessment = (await _assessmentsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var assessmentComment = (await _assessmentCommentsRepository.GetQueryableAsync())
                     .FirstOrDefault(s => s.AssessmentId == assessment.Id);
             var udpateComment = assessmentComment!.Comment + " updated";
@@ -150,7 +150,7 @@ namespace Unity.GrantManager.Comments
         {
             // Arrange
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var applicationComment = (await _applicationCommentsRepository.GetQueryableAsync())
                     .FirstOrDefault(s => s.ApplicationId == application.Id);
             var udpateComment = applicationComment!.Comment + " updated";
@@ -176,7 +176,7 @@ namespace Unity.GrantManager.Comments
         {
             // Arrange
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var applicationComment = (await _applicationCommentsRepository.GetQueryableAsync())
                     .FirstOrDefault(s => s.ApplicationId == application.Id);
 
@@ -197,7 +197,7 @@ namespace Unity.GrantManager.Comments
         {
             // Arrange
             using var uow = _unitOfWorkManager.Begin();
-            var assessment = (await _applicationsRepository.GetListAsync())[0];
+            var assessment = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var assessmentComment = (await _applicationCommentsRepository.GetQueryableAsync())
                     .FirstOrDefault(s => s.ApplicationId == assessment.Id);
 
@@ -219,7 +219,7 @@ namespace Unity.GrantManager.Comments
             // Arrange
             Login(GrantManagerTestData.User1_UserId);
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             var created = await _commentsAppService.CreateAsync(new CreateCommentByTypeDto
             {
@@ -236,7 +236,7 @@ namespace Unity.GrantManager.Comments
             });
 
             // Assert
-            var remaining = await _applicationCommentsRepository.FindAsync(created.Id);
+            var remaining = await _applicationCommentsRepository.FindAsync(created.Id, cancellationToken: TestContext.Current.CancellationToken);
             remaining.ShouldBeNull();
         }
 
@@ -247,7 +247,7 @@ namespace Unity.GrantManager.Comments
             // Arrange
             Login(GrantManagerTestData.User1_UserId);
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             var created = await _commentsAppService.CreateAsync(new CreateCommentByTypeDto
             {

@@ -39,7 +39,7 @@ public class AIExecutionModeResolverTests
 
         var resolver = new AIExecutionModeResolver(repository);
 
-        (await resolver.ResolveModeAsync(AIPromptTypes.ApplicationScoring)).ShouldBe(AIExecutionMode.Batch);
+        (await resolver.ResolveModeAsync(AIPromptTypes.ApplicationScoring, TestContext.Current.CancellationToken)).ShouldBe(AIExecutionMode.Batch);
     }
 
     [Fact]

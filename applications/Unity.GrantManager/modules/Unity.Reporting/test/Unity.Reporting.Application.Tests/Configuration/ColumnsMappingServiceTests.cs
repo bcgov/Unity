@@ -646,7 +646,7 @@ namespace Unity.Reporting.Application.Tests.Configuration
 
             await _reportColumnsMapRepository.Received(1).ViewExistsAsync(viewName);
             await _reportColumnsMapRepository.Received(1).DeleteViewAsync(viewName);
-            await _reportColumnsMapRepository.Received(1).DeleteAsync(reportColumnsMap);
+            await _reportColumnsMapRepository.Received(1).DeleteAsync(reportColumnsMap, cancellationToken: TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -679,7 +679,7 @@ namespace Unity.Reporting.Application.Tests.Configuration
 
             await _reportColumnsMapRepository.DidNotReceive().ViewExistsAsync(Arg.Any<string>());
             await _reportColumnsMapRepository.DidNotReceive().DeleteViewAsync(Arg.Any<string>());
-            await _reportColumnsMapRepository.Received(1).DeleteAsync(reportColumnsMap);
+            await _reportColumnsMapRepository.Received(1).DeleteAsync(reportColumnsMap, cancellationToken: TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -717,7 +717,7 @@ namespace Unity.Reporting.Application.Tests.Configuration
             result.Message?.ShouldContain(viewName);
 
             await _reportColumnsMapRepository.Received(1).DeleteViewAsync(viewName);
-            await _reportColumnsMapRepository.Received(1).DeleteAsync(reportColumnsMap);
+            await _reportColumnsMapRepository.Received(1).DeleteAsync(reportColumnsMap, cancellationToken: TestContext.Current.CancellationToken);
         }
 
         [Fact]

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -13,6 +14,10 @@ public class WebTestFixture : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
     {
+        builder.UseContentRoot(
+            WebContentDirectoryFinder.CalculateContentRootFolder()
+            ?? throw new InvalidOperationException("Could not determine the web project content root."));
+
         builder.ConfigureServices(services =>
         {
             var hostedServices = services

@@ -45,7 +45,7 @@ public class ApplicationManagerTests
     public async Task TriggerAction_Should_Throw_When_Deny_Without_DeclineRational()
     {
         var application = CreateApplication(GrantApplicationState.ASSESSMENT_COMPLETED, finalDecisionDate: DateTime.Now);
-        _applicationRepository.GetAsync(Arg.Any<Guid>()).Returns(application);
+        _applicationRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(application);
 
         var exception = await Should.ThrowAsync<UserFriendlyException>(() =>
             _sut.TriggerAction(Guid.NewGuid(), GrantApplicationAction.Deny));
@@ -57,7 +57,7 @@ public class ApplicationManagerTests
     public async Task TriggerAction_Should_Throw_When_Approve_Without_FinalDecisionDate()
     {
         var application = CreateApplication(GrantApplicationState.ASSESSMENT_COMPLETED);
-        _applicationRepository.GetAsync(Arg.Any<Guid>()).Returns(application);
+        _applicationRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(application);
 
         var exception = await Should.ThrowAsync<UserFriendlyException>(() =>
             _sut.TriggerAction(Guid.NewGuid(), GrantApplicationAction.Approve));
@@ -70,7 +70,7 @@ public class ApplicationManagerTests
     {
         var application = CreateApplication(GrantApplicationState.ASSESSMENT_COMPLETED, finalDecisionDate: DateTime.Now.AddDays(-1));
         application.ApprovedAmount = 0m;
-        _applicationRepository.GetAsync(Arg.Any<Guid>()).Returns(application);
+        _applicationRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(application);
 
         var exception = await Should.ThrowAsync<BusinessException>(() =>
             _sut.TriggerAction(Guid.NewGuid(), GrantApplicationAction.Approve));
@@ -84,7 +84,7 @@ public class ApplicationManagerTests
         // CLOSED does not permit Approve, so the state machine throws once past the amount check.
         var application = CreateApplication(GrantApplicationState.CLOSED, finalDecisionDate: DateTime.Now.AddDays(-1));
         application.ApprovedAmount = 1000m;
-        _applicationRepository.GetAsync(Arg.Any<Guid>()).Returns(application);
+        _applicationRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(application);
 
         var exception = await Record.ExceptionAsync(() =>
             _sut.TriggerAction(Guid.NewGuid(), GrantApplicationAction.Approve));
@@ -96,7 +96,7 @@ public class ApplicationManagerTests
     public async Task TriggerAction_Should_Throw_When_Deny_Without_FinalDecisionDate_Even_With_DeclineRational_Supplied()
     {
         var application = CreateApplication(GrantApplicationState.ASSESSMENT_COMPLETED);
-        _applicationRepository.GetAsync(Arg.Any<Guid>()).Returns(application);
+        _applicationRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(application);
 
         var exception = await Should.ThrowAsync<UserFriendlyException>(() =>
             _sut.TriggerAction(Guid.NewGuid(), GrantApplicationAction.Deny, declineRational: "NOT_ALIGNED"));
@@ -110,7 +110,7 @@ public class ApplicationManagerTests
         // The CLOSED state does not permit Approve/Deny for a non-direct-approval form, so the
         // state machine itself throws once past our required-field checks.
         var application = CreateApplication(GrantApplicationState.CLOSED);
-        _applicationRepository.GetAsync(Arg.Any<Guid>()).Returns(application);
+        _applicationRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(application);
 
         var decisionDate = DateTime.Now.AddDays(-1);
 
@@ -127,7 +127,7 @@ public class ApplicationManagerTests
     public async Task TriggerAction_Should_Not_Overwrite_Existing_DeclineRational_When_Not_Supplied()
     {
         var application = CreateApplication(GrantApplicationState.CLOSED, finalDecisionDate: DateTime.Now, declineRational: "OTHER");
-        _applicationRepository.GetAsync(Arg.Any<Guid>()).Returns(application);
+        _applicationRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(application);
 
         var exception = await Record.ExceptionAsync(() =>
             _sut.TriggerAction(Guid.NewGuid(), GrantApplicationAction.Deny));

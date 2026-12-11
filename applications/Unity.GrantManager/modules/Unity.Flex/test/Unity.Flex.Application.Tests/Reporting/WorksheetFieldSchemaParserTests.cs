@@ -32,14 +32,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
             
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
             
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid", 
                 CustomFieldType.DataGrid, 
                 @"{""dynamic"": true, ""columns"": [{""name"": ""column1"", ""type"": ""Text""}, {""name"": ""column2"", ""type"": ""Numeric""}], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
             
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -73,14 +73,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
             
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
             
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid", 
                 CustomFieldType.DataGrid, 
                 @"{""dynamic"": false, ""columns"": [{""name"": ""column1"", ""type"": ""Text""}, {""name"": ""column2"", ""type"": ""Currency""}], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
             
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -112,14 +112,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
             
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
             
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid", 
                 CustomFieldType.DataGrid, 
                 @"{""dynamic"": false, ""columns"": [], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
             
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -146,13 +146,13 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testTextField", "TestWorksheet", "Test Text Field", 
                 CustomFieldType.Text, "{}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -179,14 +179,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -235,15 +235,15 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Definition has both dynamic=true AND static columns defined (mixed grid scenario)
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [{""name"": ""staticCol"", ""type"": ""Text""}], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -289,14 +289,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [{""name"": ""col1"", ""type"": ""Text""}], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -325,15 +325,15 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Purely dynamic grid: dynamic=true and no static columns defined
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -363,14 +363,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -419,14 +419,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -479,14 +479,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -512,14 +512,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
                 @"{""dynamic"": true, ""columns"": [], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -555,8 +555,8 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Columns defined in a deliberately non-alphabetical order
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
@@ -567,7 +567,7 @@ namespace Unity.Flex.Reporting
                     {""name"": ""mango"", ""type"": ""Text""}
                 ], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -589,8 +589,8 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testDataGrid", "TestWorksheet", "Test DataGrid",
                 CustomFieldType.DataGrid,
@@ -599,7 +599,7 @@ namespace Unity.Flex.Reporting
                     {""name"": ""staticA"", ""type"": ""Text""}
                 ], ""summaryOption"": ""None""}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -637,8 +637,8 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Options defined in a deliberately non-alphabetical order
             var field = new CustomField(Guid.NewGuid(), "testCheckboxGroup", "TestWorksheet", "Test Checkbox Group",
@@ -649,7 +649,7 @@ namespace Unity.Flex.Reporting
                     {""key"": ""remote"", ""value"": false, ""label"": ""Remote""}
                 ]}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -671,14 +671,14 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var field = new CustomField(Guid.NewGuid(), "testCheckboxGroup", "TestWorksheet", "Test Checkbox Group",
                 CustomFieldType.CheckboxGroup,
                 @"{""options"": []}");
             section.AddField(field);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -705,8 +705,8 @@ namespace Unity.Flex.Reporting
             var section = new WorksheetSection(Guid.NewGuid(), "TestSection");
             worksheet.Sections.Add(section);
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Added to the section in A, B, C order, but Order is deliberately assigned out of sequence
             // (B=1, C=2, A=3) so the test fails if ParseWorksheet ever falls back to collection/insertion
@@ -714,7 +714,7 @@ namespace Unity.Flex.Reporting
             section.Fields.Add(new CustomField(Guid.NewGuid(), "fieldA", "TestWorksheet", "Field A", CustomFieldType.Text, (string?)null).SetOrder(3));
             section.Fields.Add(new CustomField(Guid.NewGuid(), "fieldB", "TestWorksheet", "Field B", CustomFieldType.Text, (string?)null).SetOrder(1));
             section.Fields.Add(new CustomField(Guid.NewGuid(), "fieldC", "TestWorksheet", "Field C", CustomFieldType.Text, (string?)null).SetOrder(2));
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 
@@ -746,8 +746,8 @@ namespace Unity.Flex.Reporting
             sectionA.Fields.Add(new CustomField(Guid.NewGuid(), "fieldInA", "TestWorksheet", "Field In A", CustomFieldType.Text, (string?)null).SetOrder(1));
             sectionB.Fields.Add(new CustomField(Guid.NewGuid(), "fieldInB", "TestWorksheet", "Field In B", CustomFieldType.Text, (string?)null).SetOrder(1));
 
-            await _worksheetRepository.InsertAsync(worksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             worksheet = await _worksheetRepository.GetAsync(worksheet.Id);
 

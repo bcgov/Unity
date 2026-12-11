@@ -37,7 +37,7 @@ namespace Unity.Flex.Worksheets
 
             var sectionId = Guid.NewGuid();
             newWorkSheet.Sections.Add(new WorksheetSection(sectionId, sectionName));
-            await _worksheetRepository.InsertAsync(newWorkSheet, true);
+            await _worksheetRepository.InsertAsync(newWorkSheet, true, TestContext.Current.CancellationToken);
 
             // Act
             var worksheetSection = await _worksheetSectionAppService.GetAsync(sectionId);
@@ -59,13 +59,13 @@ namespace Unity.Flex.Worksheets
 
             var sectionId = Guid.NewGuid();
             newWorkSheet.Sections.Add(new WorksheetSection(sectionId, sectionName));
-            await _worksheetRepository.InsertAsync(newWorkSheet, true);
+            await _worksheetRepository.InsertAsync(newWorkSheet, true, TestContext.Current.CancellationToken);
 
             // Act
             await _worksheetSectionAppService.DeleteAsync(sectionId);
 
             // Assert
-            _ = await _worksheetSectionRepository.GetAsync(sectionId).ShouldThrowAsync<EntityNotFoundException>();
+            _ = await _worksheetSectionRepository.GetAsync(sectionId, cancellationToken: TestContext.Current.CancellationToken).ShouldThrowAsync<EntityNotFoundException>();
         }
 
         [Fact]
@@ -80,13 +80,13 @@ namespace Unity.Flex.Worksheets
             var newWorkSheet = new Worksheet(Guid.NewGuid(), name, title);
             var sectionId = Guid.NewGuid();
             newWorkSheet.Sections.Add(new WorksheetSection(sectionId, sectionName));
-            await _worksheetRepository.InsertAsync(newWorkSheet, true);
+            await _worksheetRepository.InsertAsync(newWorkSheet, true, TestContext.Current.CancellationToken);
 
             // Act
             await _worksheetSectionAppService.EditAsync(sectionId, new EditSectionDto() { Name = "Updated" });
 
             // Assert
-            var section = await _worksheetSectionRepository.GetAsync(sectionId);
+            var section = await _worksheetSectionRepository.GetAsync(sectionId, cancellationToken: TestContext.Current.CancellationToken);
             section.ShouldNotBeNull();
             section!.Name.ShouldBe("Updated");
         }
@@ -103,7 +103,7 @@ namespace Unity.Flex.Worksheets
             var newWorkSheet = new Worksheet(Guid.NewGuid(), name, title);
             var sectionId = Guid.NewGuid();
             newWorkSheet.Sections.Add(new WorksheetSection(sectionId, sectionName));
-            await _worksheetRepository.InsertAsync(newWorkSheet, true);
+            await _worksheetRepository.InsertAsync(newWorkSheet, true, TestContext.Current.CancellationToken);
 
             // Act
             await _worksheetSectionAppService.CreateCustomFieldAsync(sectionId,
@@ -159,8 +159,8 @@ namespace Unity.Flex.Worksheets
             newWorkSheet.Sections[0].Fields.Add(new CustomField(Guid.NewGuid(), "Field4", name, "Field 4", CustomFieldType.Text, null).SetOrder(4));
             newWorkSheet.Sections[0].Fields.Add(new CustomField(Guid.NewGuid(), "Field5", name, "Field 5", CustomFieldType.Text, null).SetOrder(5));
 
-            await _worksheetRepository.InsertAsync(newWorkSheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(newWorkSheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Act
             await _worksheetSectionAppService.ResequenceCustomFieldsAsync(sectionId, srcIndx, targetIndx);

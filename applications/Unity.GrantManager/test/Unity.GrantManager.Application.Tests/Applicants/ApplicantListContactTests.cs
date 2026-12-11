@@ -20,10 +20,10 @@ public class ApplicantListContactTests(ITestOutputHelper outputHelper) : GrantMa
         var applicants = GetRequiredService<IRepository<Applicant, Guid>>();
         var contacts = GetRequiredService<IRepository<Contact, Guid>>();
         var links = GetRequiredService<IRepository<ContactLink, Guid>>();
-        var firstApplicant = await applicants.InsertAsync(new Applicant { ApplicantName = "First link test" }, autoSave: true);
-        var noContactApplicant = await applicants.InsertAsync(new Applicant { ApplicantName = "No link test" }, autoSave: true);
-        var primaryApplicant = await applicants.InsertAsync(new Applicant { ApplicantName = "Primary link test" }, autoSave: true);
-        var contact = await contacts.InsertAsync(new Contact { Name = "Contact" }, autoSave: true);
+        var firstApplicant = await applicants.InsertAsync(new Applicant { ApplicantName = "First link test" }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
+        var noContactApplicant = await applicants.InsertAsync(new Applicant { ApplicantName = "No link test" }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
+        var primaryApplicant = await applicants.InsertAsync(new Applicant { ApplicantName = "Primary link test" }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
+        var contact = await contacts.InsertAsync(new Contact { Name = "Contact" }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         async Task AddLink(Guid applicantId, string entityType, string role, bool primary, bool active, int year)
         {

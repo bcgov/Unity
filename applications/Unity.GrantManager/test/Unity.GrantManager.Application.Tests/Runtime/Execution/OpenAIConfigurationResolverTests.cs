@@ -49,8 +49,7 @@ public class OpenAIConfigurationResolverTests
             });
 
         operationRepository
-            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>())
-            .Returns(callInfo =>
+            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIOperation, bool>>>();
                 ArgumentNullException.ThrowIfNull(predicate);
@@ -91,7 +90,7 @@ public class OpenAIConfigurationResolverTests
             operationRepository,
             promptRepository);
 
-        var settings = await resolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis);
+        var settings = await resolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis, TestContext.Current.CancellationToken);
 
         settings.ProviderName.ShouldBe("OpenAI");
         settings.ProfileName.ShouldBe("gpt-5-mini");
@@ -120,8 +119,7 @@ public class OpenAIConfigurationResolverTests
             });
 
         operationRepository
-            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>())
-            .Returns(callInfo =>
+            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIOperation, bool>>>();
                 ArgumentNullException.ThrowIfNull(predicate);
@@ -173,8 +171,7 @@ public class OpenAIConfigurationResolverTests
     {
         var modelRepository = Substitute.For<IRepository<AIModel, Guid>>();
         modelRepository
-            .GetListAsync(Arg.Any<Expression<Func<AIModel, bool>>>())
-            .Returns(callInfo =>
+            .GetListAsync(Arg.Any<Expression<Func<AIModel, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIModel, bool>>>();
                 ArgumentNullException.ThrowIfNull(predicate);
@@ -190,8 +187,8 @@ public class OpenAIConfigurationResolverTests
         var resolver = CreateResolver(modelRepository: modelRepository);
 
         resolver.ResolveProviderName().ShouldBe("OpenAI");
-        (await resolver.ResolveDeploymentNameAsync("gpt-5-mini")).ShouldBe("gpt-5-mini");
-        (await resolver.ResolveEndpointAsync("gpt-5-mini")).ShouldBe(new Uri("https://example.test"));
+        (await resolver.ResolveDeploymentNameAsync("gpt-5-mini", TestContext.Current.CancellationToken)).ShouldBe("gpt-5-mini");
+        (await resolver.ResolveEndpointAsync("gpt-5-mini", TestContext.Current.CancellationToken)).ShouldBe(new Uri("https://example.test"));
     }
 
     [Fact]
@@ -199,8 +196,7 @@ public class OpenAIConfigurationResolverTests
     {
         var modelRepository = Substitute.For<IRepository<AIModel, Guid>>();
         modelRepository
-            .GetListAsync(Arg.Any<Expression<Func<AIModel, bool>>>())
-            .Returns(callInfo =>
+            .GetListAsync(Arg.Any<Expression<Func<AIModel, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIModel, bool>>>();
                 ArgumentNullException.ThrowIfNull(predicate);
@@ -220,7 +216,7 @@ public class OpenAIConfigurationResolverTests
             },
             modelRepository);
 
-        (await resolver.ResolveApiKeyAsync()).ShouldBe("secret");
+        (await resolver.ResolveApiKeyAsync(cancellationToken: TestContext.Current.CancellationToken)).ShouldBe("secret");
     }
 
     [Fact]
@@ -244,8 +240,7 @@ public class OpenAIConfigurationResolverTests
             });
 
         operationRepository
-            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>())
-            .Returns(callInfo =>
+            .GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns(callInfo =>
             {
                 var predicate = callInfo.Arg<Expression<Func<AIOperation, bool>>>();
                 ArgumentNullException.ThrowIfNull(predicate);
@@ -286,7 +281,7 @@ public class OpenAIConfigurationResolverTests
             promptRepository,
             multiTenantDataFilter);
 
-        var settings = await resolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis);
+        var settings = await resolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis, TestContext.Current.CancellationToken);
 
         settings.PromptVersion.ShouldBe("v1");
         multiTenantDataFilter.Received().Disable();
@@ -300,8 +295,7 @@ public class OpenAIConfigurationResolverTests
         var modelId = Guid.NewGuid();
         using var cache = new MemoryCache(new MemoryCacheOptions());
         var operationRepository = Substitute.For<IRepository<AIOperation, Guid>>();
-        operationRepository.GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>())
-            .Returns(Task.FromResult(new List<AIOperation>
+        operationRepository.GetListAsync(Arg.Any<Expression<Func<AIOperation, bool>>>(), cancellationToken: TestContext.Current.CancellationToken).Returns(Task.FromResult(new List<AIOperation>
             {
                 new(Guid.NewGuid(), AIPromptTypes.ApplicationAnalysis, modelId)
                 {
@@ -351,9 +345,9 @@ public class OpenAIConfigurationResolverTests
             memoryCache: cache,
             tenantId: tenantWithoutOverrideId);
 
-        var hostSettings = await hostResolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis);
-        var tenantSettings = await tenantResolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis);
-        var tenantWithoutOverrideSettings = await tenantWithoutOverrideResolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis);
+        var hostSettings = await hostResolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis, TestContext.Current.CancellationToken);
+        var tenantSettings = await tenantResolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis, TestContext.Current.CancellationToken);
+        var tenantWithoutOverrideSettings = await tenantWithoutOverrideResolver.ResolveOperationSettingsAsync(AIPromptTypes.ApplicationAnalysis, TestContext.Current.CancellationToken);
 
         hostSettings.PromptVersion.ShouldBe("v1");
         tenantSettings.PromptVersion.ShouldBe("v2");

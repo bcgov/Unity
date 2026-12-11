@@ -31,10 +31,10 @@ namespace Unity.Flex.Worksheets
 
             await _worksheetInstanceRepository.InsertAsync(new WorksheetInstance(
                 Guid.NewGuid(), Guid.NewGuid(), correlationId, "Application",
-                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true);
+                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
             await _worksheetInstanceRepository.InsertAsync(new WorksheetInstance(
                 Guid.NewGuid(), Guid.NewGuid(), correlationId, "OtherProvider",
-                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true);
+                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
             var result = await _worksheetInstanceRepository.GetByCorrelationIdsAsync([correlationId], "Application");
 
@@ -55,8 +55,8 @@ namespace Unity.Flex.Worksheets
                 using var uow = _unitOfWorkManager.Begin();
                 await _worksheetInstanceRepository.InsertAsync(new WorksheetInstance(
                     Guid.NewGuid(), Guid.NewGuid(), correlationId, "Application",
-                    Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true);
-                await uow.CompleteAsync();
+                    Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
+                await uow.CompleteAsync(TestContext.Current.CancellationToken);
             }
 
             using (_currentTenant.Change(tenantA))
@@ -84,10 +84,10 @@ namespace Unity.Flex.Worksheets
 
             await _worksheetInstanceRepository.InsertAsync(new WorksheetInstance(
                 Guid.NewGuid(), worksheetIdForRequestedProvider, correlationId, "Application",
-                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true);
+                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
             await _worksheetInstanceRepository.InsertAsync(new WorksheetInstance(
                 Guid.NewGuid(), worksheetIdForOtherProvider, correlationId, "OtherProvider",
-                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true);
+                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
             var result = await _worksheetInstanceRepository.GetDistinctWorksheetIdsByCorrelationIdsAsync([correlationId], "Application");
 
@@ -103,10 +103,10 @@ namespace Unity.Flex.Worksheets
 
             await _worksheetInstanceRepository.InsertAsync(new WorksheetInstance(
                 Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), correlationProvider,
-                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true);
+                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
             await _worksheetInstanceRepository.InsertAsync(new WorksheetInstance(
                 Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "OtherProvider",
-                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true);
+                Guid.NewGuid(), "FormVersion", "anchor"), autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
             var result = await _worksheetInstanceRepository.GetPagedListByCorrelationProviderAsync(correlationProvider, 0, 10);
 

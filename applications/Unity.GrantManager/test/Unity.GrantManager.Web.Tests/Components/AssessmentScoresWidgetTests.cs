@@ -47,7 +47,7 @@ namespace Unity.GrantManager.Components
             var currentUserId = Guid.NewGuid();
             var httpContext = new DefaultHttpContext();
 
-            assessmentRepository.GetAsync(assessmentId).Returns(Task.FromResult(new Assessment(id: assessmentId, applicationId: applicationId, assessorId: Guid.NewGuid())
+            assessmentRepository.GetAsync(assessmentId, cancellationToken: TestContext.Current.CancellationToken).Returns(Task.FromResult(new Assessment(id: assessmentId, applicationId: applicationId, assessorId: Guid.NewGuid())
             {
                 FinancialAnalysis = expectedFinancialAnalysis,
                 EconomicImpact = expectedEconomicImpact,
@@ -55,14 +55,14 @@ namespace Unity.GrantManager.Components
                 CleanGrowth = expectedCleanGrowth
             }));
 
-            applicationRepository.GetAsync(applicationId).Returns(Task.FromResult(new Application()));
+            applicationRepository.GetAsync(applicationId, cancellationToken: TestContext.Current.CancellationToken).Returns(Task.FromResult(new Application()));
 
             var scoresheetAnswersRepository = Substitute.For<IRepository<ApplicationScoresheetAnswers, Guid>>();
             scoresheetAnswersRepository
                 .FindAsync(Arg.Any<Expression<Func<ApplicationScoresheetAnswers, bool>>>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult<ApplicationScoresheetAnswers?>(null));
 
-            applicationFormRepository.GetAsync(Arg.Any<Guid>()).Returns(Task.FromResult(new ApplicationForm()));
+            applicationFormRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(Task.FromResult(new ApplicationForm()));
             settingProvider.GetOrNullAsync(Arg.Any<string>()).Returns(Task.FromResult<string?>("false"));
             lazyServiceProvider.LazyGetRequiredService<ISettingProvider>().Returns(settingProvider);
 
@@ -121,10 +121,10 @@ namespace Unity.GrantManager.Components
             var settingProvider = Substitute.For<ISettingProvider>();
             var lazyServiceProvider = Substitute.For<IAbpLazyServiceProvider>();
 
-            assessmentRepository.GetAsync(assessmentId).Returns(Task.FromResult(
+            assessmentRepository.GetAsync(assessmentId, cancellationToken: TestContext.Current.CancellationToken).Returns(Task.FromResult(
                 new Assessment(id: assessmentId, applicationId: applicationId, assessorId: Guid.NewGuid())));
-            applicationRepository.GetAsync(applicationId).Returns(Task.FromResult(new Application()));
-            applicationFormRepository.GetAsync(Arg.Any<Guid>()).Returns(Task.FromResult(new ApplicationForm()));
+            applicationRepository.GetAsync(applicationId, cancellationToken: TestContext.Current.CancellationToken).Returns(Task.FromResult(new Application()));
+            applicationFormRepository.GetAsync(Arg.Any<Guid>(), cancellationToken: TestContext.Current.CancellationToken).Returns(Task.FromResult(new ApplicationForm()));
             instanceRepository.GetByCorrelationAsync(assessmentId).Returns(Task.FromResult<ScoresheetInstance?>(null));
             settingProvider.GetOrNullAsync(Arg.Any<string>()).Returns(Task.FromResult<string?>("false"));
             lazyServiceProvider.LazyGetRequiredService<ISettingProvider>().Returns(settingProvider);

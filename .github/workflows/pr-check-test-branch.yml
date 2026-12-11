@@ -76,6 +76,10 @@ jobs:
       - name: Ensure TestResults folder exists
         run: mkdir -p TestResults
 
+      - name: Enable bounded xUnit parallelism for Application.Tests
+        if: matrix.project == 'applications/Unity.GrantManager/test/Unity.GrantManager.Application.Tests/Unity.GrantManager.Application.Tests.csproj'
+        run: cp applications/Unity.GrantManager/test/Unity.GrantManager.Application.Tests/xunit.runner.ci.json applications/Unity.GrantManager/test/Unity.GrantManager.Application.Tests/xunit.runner.json
+
       # Run from the solution folder so its global.json pins the SDK; a newer
       # SDK preinstalled on the runner is otherwise used.
       - name: Run unit tests

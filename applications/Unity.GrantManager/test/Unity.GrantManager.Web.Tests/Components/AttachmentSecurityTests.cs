@@ -35,7 +35,7 @@ namespace Unity.GrantManager.Components
             var client = _fixture.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
             // Act
-            var response = await client.GetAsync($"/api/app/attachment/applicant/{Guid.NewGuid()}/download/test.pdf");
+            var response = await client.GetAsync($"/api/app/attachment/applicant/{Guid.NewGuid()}/download/test.pdf", TestContext.Current.CancellationToken);
 
             // Assert - must not succeed anonymously. Depending on how the auth challenge resolves
             // for an API-shaped request this is either a 401 or a redirect (3xx) to login - either

@@ -40,7 +40,7 @@ namespace Unity.GrantManager.GrantApplications.Automation
                 _unitOfWorkManager, _scoresheetAnswersRepository, _guidGenerator, applicationId, answers);
 
             using var uow = _unitOfWorkManager.Begin();
-            var stored = await _scoresheetAnswersRepository.FindAsync(x => x.ApplicationId == applicationId);
+            var stored = await _scoresheetAnswersRepository.FindAsync(x => x.ApplicationId == applicationId, cancellationToken: TestContext.Current.CancellationToken);
 
             stored.ShouldNotBeNull();
             stored.Answers.ShouldBe(answers);

@@ -47,12 +47,10 @@ public class AttachmentSummaryServiceTests
             .Returns(new AttachmentContentStream(stream, "text/plain"));
 
         var textExtractionService = Substitute.For<ITextExtractionService>();
-        textExtractionService.ExtractTextAsync("test.txt", stream, "text/plain")
-            .Returns("extracted text");
+        textExtractionService.ExtractTextAsync("test.txt", stream, "text/plain", TestContext.Current.CancellationToken).Returns("extracted text");
 
         var aiService = Substitute.For<IAIService>();
-        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request))
-            .Returns(new AttachmentSummaryResponse { Summary = "summary text" });
+        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request), TestContext.Current.CancellationToken).Returns(new AttachmentSummaryResponse { Summary = "summary text" });
 
         var service = CreateService(
             persistence,
@@ -60,7 +58,7 @@ public class AttachmentSummaryServiceTests
             textExtractionService,
             aiService);
 
-        var result = await service.GenerateAndSaveAsync(attachmentId, "v1");
+        var result = await service.GenerateAndSaveAsync(attachmentId, "v1", TestContext.Current.CancellationToken);
 
         result.ShouldBe("summary text");
         capturedRequest.ShouldNotBeNull();
@@ -129,8 +127,7 @@ public class AttachmentSummaryServiceTests
             .Returns(new AttachmentContentStream(stream, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
 
         var textExtractionService = Substitute.For<ITextExtractionService>();
-        textExtractionService.ExtractTextAsync("test.docx", stream, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-            .Returns(string.Empty);
+        textExtractionService.ExtractTextAsync("test.docx", stream, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", TestContext.Current.CancellationToken).Returns(string.Empty);
 
         var aiService = Substitute.For<IAIService>();
         var service = CreateService(
@@ -139,11 +136,11 @@ public class AttachmentSummaryServiceTests
             textExtractionService,
             aiService);
 
-        var result = await service.GenerateAndSaveAsync(attachmentId, "v1");
+        var result = await service.GenerateAndSaveAsync(attachmentId, "v1", TestContext.Current.CancellationToken);
 
         result.ShouldBe("Attachment text could not be extracted for AI summary generation.");
         savedSummary.ShouldBe(result);
-        await aiService.DidNotReceive().GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>());
+        await aiService.DidNotReceive().GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>(), TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -162,8 +159,7 @@ public class AttachmentSummaryServiceTests
             .Returns(new AttachmentContentStream(stream, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
 
         var aiService = Substitute.For<IAIService>();
-        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request))
-            .Returns(new AttachmentSummaryResponse { Summary = "summary text" });
+        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request), TestContext.Current.CancellationToken).Returns(new AttachmentSummaryResponse { Summary = "summary text" });
 
         var service = CreateService(
             persistence,
@@ -171,13 +167,13 @@ public class AttachmentSummaryServiceTests
             new TextExtractionService(NullLogger<TextExtractionService>.Instance),
             aiService);
 
-        var result = await service.GenerateAndSaveAsync(attachmentId, "v1");
+        var result = await service.GenerateAndSaveAsync(attachmentId, "v1", TestContext.Current.CancellationToken);
 
         result.ShouldBe("summary text");
         capturedRequest.ShouldNotBeNull();
         capturedRequest.ExtractedText.ShouldNotBeNull();
         capturedRequest.ExtractedText.ShouldContain("Riverside mock attachment content");
-        await aiService.Received(1).GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>());
+        await aiService.Received(1).GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>(), TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -197,8 +193,7 @@ public class AttachmentSummaryServiceTests
             .Returns(new AttachmentContentStream(stream, "text/plain"));
 
         var aiService = Substitute.For<IAIService>();
-        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request))
-            .Returns(new AttachmentSummaryResponse { Summary = "summary text" });
+        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request), TestContext.Current.CancellationToken).Returns(new AttachmentSummaryResponse { Summary = "summary text" });
 
         var service = CreateService(
             persistence,
@@ -206,12 +201,12 @@ public class AttachmentSummaryServiceTests
             new TextExtractionService(NullLogger<TextExtractionService>.Instance),
             aiService);
 
-        var result = await service.GenerateAndSaveAsync(attachmentId, "v1");
+        var result = await service.GenerateAndSaveAsync(attachmentId, "v1", TestContext.Current.CancellationToken);
 
         result.ShouldBe("summary text");
         capturedRequest.ShouldNotBeNull();
         capturedRequest.ExtractedText.ShouldBe(attachmentText);
-        await aiService.Received(1).GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>());
+        await aiService.Received(1).GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>(), TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -231,8 +226,7 @@ public class AttachmentSummaryServiceTests
             .Returns(new AttachmentContentStream(stream, "application/pdf"));
 
         var aiService = Substitute.For<IAIService>();
-        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request))
-            .Returns(new AttachmentSummaryResponse { Summary = "summary text" });
+        aiService.GenerateAttachmentSummaryAsync(Arg.Do<AttachmentSummaryRequest>(request => capturedRequest = request), TestContext.Current.CancellationToken).Returns(new AttachmentSummaryResponse { Summary = "summary text" });
 
         var service = CreateService(
             persistence,
@@ -240,13 +234,13 @@ public class AttachmentSummaryServiceTests
             new TextExtractionService(NullLogger<TextExtractionService>.Instance),
             aiService);
 
-        var result = await service.GenerateAndSaveAsync(attachmentId, "v1");
+        var result = await service.GenerateAndSaveAsync(attachmentId, "v1", TestContext.Current.CancellationToken);
 
         result.ShouldBe("summary text");
         capturedRequest.ShouldNotBeNull();
         capturedRequest!.ExtractedText.ShouldNotBeNull();
         capturedRequest.ExtractedText!.ShouldContain(attachmentText);
-        await aiService.Received(1).GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>());
+        await aiService.Received(1).GenerateAttachmentSummaryAsync(Arg.Any<AttachmentSummaryRequest>(), TestContext.Current.CancellationToken);
     }
 
     private static AttachmentSummaryService CreateService(

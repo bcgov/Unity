@@ -59,7 +59,7 @@ public class ExternalLinksConfigValidationTests : GrantManagerApplicationTestBas
                 ApplicantMessage = "Renewal message for applicants."
             });
 
-        var form = await _applicationFormRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id);
+        var form = await _applicationFormRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id, cancellationToken: TestContext.Current.CancellationToken);
 
         form.ExternalLinksConfig.Links.Count.ShouldBe(3);
         form.ExternalLinksConfig.ApplicantMessage.ShouldBe("Renewal message for applicants.");
@@ -104,7 +104,7 @@ public class ExternalLinksConfigValidationTests : GrantManagerApplicationTestBas
                 ]
             });
 
-        var form = await _applicationFormRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id);
+        var form = await _applicationFormRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id, cancellationToken: TestContext.Current.CancellationToken);
         var relatedLinks = form.ExternalLinksConfig.Links.Where(l => l.ExternalLinkType == ExternalLinkType.Related).ToList();
 
         relatedLinks.Count.ShouldBe(2);

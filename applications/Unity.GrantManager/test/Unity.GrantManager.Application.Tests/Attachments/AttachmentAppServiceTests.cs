@@ -41,7 +41,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
         // Act
         var applicationAttachments = (await _attachmentAppServiceTest.GetApplicationAsync(application.Id)).ToList();
@@ -57,8 +57,8 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
-        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment);
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
+        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         var assessmentAttachments = (await _attachmentAppServiceTest.GetAssessmentAsync(assessment!.Id)).ToList();
@@ -73,7 +73,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
         // Act
         var chefsAttachments = await _attachmentAppServiceTest.GetApplicationChefsFileAttachmentsAsync(application.Id);
@@ -89,7 +89,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
         // Act & Assert
         var exception = await Record.ExceptionAsync(() => _attachmentAppServiceTest.ResyncSubmissionAttachmentsAsync(application.Id));
@@ -102,7 +102,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
         // Act
         var attachments = await _attachmentAppServiceTest.GetAttachmentsAsync(new AttachmentParametersDto(AttachmentType.APPLICATION, application.Id));
@@ -118,8 +118,8 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
-        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment);
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
+        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         var attachments = await _attachmentAppServiceTest.GetAttachmentsAsync(new AttachmentParametersDto(AttachmentType.ASSESSMENT, assessment!.Id));
@@ -135,7 +135,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
         // Act
         var attachments = await _attachmentAppServiceTest.GetAttachmentsInternalAsync(
@@ -153,8 +153,8 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
-        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment);
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
+        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         var attachments = await _attachmentAppServiceTest.GetAttachmentsInternalAsync(
@@ -174,7 +174,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetApplicationAsync(application.Id))[0];
 
         // Act
@@ -191,8 +191,8 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
-        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment);
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
+        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment, cancellationToken: TestContext.Current.CancellationToken);
         var attachment = (await _attachmentAppServiceTest.GetAttachmentsAsync(new AttachmentParametersDto(AttachmentType.ASSESSMENT, assessment!.Id)))[0];
 
         // Act
@@ -209,7 +209,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetApplicationChefsFileAttachmentsAsync(application.Id))[0];
 
         // Act
@@ -226,7 +226,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetApplicationAsync(application.Id))[0];
 
         // Act
@@ -243,8 +243,8 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
-        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment);
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
+        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment, cancellationToken: TestContext.Current.CancellationToken);
         var attachment = (await _attachmentAppServiceTest.GetAssessmentAsync(assessment!.Id))[0];
 
         // Act
@@ -261,7 +261,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetApplicationChefsFileAttachmentsAsync(application.Id))[0];
 
         // Act
@@ -291,7 +291,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetAttachmentsAsync(new AttachmentParametersDto(AttachmentType.APPLICATION, application.Id)))[0];
         var newDisplayName = attachment.DisplayName + "_Updated";
         var updateDto = new UpdateAttachmentMetadataDto
@@ -314,8 +314,8 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
-        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment);
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
+        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment, cancellationToken: TestContext.Current.CancellationToken);
         var attachment = (await _attachmentAppServiceTest.GetAttachmentsAsync(new AttachmentParametersDto(AttachmentType.ASSESSMENT, assessment!.Id)))[0];
         var newDisplayName = attachment.DisplayName + "_Updated";
         var updateDto = new UpdateAttachmentMetadataDto
@@ -338,7 +338,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetApplicationChefsFileAttachmentsAsync(application.Id))[0];
         var newDisplayName = attachment.DisplayName + "_Updated";
         var updateDto = new UpdateAttachmentMetadataDto
@@ -361,7 +361,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetApplicationAsync(application.Id))[0];
         var newDisplayName = attachment.DisplayName + "_Updated";
         var updateDto = new UpdateAttachmentMetadataDto
@@ -384,8 +384,8 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
-        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment);
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
+        var assessment = await _assessmentsRepository.FindAsync(s => s.ApplicationId.Equals(application.Id) && !s.IsAiAssessment, cancellationToken: TestContext.Current.CancellationToken);
         var attachment = (await _attachmentAppServiceTest.GetAssessmentAsync(assessment!.Id))[0];
         var newDisplayName = attachment.DisplayName + "_Updated";
         var updateDto = new UpdateAttachmentMetadataDto
@@ -408,7 +408,7 @@ public class AttachmentAppServiceTests : GrantManagerApplicationTestBase
     {
         // Arrange
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationsRepository.GetListAsync())[0];
+        var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var attachment = (await _attachmentAppServiceTest.GetApplicationChefsFileAttachmentsAsync(application.Id))[0];
         var newDisplayName = attachment.DisplayName + "_Updated";
         var updateDto = new UpdateAttachmentMetadataDto

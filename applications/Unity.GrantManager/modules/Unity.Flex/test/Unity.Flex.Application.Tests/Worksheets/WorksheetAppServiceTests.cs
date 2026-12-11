@@ -32,7 +32,7 @@ namespace Unity.Flex.Worksheets
         public async Task GetWorksheet()
         {
             // Arrange           
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Get", "Get Me"), true, TestContext.Current.CancellationToken);
 
             // Act
             var worksheet = await _worksheetAppService.GetAsync(worksheetDb.Id);
@@ -47,7 +47,7 @@ namespace Unity.Flex.Worksheets
         public async Task EditWorksheet()
         {
             // Arrange           
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Edit", "Edit Me"), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Edit", "Edit Me"), true, TestContext.Current.CancellationToken);
 
             // Act
             var worksheet = await _worksheetAppService.EditAsync(worksheetDb.Id, new EditWorksheetDto() { Title = "Okay, sure" });
@@ -85,8 +85,8 @@ namespace Unity.Flex.Worksheets
             var correlationProvider = "UnitTest";
             var anchor = "UnitTest";
 
-            var worksheet = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Ws", "Ws"), true);
-            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheet.Id, correlationId, correlationProvider, anchor), true);
+            var worksheet = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Ws", "Ws"), true, TestContext.Current.CancellationToken);
+            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheet.Id, correlationId, correlationProvider, anchor), true, TestContext.Current.CancellationToken);
 
             // Act
             var result = await _worksheetAppService.GetListByCorrelationAsync(correlationId, correlationProvider);
@@ -121,8 +121,8 @@ namespace Unity.Flex.Worksheets
             var correlationProvider = "UnitTest";
             var anchor = "UnitTest";
 
-            var worksheet = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Ws", "Ws"), true);
-            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheet.Id, correlationId, correlationProvider, anchor), true);
+            var worksheet = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Ws", "Ws"), true, TestContext.Current.CancellationToken);
+            _ = await _worksheetLinkRepository.InsertAsync(new WorksheetLink(Guid.NewGuid(), worksheet.Id, correlationId, correlationProvider, anchor), true, TestContext.Current.CancellationToken);
 
             // Act
             var result = await _worksheetAppService.GetListByCorrelationAnchorAsync(correlationId, correlationProvider, anchor);
@@ -136,7 +136,7 @@ namespace Unity.Flex.Worksheets
         public async Task DeleteWorksheet()
         {
             // Arrange           
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Delete", "Delete Me"), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Delete", "Delete Me"), true, TestContext.Current.CancellationToken);
 
             // Act
             var worksheet = await _worksheetAppService.GetAsync(worksheetDb.Id);
@@ -151,7 +151,7 @@ namespace Unity.Flex.Worksheets
         public async Task Exists_ShouldBeTrue()
         {
             // Arrange           
-            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Exists", "I Exist"), true);
+            var worksheetDb = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Exists", "I Exist"), true, TestContext.Current.CancellationToken);
 
             // Act
             var exists = await _worksheetAppService.ExistsAsync(worksheetDb.Id);
@@ -165,7 +165,7 @@ namespace Unity.Flex.Worksheets
         public async Task Exists_ShouldBeFalse()
         {
             // Arrange           
-            _ = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Exists", "I Exist"), true);
+            _ = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Exists", "I Exist"), true, TestContext.Current.CancellationToken);
 
             // Act
             var exists = await _worksheetAppService.ExistsAsync(Guid.NewGuid());
@@ -179,7 +179,7 @@ namespace Unity.Flex.Worksheets
         public async Task PublishWorksheet()
         {
             // Arrange           
-            var worksheet = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Publish", "PublishMe"), true);
+            var worksheet = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(), "Publish", "PublishMe"), true, TestContext.Current.CancellationToken);
 
             // Act
             _ = await _worksheetAppService.PublishAsync(worksheet.Id);
@@ -224,8 +224,7 @@ namespace Unity.Flex.Worksheets
             var name = "Duplicate Name Test";
             _ = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(),
                name,
-               title),
-               true);
+               title), true, TestContext.Current.CancellationToken);
 
             // Act & Assert
             await _worksheetAppService.CreateAsync(new CreateWorksheetDto()
@@ -244,8 +243,7 @@ namespace Unity.Flex.Worksheets
             // Arrange
             var sectionTest = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(),
                 "Section Test",
-                "Section Test"),
-                true);
+                "Section Test"), true, TestContext.Current.CancellationToken);
 
             // Act
             _ = await _worksheetAppService.CreateSectionAsync(sectionTest.Id, new CreateSectionDto()
@@ -302,8 +300,8 @@ namespace Unity.Flex.Worksheets
             newWorksheet.Sections.Add(section3);
             newWorksheet.Sections.Add(section4);
             newWorksheet.Sections.Add(section5);
-            await _worksheetRepository.InsertAsync(newWorksheet, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(newWorksheet, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // section 1 = index 0
             // section 2 = index 1
@@ -337,7 +335,7 @@ namespace Unity.Flex.Worksheets
                title);
 
             newDupSection.Sections.Add(new WorksheetSection(Guid.NewGuid(), sectionName));
-            await _worksheetRepository.InsertAsync(newDupSection, true);
+            await _worksheetRepository.InsertAsync(newDupSection, true, TestContext.Current.CancellationToken);
 
             // Act & Assert
             _ = await _worksheetAppService.CreateSectionAsync(newDupSection.Id, new CreateSectionDto()
@@ -356,7 +354,7 @@ namespace Unity.Flex.Worksheets
                 "Section Test",
                 "Section Test");
 
-            var sectionTest = await _worksheetRepository.InsertAsync(worksheet, true);
+            var sectionTest = await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
 
             await _worksheetAppService.PublishAsync(sectionTest.Id);
 
@@ -382,16 +380,13 @@ namespace Unity.Flex.Worksheets
             var name3 = "Name 3";
             _ = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(),
                name1,
-               title1),
-               true);
+               title1), true, TestContext.Current.CancellationToken);
             _ = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(),
                name2,
-               title2),
-               true);
+               title2), true, TestContext.Current.CancellationToken);
             _ = await _worksheetRepository.InsertAsync(new Worksheet(Guid.NewGuid(),
                name3,
-               title3),
-               true);
+               title3), true, TestContext.Current.CancellationToken);
 
             // Act
             var worksheets = _ = await _worksheetAppService.GetListAsync();
@@ -416,24 +411,24 @@ namespace Unity.Flex.Worksheets
             var wsToClone = new Worksheet(Guid.NewGuid(), name, title);
             var sectionToClone = new WorksheetSection(Guid.NewGuid(), "Original Section");
             wsToClone.Sections.Add(sectionToClone);
-            await _worksheetRepository.InsertAsync(wsToClone, true);
-            await uow.SaveChangesAsync();
+            await _worksheetRepository.InsertAsync(wsToClone, true, TestContext.Current.CancellationToken);
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             wsToClone.Sections[0].AddField(new CustomField(Guid.NewGuid(), "key", wsToClone.Name, "label", CustomFieldType.Text, null));
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             await GetRequiredService<IWorksheetSectionAppService>().EditAsync(sectionToClone.Id, new EditSectionDto
             {
                 Name = sectionName,
                 FieldWidth = fieldWidth
             });
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             wsToClone = await _worksheetRepository.GetAsync(wsToClone.Id);
 
             // Act
             var cloned = await _worksheetAppService.CloneAsync(wsToClone.Id);
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Assert
             var clonedDb = await _worksheetRepository.GetAsync(cloned.Id);
@@ -458,17 +453,17 @@ namespace Unity.Flex.Worksheets
             var worksheet = new Worksheet(Guid.NewGuid(), "roundtrip-v1", "Round Trip");
             var section = new WorksheetSection(Guid.NewGuid(), "Original Section");
             worksheet.AddSection(section);
-            await _worksheetRepository.InsertAsync(worksheet, true);
+            await _worksheetRepository.InsertAsync(worksheet, true, TestContext.Current.CancellationToken);
 
             section.AddField(new CustomField(Guid.NewGuid(), "key", worksheet.Name, "label", CustomFieldType.Text, null));
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var editedSection = await GetRequiredService<IWorksheetSectionAppService>().EditAsync(section.Id, new EditSectionDto
             {
                 Name = "Edited Section",
                 FieldWidth = fieldWidth
             });
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Act
             var exported = await _worksheetAppService.ExportWorksheet(worksheet.Id);
@@ -477,7 +472,7 @@ namespace Unity.Flex.Worksheets
                 Name = exported.Name,
                 Content = System.Text.Encoding.UTF8.GetString(exported.Content)
             });
-            await uow.SaveChangesAsync();
+            await uow.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // Assert
             var imported = await _worksheetRepository.GetByNameAsync("roundtrip-v2", true);

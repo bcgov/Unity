@@ -188,52 +188,51 @@ public class MetabaseTenantProvisionerTests
 
         ex.Message.ShouldContain(ReadOnlyConnectionStringName);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateDatabaseAsync(default!, default!, default, default!, default!, default!, default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateDatabaseAsync(default!, default!, default, default!, default!, default!, default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
     public async Task SetupAsync_CreatesDatabaseGroupAndCollection_UsingParsedConnectionDetails()
     {
         var f = CreateProvisioner(additionalMembers: "user1@gov.bc.ca,user2@gov.bc.ca");
-        f.MetabaseApiClient.FindUserIdByEmailAsync("user1@gov.bc.ca").Returns(101);
-        f.MetabaseApiClient.FindUserIdByEmailAsync("user2@gov.bc.ca").Returns((int?)null);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("user1@gov.bc.ca", TestContext.Current.CancellationToken).Returns(101);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("user2@gov.bc.ca", TestContext.Current.CancellationToken).Returns((int?)null);
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).FindOrCreateDatabaseAsync(
-            f.Tenant.Name, "dev-crunchy-postgres-primary.ce395f-dev.svc", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", true);
-        await f.MetabaseApiClient.Received(1).SyncDatabaseSchemaAsync(11);
-        await f.MetabaseApiClient.Received(1).RescanDatabaseValuesAsync(11);
-        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 101);
-        await f.MetabaseApiClient.DidNotReceive().AddGroupMemberAsync(22, Arg.Is<int>(id => id != 101));
-        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(22, 11);
-        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(22, 33);
+        await f.MetabaseApiClient.Received(1).FindOrCreateDatabaseAsync(f.Tenant.Name, "dev-crunchy-postgres-primary.ce395f-dev.svc", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", true, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).SyncDatabaseSchemaAsync(11, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).RescanDatabaseValuesAsync(11, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 101, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.DidNotReceive().AddGroupMemberAsync(22, Arg.Is<int>(id => id != 101), TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(22, 11, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(22, 33, TestContext.Current.CancellationToken);
     }
 
     [Fact]
     public async Task SetupAsync_AIReportingGroupConfigured_GrantsItTheTenantDatabaseAndCollection()
     {
         var f = CreateProvisioner(aiReportingGroupName: "Unity AI Reporting");
-        f.MetabaseApiClient.FindGroupIdAsync("Unity AI Reporting").Returns(179);
+        f.MetabaseApiClient.FindGroupIdAsync("Unity AI Reporting", TestContext.Current.CancellationToken).Returns(179);
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(179, 11);
-        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(179, 33);
-        await f.MetabaseApiClient.DidNotReceive().FindOrCreateGroupAsync("Unity AI Reporting");
+        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(179, 11, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(179, 33, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.DidNotReceive().FindOrCreateGroupAsync("Unity AI Reporting", TestContext.Current.CancellationToken);
     }
 
     [Fact]
     public async Task SetupAsync_AIReportingGroupNotInMetabase_SkipsTheGrantWithoutCreatingIt()
     {
         var f = CreateProvisioner(aiReportingGroupName: "Unity AI Reporting");
-        f.MetabaseApiClient.FindGroupIdAsync("Unity AI Reporting").Returns((int?)null);
+        f.MetabaseApiClient.FindGroupIdAsync("Unity AI Reporting", TestContext.Current.CancellationToken).Returns((int?)null);
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.DidNotReceive().FindOrCreateGroupAsync("Unity AI Reporting");
-        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(Arg.Any<int>(), Arg.Any<int>());
-        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(Arg.Any<int>(), Arg.Any<int>());
+        await f.MetabaseApiClient.DidNotReceive().FindOrCreateGroupAsync("Unity AI Reporting", TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(Arg.Any<int>(), Arg.Any<int>(), TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(Arg.Any<int>(), Arg.Any<int>(), TestContext.Current.CancellationToken);
         f.Tenant.GetProperty<int?>(MetabaseTenantProvisioner.CollectionIdProperty).ShouldBe(33);
     }
 
@@ -244,9 +243,9 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindGroupIdAsync(default!);
-        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(Arg.Any<int>(), Arg.Any<int>());
-        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(Arg.Any<int>(), Arg.Any<int>());
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindGroupIdAsync(default!, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(Arg.Any<int>(), Arg.Any<int>(), TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(Arg.Any<int>(), Arg.Any<int>(), TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -296,10 +295,9 @@ public class MetabaseTenantProvisionerTests
         // resources by name, and Setup records their IDs.
         var f = CreateProvisioner();
         f.Tenant.HasProperty(MetabaseTenantProvisioner.DatabaseIdProperty).ShouldBeFalse();
-        f.MetabaseApiClient.FindOrCreateDatabaseAsync(f.Tenant.Name, Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<bool>())
-            .Returns(5);
-        f.MetabaseApiClient.FindOrCreateGroupAsync(f.Tenant.Name).Returns(6);
-        f.MetabaseApiClient.FindOrCreateCollectionAsync(f.Tenant.Name).Returns(7);
+        f.MetabaseApiClient.FindOrCreateDatabaseAsync(f.Tenant.Name, Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<bool>(), TestContext.Current.CancellationToken).Returns(5);
+        f.MetabaseApiClient.FindOrCreateGroupAsync(f.Tenant.Name, TestContext.Current.CancellationToken).Returns(6);
+        f.MetabaseApiClient.FindOrCreateCollectionAsync(f.Tenant.Name, TestContext.Current.CancellationToken).Returns(7);
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
@@ -319,15 +317,14 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).UpdateDatabaseDetailsAsync(
-            46, f.Tenant.Name, "dev-crunchy-postgres-primary.ce395f-dev.svc", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", true);
-        await f.MetabaseApiClient.Received(1).RenameGroupAsync(140, f.Tenant.Name);
-        await f.MetabaseApiClient.Received(1).RenameCollectionAsync(130, f.Tenant.Name);
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateDatabaseAsync(default!, default!, default, default!, default!, default!, default);
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateGroupAsync(default!);
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateCollectionAsync(default!);
-        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(140, 46);
-        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(140, 130);
+        await f.MetabaseApiClient.Received(1).UpdateDatabaseDetailsAsync(46, f.Tenant.Name, "dev-crunchy-postgres-primary.ce395f-dev.svc", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", true, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).RenameGroupAsync(140, f.Tenant.Name, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).RenameCollectionAsync(130, f.Tenant.Name, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateDatabaseAsync(default!, default!, default, default!, default!, default!, default, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateGroupAsync(default!, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateCollectionAsync(default!, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupDatabaseAccessAsync(140, 46, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).GrantGroupCollectionAccessAsync(140, 130, TestContext.Current.CancellationToken);
         f.Tenant.GetProperty<int>(MetabaseTenantProvisioner.DatabaseIdProperty).ShouldBe(46);
         f.Tenant.GetProperty<int>(MetabaseTenantProvisioner.GroupIdProperty).ShouldBe(140);
         f.Tenant.GetProperty<int>(MetabaseTenantProvisioner.CollectionIdProperty).ShouldBe(130);
@@ -338,12 +335,12 @@ public class MetabaseTenantProvisionerTests
     {
         var f = CreateProvisioner();
         f.Tenant.SetProperty(MetabaseTenantProvisioner.GroupIdProperty, 140);
-        f.MetabaseApiClient.RenameGroupAsync(140, f.Tenant.Name).ThrowsAsync(
+        f.MetabaseApiClient.RenameGroupAsync(140, f.Tenant.Name, TestContext.Current.CancellationToken).ThrowsAsync(
             new IntegrationServiceException("Metabase API call to '/api/permissions/group/140' failed with status NotFound") { StatusCode = HttpStatusCode.NotFound });
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).FindOrCreateGroupAsync(f.Tenant.Name);
+        await f.MetabaseApiClient.Received(1).FindOrCreateGroupAsync(f.Tenant.Name, TestContext.Current.CancellationToken);
         f.Tenant.GetProperty<int>(MetabaseTenantProvisioner.GroupIdProperty).ShouldBe(22);
     }
 
@@ -352,12 +349,12 @@ public class MetabaseTenantProvisionerTests
     {
         var f = CreateProvisioner();
         f.Tenant.SetProperty(MetabaseTenantProvisioner.CollectionIdProperty, 130);
-        f.MetabaseApiClient.RenameCollectionAsync(130, f.Tenant.Name).ThrowsAsync(
+        f.MetabaseApiClient.RenameCollectionAsync(130, f.Tenant.Name, TestContext.Current.CancellationToken).ThrowsAsync(
             new IntegrationServiceException("Metabase API call to '/api/collection/130' failed with status Forbidden") { StatusCode = HttpStatusCode.Forbidden });
 
         await Should.ThrowAsync<IntegrationServiceException>(() => f.Provisioner.SetupAsync(f.Tenant.Id));
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateCollectionAsync(default!);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindOrCreateCollectionAsync(default!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -367,8 +364,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).FindOrCreateDatabaseAsync(
-            f.Tenant.Name, "host.docker.internal", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", true);
+        await f.MetabaseApiClient.Received(1).FindOrCreateDatabaseAsync(f.Tenant.Name, "host.docker.internal", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", true, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -378,8 +374,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).FindOrCreateDatabaseAsync(
-            f.Tenant.Name, "dev-crunchy-postgres-primary.ce395f-dev.svc", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", false);
+        await f.MetabaseApiClient.Received(1).FindOrCreateDatabaseAsync(f.Tenant.Name, "dev-crunchy-postgres-primary.ce395f-dev.svc", 5432, "T_ABC123", "t_abc123_readonly", "s3cr3t", false, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -387,13 +382,13 @@ public class MetabaseTenantProvisionerTests
     {
         var f = CreateProvisioner(additionalMembers: "extra@gov.bc.ca");
         f.ProgramManagers.Add(CreateUser("pm@gov.bc.ca"));
-        f.MetabaseApiClient.FindUserIdByEmailAsync("pm@gov.bc.ca").Returns(201);
-        f.MetabaseApiClient.FindUserIdByEmailAsync("extra@gov.bc.ca").Returns(202);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("pm@gov.bc.ca", TestContext.Current.CancellationToken).Returns(201);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("extra@gov.bc.ca", TestContext.Current.CancellationToken).Returns(202);
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 201);
-        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 202);
+        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 201, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 202, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -404,7 +399,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.ReceivedWithAnyArgs(1).FindUserIdByEmailAsync(default!);
+        await f.MetabaseApiClient.ReceivedWithAnyArgs(1).FindUserIdByEmailAsync(default!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -415,7 +410,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -425,7 +420,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).FindUserIdByEmailAsync("tenant-scoped@gov.bc.ca");
+        await f.MetabaseApiClient.Received(1).FindUserIdByEmailAsync("tenant-scoped@gov.bc.ca", TestContext.Current.CancellationToken);
         await f.SettingManager.DidNotReceive().GetOrNullGlobalAsync(MetabaseSettings.UserEmails);
     }
 
@@ -436,7 +431,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!, TestContext.Current.CancellationToken);
         await f.SettingManager.DidNotReceive().GetOrNullGlobalAsync(MetabaseSettings.UserEmails);
     }
 
@@ -453,9 +448,9 @@ public class MetabaseTenantProvisionerTests
         var result = await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
         result.Removed.ShouldBe(2);
-        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(1);
-        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(2);
-        await f.MetabaseApiClient.DidNotReceive().RemoveGroupMembershipAsync(3);
+        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(1, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(2, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.DidNotReceive().RemoveGroupMembershipAsync(3, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -469,7 +464,7 @@ public class MetabaseTenantProvisionerTests
         var result = await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
         result.Removed.ShouldBe(0);
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -481,7 +476,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -489,15 +484,15 @@ public class MetabaseTenantProvisionerTests
     {
         var f = CreateProvisioner(additionalMembers: "already@gov.bc.ca,new@gov.bc.ca,not-yet@gov.bc.ca");
         f.GroupMembers.Add(GroupMember("Already@gov.bc.ca", 1));
-        f.MetabaseApiClient.FindUserIdByEmailAsync("new@gov.bc.ca").Returns(301);
-        f.MetabaseApiClient.FindUserIdByEmailAsync("not-yet@gov.bc.ca").Returns((int?)null);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("new@gov.bc.ca", TestContext.Current.CancellationToken).Returns(301);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("not-yet@gov.bc.ca", TestContext.Current.CancellationToken).Returns((int?)null);
 
         var result = await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
         result.Added.ShouldBe(1);
         result.NotMetabaseUsers.ShouldBe(1);
-        await f.MetabaseApiClient.DidNotReceive().FindUserIdByEmailAsync("already@gov.bc.ca");
-        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 301);
+        await f.MetabaseApiClient.DidNotReceive().FindUserIdByEmailAsync("already@gov.bc.ca", TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 301, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -508,7 +503,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!, TestContext.Current.CancellationToken);
         await f.SettingManager.DidNotReceive().SetAsync(
             MetabaseSettings.UserEmails, Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<bool>());
     }
@@ -522,7 +517,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SetupAsync(f.Tenant.Id);
 
-        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(7);
+        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(7, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -533,7 +528,7 @@ public class MetabaseTenantProvisionerTests
         f.OtherUsers.Add(CreateUser("gone@gov.bc.ca", isDeleted: true));
         f.GroupMembers.Add(GroupMember("pm@gov.bc.ca", 1));
         f.GroupMembers.Add(GroupMember("analyst@gov.bc.ca", 2));
-        f.MetabaseApiClient.FindUserIdByEmailAsync("extra@gov.bc.ca").Returns((int?)null);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("extra@gov.bc.ca", TestContext.Current.CancellationToken).Returns((int?)null);
 
         var rows = await f.Provisioner.GetMembersAsync(f.Tenant.Id, 22);
 
@@ -568,7 +563,7 @@ public class MetabaseTenantProvisionerTests
         await f.SettingManager.Received(1).SetAsync(
             MetabaseSettings.UserEmails, "existing@gov.bc.ca,new@gov.bc.ca",
             TenantSettingValueProvider.ProviderName, f.Tenant.Id.ToString(), Arg.Any<bool>());
-        await f.MetabaseApiClient.Received(1).GetGroupMembersAsync(22);
+        await f.MetabaseApiClient.Received(1).GetGroupMembersAsync(22, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -580,7 +575,7 @@ public class MetabaseTenantProvisionerTests
 
         await Should.ThrowAsync<UserFriendlyException>(() => f.Provisioner.RemoveMemberAsync(f.Tenant.Id, 22, "PM@gov.bc.ca"));
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -594,7 +589,7 @@ public class MetabaseTenantProvisionerTests
         await f.SettingManager.Received(1).SetAsync(
             MetabaseSettings.UserEmails, "keep@gov.bc.ca",
             TenantSettingValueProvider.ProviderName, f.Tenant.Id.ToString(), Arg.Any<bool>());
-        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(5);
+        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(5, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -606,7 +601,7 @@ public class MetabaseTenantProvisionerTests
         var removed = await f.Provisioner.RemoveMemberIfNotDesiredAsync(f.Tenant.Id, 22, "keep@gov.bc.ca");
 
         removed.ShouldBeFalse();
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -619,7 +614,7 @@ public class MetabaseTenantProvisionerTests
         var removed = await f.Provisioner.RemoveMemberIfNotDesiredAsync(f.Tenant.Id, 22, "pm@gov.bc.ca");
 
         removed.ShouldBeTrue();
-        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(5);
+        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(5, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -628,14 +623,14 @@ public class MetabaseTenantProvisionerTests
         var f = CreateProvisioner();
         AddRoleHolder(f, "analyst", CreateUser("by-role@gov.bc.ca"));
         AddUserHolder(f, CreateUser("direct@gov.bc.ca"));
-        f.MetabaseApiClient.FindUserIdByEmailAsync("by-role@gov.bc.ca").Returns(401);
-        f.MetabaseApiClient.FindUserIdByEmailAsync("direct@gov.bc.ca").Returns(402);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("by-role@gov.bc.ca", TestContext.Current.CancellationToken).Returns(401);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("direct@gov.bc.ca", TestContext.Current.CancellationToken).Returns(402);
 
         var result = await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
         result.Added.ShouldBe(2);
-        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 401);
-        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 402);
+        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 401, TestContext.Current.CancellationToken);
+        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 402, TestContext.Current.CancellationToken);
         Tracked(f).ShouldBe("by-role@gov.bc.ca,direct@gov.bc.ca");
     }
 
@@ -650,7 +645,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -662,7 +657,7 @@ public class MetabaseTenantProvisionerTests
 
         await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().FindUserIdByEmailAsync(default!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -670,7 +665,7 @@ public class MetabaseTenantProvisionerTests
     {
         var f = CreateProvisioner();
         AddUserHolder(f, CreateUser("analyst@gov.bc.ca"));
-        f.MetabaseApiClient.FindUserIdByEmailAsync("analyst@gov.bc.ca").Returns(401);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("analyst@gov.bc.ca", TestContext.Current.CancellationToken).Returns(401);
         await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
         f.Grants.Clear();
@@ -678,7 +673,7 @@ public class MetabaseTenantProvisionerTests
         var result = await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
         result.Removed.ShouldBe(1);
-        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(9);
+        await f.MetabaseApiClient.Received(1).RemoveGroupMembershipAsync(9, TestContext.Current.CancellationToken);
         Tracked(f).ShouldBe(string.Empty);
     }
 
@@ -693,7 +688,7 @@ public class MetabaseTenantProvisionerTests
         var result = await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
         result.Removed.ShouldBe(0);
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
         Tracked(f).ShouldBe(string.Empty);
     }
 
@@ -710,7 +705,7 @@ public class MetabaseTenantProvisionerTests
 
         Tracked(f).ShouldBeNull();
         result.Removed.ShouldBe(0);
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -720,11 +715,11 @@ public class MetabaseTenantProvisionerTests
         var pm = CreateUser("pm@gov.bc.ca");
         f.ProgramManagers.Add(pm);
         f.Grants.Add(new PermissionGrant(Guid.NewGuid(), MetabasePermissions.Access, UserPermissionValueProvider.ProviderName, pm.Id.ToString(), f.Tenant.Id));
-        f.MetabaseApiClient.FindUserIdByEmailAsync("pm@gov.bc.ca").Returns(401);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("pm@gov.bc.ca", TestContext.Current.CancellationToken).Returns(401);
 
         await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
 
-        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 401);
+        await f.MetabaseApiClient.Received(1).AddGroupMemberAsync(22, 401, TestContext.Current.CancellationToken);
         Tracked(f).ShouldBeNull();
     }
 
@@ -732,7 +727,7 @@ public class MetabaseTenantProvisionerTests
     public async Task SyncMembersAsync_RecordsLastMemberSync()
     {
         var f = CreateProvisioner(additionalMembers: "new@gov.bc.ca");
-        f.MetabaseApiClient.FindUserIdByEmailAsync("new@gov.bc.ca").Returns(301);
+        f.MetabaseApiClient.FindUserIdByEmailAsync("new@gov.bc.ca", TestContext.Current.CancellationToken).Returns(301);
 
         await f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22);
         var lastSync = await f.Provisioner.GetLastMemberSyncAsync(f.Tenant.Id);
@@ -747,8 +742,7 @@ public class MetabaseTenantProvisionerTests
     public async Task SyncMembersAsync_MetabaseFails_RecordsErrorAndRethrows()
     {
         var f = CreateProvisioner();
-        f.MetabaseApiClient.GetGroupMembersAsync(22)
-            .Throws(new IntegrationServiceException("Metabase is down") { StatusCode = HttpStatusCode.BadGateway });
+        f.MetabaseApiClient.GetGroupMembersAsync(22, TestContext.Current.CancellationToken).Throws(new IntegrationServiceException("Metabase is down") { StatusCode = HttpStatusCode.BadGateway });
 
         await Should.ThrowAsync<IntegrationServiceException>(() => f.Provisioner.SyncMembersAsync(f.Tenant.Id, 22));
         var lastSync = await f.Provisioner.GetLastMemberSyncAsync(f.Tenant.Id);
@@ -786,7 +780,7 @@ public class MetabaseTenantProvisionerTests
 
         await Should.ThrowAsync<UserFriendlyException>(() => f.Provisioner.RemoveMemberAsync(f.Tenant.Id, 22, "analyst@gov.bc.ca"));
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -799,6 +793,6 @@ public class MetabaseTenantProvisionerTests
         var removed = await f.Provisioner.RemoveMemberIfNotDesiredAsync(f.Tenant.Id, 22, "analyst@gov.bc.ca");
 
         removed.ShouldBeFalse();
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().RemoveGroupMembershipAsync(default, TestContext.Current.CancellationToken);
     }
 }

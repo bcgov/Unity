@@ -20,18 +20,17 @@ public class AIPromptTemplateProviderTests
     public async Task GetRequiredPromptAsync_Should_Delegate_To_Store()
     {
         var store = Substitute.For<IAIPromptTemplateStore>();
-        store.GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1", default)
-            .Returns(new AIPromptTemplateSnapshot("v1", "SYSTEM", "USER", "{\"RULES\":\"- rule\"}"));
+        store.GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1", TestContext.Current.CancellationToken).Returns(new AIPromptTemplateSnapshot("v1", "SYSTEM", "USER", "{\"RULES\":\"- rule\"}"));
 
         var provider = new AIPromptTemplateProvider(store);
 
-        var snapshot = await provider.GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1");
+        var snapshot = await provider.GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1", TestContext.Current.CancellationToken);
 
         snapshot.PromptVersion.ShouldBe("v1");
         snapshot.SystemPrompt.ShouldBe("SYSTEM");
         snapshot.UserPrompt.ShouldBe("USER");
         snapshot.MetadataJson.ShouldBe("{\"RULES\":\"- rule\"}");
-        await store.Received(1).GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1", default);
+        await store.Received(1).GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1", TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -50,7 +49,7 @@ public class AIPromptTemplateProviderTests
 
         var provider = CreateProvider(prompt);
 
-        var snapshot = await provider.GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1");
+        var snapshot = await provider.GetRequiredPromptAsync(AIPromptTypes.ApplicationAnalysis, "v1", TestContext.Current.CancellationToken);
 
         snapshot.PromptVersion.ShouldBe("v1");
         snapshot.SystemPrompt.ShouldBe("SYSTEM");
