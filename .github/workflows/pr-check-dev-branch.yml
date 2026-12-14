@@ -116,6 +116,47 @@ jobs:
           path: TestResults/
 
   # ---------------------------------------------------------------------
+  # 3b. Unity.AI (AI Reporting) unit tests: Python backend + Angular
+  #     frontend. Not TRX, so reported by this job's own pass/fail.
+  # ---------------------------------------------------------------------
+  unity-ai-tests:
+    needs: check-dev-branch
+    if: needs.check-dev-branch.outputs.branch-allowed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+
+      # Python and Node versions match applications/Unity.AI/Dockerfile.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: applications/Unity.AI/Unity.AI.Reporting.Backend/requirements.txt
+
+      - name: Run backend unit tests
+        working-directory: applications/Unity.AI/Unity.AI.Reporting.Backend
+        run: |
+          pip install -r requirements.txt
+          python -m unittest discover -p "test_*.py" -v
+
+      - uses: actions/setup-node@v6
+        if: ${{ !cancelled() }}
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: applications/Unity.AI/Unity.AI.Reporting.Frontend/package-lock.json
+
+      # Runs even if the backend tests failed, so both results show.
+      - name: Run frontend unit tests
+        if: ${{ !cancelled() }}
+        working-directory: applications/Unity.AI/Unity.AI.Reporting.Frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx ng test --watch=false
+
+  # ---------------------------------------------------------------------
   # 4. Merge all TRX and produce final results
   # ---------------------------------------------------------------------
   aggregate-results:

@@ -26,7 +26,7 @@ describe("Applicants list", { retries: 0 }, () => {
     "SubSector", "Approx. Number of Employees", "Indigenous",
     "Other Sector/Sub/Industry Description", "FYE Month", "Business Number",
     "FYE Day", "Fiscal Year End", "Started Operating Date", "Is Duplicated",
-    "Created Date", "Last Modified",
+    "Created Date", "Last Modified", "Contact Type", "Is Primary",
   ];
 
   beforeEach(() => {
