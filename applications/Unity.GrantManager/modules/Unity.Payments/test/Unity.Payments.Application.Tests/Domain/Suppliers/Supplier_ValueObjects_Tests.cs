@@ -1,7 +1,5 @@
 using System;
-using System.Threading.Tasks;
 using Shouldly;
-using Unity.Payments.Domain.Suppliers;
 using Unity.Payments.Domain.Suppliers.ValueObjects;
 using Xunit;
 using System.ComponentModel;

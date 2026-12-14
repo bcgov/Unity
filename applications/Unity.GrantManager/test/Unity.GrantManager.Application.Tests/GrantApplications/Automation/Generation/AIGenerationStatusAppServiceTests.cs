@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Unity.AI.Domain;
 using Unity.AI.Generation;
-using Unity.GrantManager.GrantApplications;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Linq;
 using Volo.Abp.MultiTenancy;

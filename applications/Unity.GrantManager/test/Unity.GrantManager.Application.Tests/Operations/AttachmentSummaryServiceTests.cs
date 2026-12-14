@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using NPOI.XWPF.UserModel;
@@ -15,12 +13,10 @@ using Unity.AI;
 using Unity.AI.Attachments;
 using Unity.AI.Domain;
 using Unity.AI.Extraction;
-using Unity.AI.Localization;
 using Unity.AI.Runtime.Prompts;
 using Unity.AI.Operations;
 using Unity.AI.Requests;
 using Unity.AI.Responses;
-using Unity.GrantManager.Applications;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp;
 using Volo.Abp.Uow;

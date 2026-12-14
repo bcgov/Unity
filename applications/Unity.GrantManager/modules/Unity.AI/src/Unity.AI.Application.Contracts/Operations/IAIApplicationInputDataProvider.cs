@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.AI.Models;
 
 namespace Unity.AI.Operations;
 

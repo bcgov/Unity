@@ -19,14 +19,16 @@ Angular frontend providing an intuitive chat interface for natural language data
 
 ## Tech Stack
 
-- **Framework**: Angular 21.2
+- **Framework**: Angular 22.3
 - **UI**: BC Sans typography, custom CSS
 - **HTTP**: Angular HttpClient with RxJS
-- **Build**: Angular CLI 21.2, esbuild
+- **Build**: Angular CLI 22.3, esbuild
 
 ## Local Development
 
 For local development (separate from Docker):
+
+Use Node.js 22.22.3+, 24.15.0+, or 26+ (matching `engines.node`).
 
 1. Install dependencies:
 ```bash
@@ -46,6 +48,17 @@ Application runs on `http://localhost:4200`
 - `npm run build` - Production build
 - `npm run watch` - Build and watch for changes
 - `npm test` - Run unit tests with Vitest
+
+### Dependency security
+
+Angular CLI 22 removes the previous `pacote`/`node-gyp` dependency chain,
+including its vulnerable `tar`, `glob`, `minimatch`, and `cross-spawn`
+resolutions. Do not restore legacy overrides for that removed chain.
+Commit `package-lock.json` alongside dependency changes and verify with
+`npm audit`, `npm run build`, and `npm test -- --watch=false`.
+
+The Angular compiler requires TypeScript 6.0; do not independently upgrade
+to TypeScript 7 until Angular supports its compiler API.
 
 ## Key Components
 

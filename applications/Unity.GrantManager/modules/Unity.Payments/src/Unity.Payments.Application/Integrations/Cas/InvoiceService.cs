@@ -3,8 +3,6 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Text.Json;
 using System;
-using System.Globalization;
-using System.Text.RegularExpressions;
 using Unity.Payments.Integrations.Http;
 using System.Text.Encodings.Web;
 using Volo.Abp.Application.Services;

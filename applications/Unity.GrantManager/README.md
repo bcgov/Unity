@@ -22,6 +22,19 @@ Restore JavaScript dependencies with `abp install-libs` before running `Unity.Gr
 
 The HTTP test host uses real authorization; the shared integrated tests' always-allow services are replaced only in that host. `WebTestFixture` supplies static OpenID Connect discovery configuration so anonymous-request tests can verify login challenges without contacting an identity provider. Both web and Flex component fixtures use the main web project's content root, including when running in Development.
 
+### Form Renderer Dependencies
+
+The web project uses the maintained `@formio/js` 5.x renderer rather than
+`formiojs` 4.x. The resource mapping preserves the existing `/libs/formiojs/`
+URLs, so run `abp install-libs` after dependency changes to refresh the actual
+browser bundles. Updating only a lockfile does not replace dependencies
+embedded in a prebuilt renderer bundle.
+
+This migration removes the legacy i18next dependency. Keep the renderer's
+upstream Quill pin rather than overriding it to the affected Quill 2.0.3
+release. Validate read-only submission rendering in both the application
+details shadow root and print view when updating the renderer.
+
 ### Running Application Tests
 
 Run `dotnet test test/Unity.GrantManager.Application.Tests/Unity.GrantManager.Application.Tests.csproj` from this folder. CI uses the four-thread conservative parallel profile in `test/Unity.GrantManager.Application.Tests/xunit.runner.ci.json`. Integrated test hosts use a shared no-op logger factory because Quartz stores its logging provider process-wide; disposing one host must not invalidate logging for another. Production logging is unchanged.
