@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -27,20 +26,23 @@ namespace Unity.GrantManager.Components
             _fixture = fixture;
         }
 
-        [Fact]
-        public async Task AttachmentController_Download_AnonymousRequest_IsNotAllowed()
+        [Theory]
+        [InlineData("applicant")]
+        [InlineData("application")]
+        [InlineData("assessment")]
+        public async Task AttachmentController_Download_AnonymousRequest_IsNotAllowed(string attachmentType)
         {
             // Arrange - a plain client with no auth cookie/token, i.e. a direct API caller rather
             // than a browser that went through an authenticated page first.
-            var client = _fixture.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            using var client = _fixture.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
             // Act
-            var response = await client.GetAsync($"/api/app/attachment/applicant/{Guid.NewGuid()}/download/test.pdf");
+            using var response = await client.GetAsync($"/api/app/attachment/{attachmentType}/{Guid.NewGuid()}/download/test.pdf", TestContext.Current.CancellationToken);
 
-            // Assert - must not succeed anonymously. Depending on how the auth challenge resolves
-            // for an API-shaped request this is either a 401 or a redirect (3xx) to login - either
-            // way it must not be a 200.
-            response.StatusCode.ShouldNotBe(HttpStatusCode.OK);
+            response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+            response.Headers.Location.ShouldNotBeNull();
+            response.Headers.Location.Host.ShouldBe("identity.example.test");
+            response.Headers.Location.AbsolutePath.ShouldBe("/authorize");
         }
 
         [Fact]

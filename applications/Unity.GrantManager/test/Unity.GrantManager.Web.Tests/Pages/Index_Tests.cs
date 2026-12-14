@@ -19,9 +19,9 @@ public class Index_Tests
     [Fact]
     public async Task Welcome_Page()
     {
-        var response = await _client.GetAsync("/");
+        var response = await _client.GetAsync("/", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var content = await response.Content.ReadAsStringAsync();
+        var content = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         content.ShouldNotBeNullOrEmpty();
     }
 }

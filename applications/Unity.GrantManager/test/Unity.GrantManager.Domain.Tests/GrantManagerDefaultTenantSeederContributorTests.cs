@@ -60,7 +60,7 @@ public class GrantManagerDefaultTenantSeederContributorTests
     {
         await CreateSeeder().SeedAsync(new DataSeedContext(Guid.NewGuid()));
 
-        await _tenantRepository.DidNotReceiveWithAnyArgs().FindByNameAsync(default!);
+        await _tenantRepository.DidNotReceiveWithAnyArgs().FindByNameAsync(default!, cancellationToken: TestContext.Current.CancellationToken);
         await _featureManager.DidNotReceiveWithAnyArgs().SetAsync(default!, default, default!, default);
     }
 

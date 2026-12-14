@@ -7,7 +7,7 @@ using Unity.GrantManager.Contacts;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Uow;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.GrantApplications;
 
@@ -54,10 +54,10 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         using var uow = _unitOfWorkManager.Begin();
         var application = (await _applicationRepository.WithFullDetailsAsync(0, int.MaxValue)).First();
         var existing = await _applicationContactRepository.FirstOrDefaultAsync(c =>
-            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2);
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2, cancellationToken: TestContext.Current.CancellationToken);
         if (existing != null)
         {
-            await _applicationContactRepository.DeleteAsync(existing, autoSave: true);
+            await _applicationContactRepository.DeleteAsync(existing, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         }
         await _applicationContactRepository.InsertAsync(new ApplicationContact
         {
@@ -68,7 +68,7 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
             ContactEmail = "two@example.com",
             ContactWorkPhone = "555-0101",
             ContactMobilePhone = "555-0102"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var records = await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
             requestedFields: ["contact2Name", "contact2Title", "contact2Email", "contact2BusinessPhone", "contact2CellPhone"]);
@@ -90,11 +90,11 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         var linkRepository = GetRequiredService<IRepository<ContactLink, Guid>>();
         var appService = GetRequiredService<IGrantApplicationAppService>();
 
-        var existing = await _applicationContactRepository.GetListAsync(c => c.ApplicationId == application.Id);
+        var existing = await _applicationContactRepository.GetListAsync(c => c.ApplicationId == application.Id, cancellationToken: TestContext.Current.CancellationToken);
         foreach (var item in existing.Where(c => c.ContactType == ApplicationContactOptionList.ContactInformation
                                                   || c.ContactType == ApplicationContactOptionList.Contact2))
         {
-            await _applicationContactRepository.DeleteAsync(item, autoSave: true);
+            await _applicationContactRepository.DeleteAsync(item, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         }
 
         async Task<Contact> AddContact(string name)
@@ -126,7 +126,7 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
                 ApplicationId = application.Id, ContactType = type, ContactName = name,
                 ContactTitle = "Director", ContactEmail = name + "@example.test",
                 ContactWorkPhone = "123", ContactMobilePhone = "456"
-            }, autoSave: true);
+            }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         }
 
         var one = await AddContact("list-contact-one");
@@ -139,12 +139,12 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         {
             ContactId = two.Id, RelatedEntityType = "Other", RelatedEntityId = application.ApplicantId,
             Role = "Financial", IsPrimary = true, IsActive = true
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         await linkRepository.InsertAsync(new ContactLink
         {
             ContactId = two.Id, RelatedEntityType = "Applicant", RelatedEntityId = Guid.NewGuid(),
             Role = "Financial", IsPrimary = true, IsActive = true
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var records = await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
             requestedFields: ["contactType", "contact2Type"]);
@@ -173,9 +173,9 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         neither.ContactType.ShouldBeNull();
         neither.Contact2Type.ShouldBeNull();
 
-        var primaryOne = (await linkRepository.GetListAsync(l => l.ContactId == one.Id && l.IsPrimary)).Single();
+        var primaryOne = (await linkRepository.GetListAsync(l => l.ContactId == one.Id && l.IsPrimary, cancellationToken: TestContext.Current.CancellationToken)).Single();
         primaryOne.Role = "Custom legacy role";
-        await linkRepository.UpdateAsync(primaryOne, autoSave: true);
+        await linkRepository.UpdateAsync(primaryOne, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         result = await appService.GetListAsync(new GrantApplicationListInputDto
         {
             RequestedFields = ["contactType"]
@@ -183,19 +183,19 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         result.Items.Single(item => item.Id == application.Id).ContactType.ShouldBe("Custom legacy role");
 
         var contact2Snapshot = (await _applicationContactRepository.GetListAsync(c =>
-            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2)).Single();
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.Contact2, cancellationToken: TestContext.Current.CancellationToken)).Single();
         contact2Snapshot.ContactEmail = "different@example.test";
-        await _applicationContactRepository.UpdateAsync(contact2Snapshot, autoSave: true);
+        await _applicationContactRepository.UpdateAsync(contact2Snapshot, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         var withoutMatch = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
             requestedFields: ["contact2Type"])).Single(item => item.Id == application.Id);
         withoutMatch.Contact2Type.ShouldBeNull();
         contact2Snapshot.ContactEmail = "list-contact-two@example.test";
-        await _applicationContactRepository.UpdateAsync(contact2Snapshot, autoSave: true);
+        await _applicationContactRepository.UpdateAsync(contact2Snapshot, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var activeTwo = (await linkRepository.GetListAsync(l => l.ContactId == two.Id && l.IsActive
-            && l.RelatedEntityType == "Applicant" && l.RelatedEntityId == application.ApplicantId)).Single();
+            && l.RelatedEntityType == "Applicant" && l.RelatedEntityId == application.ApplicantId, cancellationToken: TestContext.Current.CancellationToken)).Single();
         activeTwo.IsActive = false;
-        await linkRepository.UpdateAsync(activeTwo, autoSave: true);
+        await linkRepository.UpdateAsync(activeTwo, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         var withoutActiveLink = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
             requestedFields: ["contact2Type"])).Single(item => item.Id == application.Id);
         withoutActiveLink.Contact2Type.ShouldBeNull();
@@ -208,38 +208,38 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
         using var uow = _unitOfWorkManager.Begin();
         var application = (await _applicationRepository.WithFullDetailsAsync(0, int.MaxValue)).First();
         var appContacts = await _applicationContactRepository.GetListAsync(c =>
-            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.ContactInformation);
+            c.ApplicationId == application.Id && c.ContactType == ApplicationContactOptionList.ContactInformation, cancellationToken: TestContext.Current.CancellationToken);
         foreach (var item in appContacts)
         {
-            await _applicationContactRepository.DeleteAsync(item, autoSave: true);
+            await _applicationContactRepository.DeleteAsync(item, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         }
 
         var agentRepository = GetRequiredService<IRepository<ApplicantAgent, Guid>>();
-        var agent = await agentRepository.FirstOrDefaultAsync(a => a.ApplicationId == application.Id);
+        var agent = await agentRepository.FirstOrDefaultAsync(a => a.ApplicationId == application.Id, cancellationToken: TestContext.Current.CancellationToken);
         if (agent == null)
         {
             agent = await agentRepository.InsertAsync(new ApplicantAgent
             {
                 ApplicationId = application.Id, ApplicantId = application.ApplicantId
-            }, autoSave: true);
+            }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         }
         agent.Name = "fallback-contact";
         agent.Title = "Manager";
         agent.Email = "fallback@example.test";
         agent.Phone = "123";
         agent.Phone2 = "456";
-        await agentRepository.UpdateAsync(agent, autoSave: true);
+        await agentRepository.UpdateAsync(agent, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var contact = await GetRequiredService<IRepository<Contact, Guid>>().InsertAsync(new Contact
         {
             Name = agent.Name, Title = agent.Title, Email = agent.Email,
             WorkPhoneNumber = agent.Phone, MobilePhoneNumber = agent.Phone2
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         await GetRequiredService<IRepository<ContactLink, Guid>>().InsertAsync(new ContactLink
         {
             ContactId = contact.Id, RelatedEntityType = "Applicant", RelatedEntityId = application.ApplicantId,
             Role = "Executive", IsActive = true
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var record = (await _applicationRepository.GetApplicationListRecordsAsync(0, int.MaxValue,
             requestedFields: ["contactType"])).Single(item => item.Id == application.Id);
@@ -397,7 +397,7 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
             maxResultCount: int.MaxValue,
             requestedFields: null);
         var applicationContacts = await _applicationContactRepository.GetListAsync(c =>
-            c.ContactType == ApplicationContactOptionList.ContactInformation);
+            c.ContactType == ApplicationContactOptionList.ContactInformation, cancellationToken: TestContext.Current.CancellationToken);
         var contactsByApplication = applicationContacts
             .GroupBy(c => c.ApplicationId)
             .ToDictionary(group => group.Key, group => group.First());

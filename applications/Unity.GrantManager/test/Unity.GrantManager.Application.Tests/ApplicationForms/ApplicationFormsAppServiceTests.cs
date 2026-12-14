@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.ApplicationForms
 {
@@ -36,13 +36,13 @@ namespace Unity.GrantManager.ApplicationForms
                         ""form-v1_field2.Text"":""textfield2"",
                         ""ApplicantLastName"":""Smith"",
                     }"
-            }, true);
+            }, true, TestContext.Current.CancellationToken);
 
             // Act
             await _applicationFormAppService.DeleteWorkSheetMappingByFormName(formName, formVersion.Id);
 
             // Assert
-            var updatedFormVersion = await _applicationsRepository.GetAsync(formVersion.Id);            
+            var updatedFormVersion = await _applicationsRepository.GetAsync(formVersion.Id, cancellationToken: TestContext.Current.CancellationToken);            
             updatedFormVersion.SubmissionHeaderMapping.ShouldNotBeNullOrEmpty();            
             JObject obj = JObject.Parse(updatedFormVersion.SubmissionHeaderMapping ?? "{}");
             obj.Properties().Count().ShouldBe(2);

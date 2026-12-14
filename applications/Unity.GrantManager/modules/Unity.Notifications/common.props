@@ -14,6 +14,15 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"
+                      Condition="'$(MSBuildProjectName)' == 'Unity.Notifications.Application' Or '$(MSBuildProjectName)' == 'Unity.Notifications.Application.Tests' Or '$(MSBuildProjectName)' == 'Unity.Notifications.HttpApi' Or '$(MSBuildProjectName)' == 'Unity.Notifications.Web'" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16"
+                      Condition="'$(MSBuildProjectName)' == 'Unity.Notifications.Application' Or '$(MSBuildProjectName)' == 'Unity.Notifications.Application.Tests'" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16"
+                      Condition="'$(MSBuildProjectName)' == 'Unity.Notifications.Application.Contracts' Or '$(MSBuildProjectName)' == 'Unity.Notifications.Domain' Or '$(MSBuildProjectName)' == 'Unity.Notifications.Domain.Shared' Or '$(MSBuildProjectName)' == 'Unity.Notifications.HttpApi.Client'" />
+  </ItemGroup>
+
 
   <Target Name="NoWarnOnRazorViewImportedTypeConflicts" BeforeTargets="RazorCoreCompile">
     <PropertyGroup>

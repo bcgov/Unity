@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-access-denied',
   standalone: true,
   imports: [],
   templateUrl: './access-denied.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./access-denied.component.css']
 })
 export class AccessDeniedComponent implements OnInit {

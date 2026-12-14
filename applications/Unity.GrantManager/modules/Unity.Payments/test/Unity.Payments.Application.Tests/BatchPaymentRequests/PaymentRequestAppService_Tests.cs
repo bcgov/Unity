@@ -66,7 +66,7 @@ public class PaymentRequestAppService_Tests : PaymentsApplicationTestBase
             "Province",
             "ABC123")));
 
-        _ = await _supplierRepository.InsertAsync(newSupplier, true);
+        _ = await _supplierRepository.InsertAsync(newSupplier, true, TestContext.Current.CancellationToken);
         var accountCodingId = await CreateAccountCodingAsync();
 
         List<CreatePaymentRequestDto> paymentRequests =
@@ -89,7 +89,7 @@ public class PaymentRequestAppService_Tests : PaymentsApplicationTestBase
             .CreateAsync(paymentRequests);
 
         // Assert
-        var paymentRequest = await _paymentRequestRepository.GetAsync(insertedPaymentRequest[0].Id, true);
+        var paymentRequest = await _paymentRequestRepository.GetAsync(insertedPaymentRequest[0].Id, true, TestContext.Current.CancellationToken);
         paymentRequest.ShouldNotBeNull();
     }
 
@@ -101,7 +101,7 @@ public class PaymentRequestAppService_Tests : PaymentsApplicationTestBase
         using var uow = _unitOfWorkManager.Begin();
         var supplier = new Supplier(Guid.NewGuid(), "supp", "123");
         supplier.AddSite(new Site(Guid.NewGuid(), "123", PaymentGroup.EFT));
-        var addedSupplier = await _supplierRepository.InsertAsync(supplier);
+        var addedSupplier = await _supplierRepository.InsertAsync(supplier, cancellationToken: TestContext.Current.CancellationToken);
         var accountCodingId = await CreateAccountCodingAsync();
         CreatePaymentRequestDto paymentRequestDto = new()
         {
@@ -118,7 +118,7 @@ public class PaymentRequestAppService_Tests : PaymentsApplicationTestBase
             BatchNumber = 1,
             AccountCodingId = accountCodingId
         };
-        _ = await _paymentRequestRepository.InsertAsync(new PaymentRequest(Guid.NewGuid(), paymentRequestDto), true);
+        _ = await _paymentRequestRepository.InsertAsync(new PaymentRequest(Guid.NewGuid(), paymentRequestDto), true, TestContext.Current.CancellationToken);
 
         // Act
         var paymentRequests = await _paymentRequestAppService.GetListAsync(new PaymentRequestListInputDto()
@@ -138,7 +138,7 @@ public class PaymentRequestAppService_Tests : PaymentsApplicationTestBase
         using var uow = _unitOfWorkManager.Begin();
         var supplier = new Supplier(Guid.NewGuid(), "supp", "123");
         supplier.AddSite(new Site(Guid.NewGuid(), "123", PaymentGroup.EFT));
-        var addedSupplier = await _supplierRepository.InsertAsync(supplier);
+        var addedSupplier = await _supplierRepository.InsertAsync(supplier, cancellationToken: TestContext.Current.CancellationToken);
         var accountCodingId = await CreateAccountCodingAsync();
         CreatePaymentRequestDto paymentRequestDto = new()
         {
@@ -155,7 +155,7 @@ public class PaymentRequestAppService_Tests : PaymentsApplicationTestBase
             BatchNumber = 1,
             AccountCodingId = accountCodingId
         };
-        _ = await _paymentRequestRepository.InsertAsync(new PaymentRequest(Guid.NewGuid(), paymentRequestDto), true);
+        _ = await _paymentRequestRepository.InsertAsync(new PaymentRequest(Guid.NewGuid(), paymentRequestDto), true, TestContext.Current.CancellationToken);
 
         // Act
         var paymentRequests = await _paymentRequestAppService.GetListAsync(new PaymentRequestListInputDto

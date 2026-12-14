@@ -45,7 +45,7 @@ public class MetabaseApiClientTests
             JsonResponse(HttpStatusCode.OK, "{\"data\":[{\"id\":7,\"name\":\"AG-MARB\"}]}"),
             JsonResponse(HttpStatusCode.OK, "{\"id\":7}"));
 
-        var id = await client.FindOrCreateDatabaseAsync("AG-MARB", "db-host", 5432, "T_ABC123", "t_abc123_readonly", "new-pw", true);
+        var id = await client.FindOrCreateDatabaseAsync("AG-MARB", "db-host", 5432, "T_ABC123", "t_abc123_readonly", "new-pw", true, TestContext.Current.CancellationToken);
 
         id.ShouldBe(7);
         await http.Received(1).HttpAsync(
@@ -76,7 +76,7 @@ public class MetabaseApiClientTests
         var (client, http) = CreateClient();
         SetupHttpSequence(http, JsonResponse(HttpStatusCode.OK, "{\"id\":140,\"name\":\"NEW-NAME\"}"));
 
-        await client.RenameGroupAsync(140, "NEW-NAME");
+        await client.RenameGroupAsync(140, "NEW-NAME", TestContext.Current.CancellationToken);
 
         await http.Received(1).HttpAsync(
             HttpMethod.Put, $"{BaseUrl}/api/permissions/group/140", Arg.Any<object?>(), Arg.Any<string?>(),
@@ -108,7 +108,7 @@ public class MetabaseApiClientTests
         var (client, http) = CreateClient();
         SetupHttpSequence(http, JsonResponse(HttpStatusCode.OK, body));
 
-        (await client.CheckConnectionAsync()).ShouldBe(expected);
+        (await client.CheckConnectionAsync(TestContext.Current.CancellationToken)).ShouldBe(expected);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public class MetabaseApiClientTests
             JsonResponse(HttpStatusCode.OK, "{\"groups\":{},\"revision\":1}"),
             JsonResponse(HttpStatusCode.OK, "{}"));
 
-        await client.GrantGroupDatabaseAccessAsync(groupId: 5, databaseId: 11);
+        await client.GrantGroupDatabaseAccessAsync(groupId: 5, databaseId: 11, cancellationToken: TestContext.Current.CancellationToken);
 
         await http.Received(2).HttpAsync(
             Arg.Any<HttpMethod>(), Arg.Any<string>(), Arg.Any<object?>(), Arg.Any<string?>(),
@@ -218,8 +218,7 @@ public class MetabaseApiClientTests
             JsonResponse(HttpStatusCode.OK, "{\"data\":[]}"),
             JsonResponse(HttpStatusCode.OK, "{\"id\":12}"));
 
-        var databaseId = await client.FindOrCreateDatabaseAsync(
-            "AG-MARB", "host", 5432, "db", "user", "pass", ssl: true);
+        var databaseId = await client.FindOrCreateDatabaseAsync("AG-MARB", "host", 5432, "db", "user", "pass", ssl: true, cancellationToken: TestContext.Current.CancellationToken);
 
         databaseId.ShouldBe(12);
         await http.Received(1).HttpAsync(
@@ -293,7 +292,7 @@ public class MetabaseApiClientTests
         SetupHttpSequence(http,
             JsonResponse(HttpStatusCode.OK, "[{\"id\":7,\"name\":\"AG-MARB\"}]"));
 
-        var groupId = await client.FindOrCreateGroupAsync("AG-MARB");
+        var groupId = await client.FindOrCreateGroupAsync("AG-MARB", TestContext.Current.CancellationToken);
 
         groupId.ShouldBe(7);
         await http.Received(1).HttpAsync(
@@ -310,7 +309,7 @@ public class MetabaseApiClientTests
         SetupHttpSequence(http,
             JsonResponse(HttpStatusCode.OK, "[{\"id\":33,\"name\":\"AG-MARB\"}]"));
 
-        var collectionId = await client.FindOrCreateCollectionAsync("AG-MARB");
+        var collectionId = await client.FindOrCreateCollectionAsync("AG-MARB", TestContext.Current.CancellationToken);
 
         collectionId.ShouldBe(33);
         await http.Received(1).HttpAsync(
@@ -326,7 +325,7 @@ public class MetabaseApiClientTests
         SetupHttpSequence(http,
             JsonResponse(HttpStatusCode.OK, "{\"101\":[{\"membership_id\":1,\"group_id\":5,\"user_id\":101}]}"));
 
-        await client.AddGroupMemberAsync(groupId: 5, userId: 101);
+        await client.AddGroupMemberAsync(groupId: 5, userId: 101, cancellationToken: TestContext.Current.CancellationToken);
 
         await http.Received(1).HttpAsync(
             Arg.Any<HttpMethod>(), Arg.Any<string>(), Arg.Any<object?>(), Arg.Any<string?>(),
@@ -343,7 +342,7 @@ public class MetabaseApiClientTests
                 "{\"5\":[{\"membership_id\":7,\"group_id\":9,\"user_id\":5}]," +
                 "\"101\":[{\"membership_id\":1,\"group_id\":2,\"user_id\":101},{\"membership_id\":8,\"group_id\":5,\"user_id\":101}]}"));
 
-        await client.AddGroupMemberAsync(groupId: 5, userId: 101);
+        await client.AddGroupMemberAsync(groupId: 5, userId: 101, cancellationToken: TestContext.Current.CancellationToken);
 
         await http.Received(1).HttpAsync(
             Arg.Any<HttpMethod>(), Arg.Any<string>(), Arg.Any<object?>(), Arg.Any<string?>(),
@@ -359,7 +358,7 @@ public class MetabaseApiClientTests
             JsonResponse(HttpStatusCode.OK, "{\"101\":[{\"membership_id\":1,\"group_id\":2,\"user_id\":101}]}"),
             JsonResponse(HttpStatusCode.OK, "{}"));
 
-        await client.AddGroupMemberAsync(groupId: 5, userId: 101);
+        await client.AddGroupMemberAsync(groupId: 5, userId: 101, cancellationToken: TestContext.Current.CancellationToken);
 
         await http.Received(1).HttpAsync(
             HttpMethod.Post, Arg.Is<string>(url => url != null && url.EndsWith("/api/permissions/membership", StringComparison.Ordinal)),
@@ -376,7 +375,7 @@ public class MetabaseApiClientTests
             JsonResponse(HttpStatusCode.OK, "{\"101\":[{\"membership_id\":1,\"group_id\":5,\"user_id\":101}]}"),
             JsonResponse(HttpStatusCode.OK, "{}"));
 
-        await client.AddGroupMemberAsync(groupId: 5, userId: 202);
+        await client.AddGroupMemberAsync(groupId: 5, userId: 202, cancellationToken: TestContext.Current.CancellationToken);
 
         await http.Received(1).HttpAsync(
             HttpMethod.Post, Arg.Is<string>(url => url != null && url.EndsWith("/api/permissions/membership", StringComparison.Ordinal)),
@@ -433,7 +432,7 @@ public class MetabaseApiClientTests
         SetupHttpSequence(http,
             JsonResponse(HttpStatusCode.OK, "[{\"membership_id\":1,\"group_id\":5,\"user_id\":101}]"));
 
-        await client.AddGroupMemberAsync(groupId: 5, userId: 101);
+        await client.AddGroupMemberAsync(groupId: 5, userId: 101, cancellationToken: TestContext.Current.CancellationToken);
 
         await http.Received(1).HttpAsync(
             Arg.Any<HttpMethod>(), Arg.Any<string>(), Arg.Any<object?>(), Arg.Any<string?>(),
@@ -487,7 +486,7 @@ public class MetabaseApiClientTests
             "{\"user_id\":5,\"membership_id\":51,\"email\":\"a@gov.bc.ca\",\"common_name\":\"Ann A\"}," +
             "{\"user_id\":6,\"membership_id\":61,\"email\":\"b@gov.bc.ca\",\"first_name\":\"Bo\",\"last_name\":\"B\"}]}"));
 
-        var members = await client.GetGroupMembersAsync(140);
+        var members = await client.GetGroupMembersAsync(140, TestContext.Current.CancellationToken);
 
         members.Count.ShouldBe(2);
         members[0].ShouldBe(new MetabaseGroupMember(5, 51, "a@gov.bc.ca", "Ann A"));
@@ -515,7 +514,7 @@ public class MetabaseApiClientTests
         var (client, http) = CreateClient();
         SetupHttpSequence(http, new HttpResponseMessage(HttpStatusCode.NoContent));
 
-        await client.RemoveGroupMembershipAsync(51);
+        await client.RemoveGroupMembershipAsync(51, TestContext.Current.CancellationToken);
 
         await http.Received(1).HttpAsync(
             HttpMethod.Delete, $"{BaseUrl}/api/permissions/membership/51", Arg.Any<object?>(), Arg.Any<string?>(),

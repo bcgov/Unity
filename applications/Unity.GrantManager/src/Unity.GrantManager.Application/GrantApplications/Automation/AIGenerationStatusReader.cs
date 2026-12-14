@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using Unity.AI.Generation;
-using Unity.GrantManager.GrantApplications;
 using Volo.Abp.DependencyInjection;
 
 namespace Unity.GrantManager.GrantApplications.Automation;

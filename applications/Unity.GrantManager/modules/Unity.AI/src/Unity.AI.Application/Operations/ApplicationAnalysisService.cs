@@ -1,8 +1,6 @@
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Unity.AI;
-using Unity.AI.Models;
 using Unity.AI.Requests;
 using Unity.AI.Runtime.Execution;
 using Volo.Abp.DependencyInjection;

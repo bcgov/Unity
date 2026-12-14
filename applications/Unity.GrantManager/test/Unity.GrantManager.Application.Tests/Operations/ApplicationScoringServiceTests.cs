@@ -66,7 +66,7 @@ public class ApplicationScoringServiceTests
                     SectionSchema = JsonSerializer.SerializeToElement(new { questions = new[] { new { id = "q1" } } })
                 }
             ]
-        });
+        }, TestContext.Current.CancellationToken);
 
         result.ShouldNotBeNull();
         capturedRequests.Count.ShouldBe(1);

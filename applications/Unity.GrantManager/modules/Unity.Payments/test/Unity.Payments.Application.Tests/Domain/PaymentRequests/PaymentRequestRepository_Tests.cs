@@ -571,7 +571,7 @@ public class PaymentRequestRepository_Tests : PaymentsApplicationTestBase
 
         // Update to trigger LastModificationTime
         paymentRequest.SetCasResponse("Test response");
-        await _paymentRequestRepository.UpdateAsync(paymentRequest, true);
+        await _paymentRequestRepository.UpdateAsync(paymentRequest, true, TestContext.Current.CancellationToken);
 
         // Act
         var payments = await _paymentRequestRepository.GetPaymentRequestsByFailedsStatusAsync();
@@ -595,7 +595,7 @@ public class PaymentRequestRepository_Tests : PaymentsApplicationTestBase
 
         // Update to trigger LastModificationTime
         paymentRequest.SetCasResponse("Test response");
-        await _paymentRequestRepository.UpdateAsync(paymentRequest, true);
+        await _paymentRequestRepository.UpdateAsync(paymentRequest, true, TestContext.Current.CancellationToken);
 
         // Act
         var payments = await _paymentRequestRepository.GetPaymentRequestsByFailedsStatusAsync();
@@ -621,9 +621,9 @@ public class PaymentRequestRepository_Tests : PaymentsApplicationTestBase
 
         // Update to trigger LastModificationTime
         paymentRequest1.SetCasResponse("Test response");
-        await _paymentRequestRepository.UpdateAsync(paymentRequest1, true);
+        await _paymentRequestRepository.UpdateAsync(paymentRequest1, true, TestContext.Current.CancellationToken);
         paymentRequest2.SetCasResponse("Test response");
-        await _paymentRequestRepository.UpdateAsync(paymentRequest2, true);
+        await _paymentRequestRepository.UpdateAsync(paymentRequest2, true, TestContext.Current.CancellationToken);
 
         // Act
         var payments = await _paymentRequestRepository.GetPaymentRequestsByFailedsStatusAsync();
@@ -650,7 +650,7 @@ public class PaymentRequestRepository_Tests : PaymentsApplicationTestBase
 
         // Update to trigger LastModificationTime (only update the one with ErrorFromCas)
         paymentRequest2.SetCasResponse("Test response");
-        await _paymentRequestRepository.UpdateAsync(paymentRequest2, true);
+        await _paymentRequestRepository.UpdateAsync(paymentRequest2, true, TestContext.Current.CancellationToken);
 
         // Act
         var payments = await _paymentRequestRepository.GetPaymentRequestsByFailedsStatusAsync();

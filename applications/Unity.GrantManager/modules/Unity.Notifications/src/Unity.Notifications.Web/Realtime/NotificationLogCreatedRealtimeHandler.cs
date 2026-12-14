@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.SignalR;
 using Unity.Notifications.Logs;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.EventBus;
-using Volo.Abp.EventBus.Local;
 
 namespace Unity.Notifications.Web.Realtime;
 

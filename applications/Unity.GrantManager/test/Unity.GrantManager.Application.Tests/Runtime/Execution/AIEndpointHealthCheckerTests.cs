@@ -23,7 +23,7 @@ public class AIEndpointHealthCheckerTests
             Content = new StringContent("healthy - Azure proxy responding, configured for d837ad-dev-econ-llm-east.openai.azure.com")
         });
 
-        var status = await CreateChecker("http://unity-azure-llm-proxy/", handler).CheckAsync();
+        var status = await CreateChecker("http://unity-azure-llm-proxy/", handler).CheckAsync(TestContext.Current.CancellationToken);
 
         status.Status.ShouldBe(AIEndpointStatusDto.Healthy);
         status.Message.ShouldContain("d837ad-dev-econ-llm-east");
@@ -36,7 +36,7 @@ public class AIEndpointHealthCheckerTests
     {
         var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
 
-        var status = await CreateChecker("https://example.openai.azure.com/", handler).CheckAsync();
+        var status = await CreateChecker("https://example.openai.azure.com/", handler).CheckAsync(TestContext.Current.CancellationToken);
 
         status.Status.ShouldBe(AIEndpointStatusDto.NoHealthCheck);
         status.HttpStatusCode.ShouldBe(404);
@@ -52,7 +52,7 @@ public class AIEndpointHealthCheckerTests
             Content = new StringContent("unhealthy - Azure proxy not responding")
         });
 
-        var status = await CreateChecker("http://unity-azure-llm-proxy/", handler).CheckAsync();
+        var status = await CreateChecker("http://unity-azure-llm-proxy/", handler).CheckAsync(TestContext.Current.CancellationToken);
 
         status.Status.ShouldBe(AIEndpointStatusDto.Unhealthy);
         status.HttpStatusCode.ShouldBe((int)code);
@@ -64,7 +64,7 @@ public class AIEndpointHealthCheckerTests
     {
         var handler = new StubHandler(_ => throw new HttpRequestException("Name or service not known"));
 
-        var status = await CreateChecker("http://unity-azure-llm-proxy/", handler).CheckAsync();
+        var status = await CreateChecker("http://unity-azure-llm-proxy/", handler).CheckAsync(TestContext.Current.CancellationToken);
 
         status.Status.ShouldBe(AIEndpointStatusDto.Unreachable);
         status.Message.ShouldContain("Name or service not known");
@@ -75,7 +75,7 @@ public class AIEndpointHealthCheckerTests
     {
         var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK));
 
-        var status = await CreateChecker(null, handler).CheckAsync();
+        var status = await CreateChecker(null, handler).CheckAsync(TestContext.Current.CancellationToken);
 
         status.Status.ShouldBe(AIEndpointStatusDto.NotConfigured);
         handler.RequestedUri.ShouldBeNull();

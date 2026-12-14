@@ -2,7 +2,7 @@ using Shouldly;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.ApplicationForms;
 
@@ -37,7 +37,7 @@ public class AIConfigurationTests : GrantManagerApplicationTestBase
         });
 
         // Assert - values are saved to the entity in the database
-        var form = await _formRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id);
+        var form = await _formRepository.GetAsync(GrantManagerTestData.ApplicationForm1_Id, cancellationToken: TestContext.Current.CancellationToken);
         form.AutomaticallyGenerateAIAnalysis.ShouldBeTrue();
         form.ManuallyInitiateAIAnalysis.ShouldBeTrue();
     }

@@ -14,6 +14,13 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"
+                      Condition="'$(MSBuildProjectName)' == 'Unity.Payments.Application' Or '$(MSBuildProjectName)' == 'Unity.Payments.Application.Contracts' Or '$(MSBuildProjectName)' == 'Unity.Payments.Application.Tests' Or '$(MSBuildProjectName)' == 'Unity.Payments.Shared' Or '$(MSBuildProjectName)' == 'Unity.Payments.TestBase' Or '$(MSBuildProjectName)' == 'Unity.Payments.Web'" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16"
+                      Condition="'$(MSBuildProjectName)' == 'Unity.Payments.Application' Or '$(MSBuildProjectName)' == 'Unity.Payments.Application.Tests' Or '$(MSBuildProjectName)' == 'Unity.Payments.TestBase'" />
+  </ItemGroup>
+
 
   <Target Name="NoWarnOnRazorViewImportedTypeConflicts" BeforeTargets="RazorCoreCompile">
     <PropertyGroup>

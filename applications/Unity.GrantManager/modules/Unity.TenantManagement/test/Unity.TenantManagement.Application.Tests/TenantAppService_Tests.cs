@@ -114,7 +114,7 @@ public class TenantAppService_Tests : AbpTenantManagementApplicationTestBase
         tenant.Id.ShouldNotBe(Guid.Empty);
 
         var tenantRepository = GetRequiredService<ITenantRepository>();
-        var tenantInDb = await tenantRepository.GetAsync(tenant.Id, includeDetails: true);
+        var tenantInDb = await tenantRepository.GetAsync(tenant.Id, includeDetails: true, cancellationToken: TestContext.Current.CancellationToken);
         tenantInDb.ConnectionStrings.ShouldContain(cs => cs.Name == UnityTenantManagementConsts.TenantConnectionStringName);
         tenantInDb.ConnectionStrings.ShouldContain(cs => cs.Name == UnityTenantManagementConsts.TenantReadOnlyConnectionStringName);
     }
