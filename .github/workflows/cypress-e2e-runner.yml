@@ -80,7 +80,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           # Cypress ^15.17.0 needs Node 20.19+ / 22.12+ / 24+.
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: applications/Unity.AutoUI/package-lock.json
 
