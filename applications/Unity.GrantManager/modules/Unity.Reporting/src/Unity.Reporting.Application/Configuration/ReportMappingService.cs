@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Unity.Modules.Shared.Utils;
 using Unity.Reporting.BackgroundJobs;
 using Unity.Reporting.Configuration.FieldsProviders;
 using Unity.Reporting.Domain.Configuration;
@@ -602,8 +603,8 @@ namespace Unity.Reporting.Configuration
             await reportColumnsMapRepository.DeleteAsync(reportColumnsMap);
             deleteResult.ConfigurationDeleted = true;
             
-            Logger.LogInformation("Deleted report mapping for CorrelationId: {CorrelationId}, CorrelationProvider: {CorrelationProvider}", 
-                correlationId, correlationProvider);
+            Logger.LogInformation("Deleted report mapping for CorrelationId: {CorrelationId}, CorrelationProvider: {CorrelationProvider}",
+                correlationId, correlationProvider?.RemoveNewLines());
 
             return deleteResult;
         }
