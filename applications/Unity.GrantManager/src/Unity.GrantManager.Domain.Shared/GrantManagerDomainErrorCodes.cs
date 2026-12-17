@@ -76,4 +76,6 @@ public static class GrantManagerDomainErrorCodes
     public const string ApplicantMergeStateChanged = "GrantManager:ApplicantMergeStateChanged";
     public const string ApplicantMergeRelatedRecordsChanged = "GrantManager:ApplicantMergeRelatedRecordsChanged";
     public const string ApplicantMergePendingPayments = "GrantManager:ApplicantMergePendingPayments";
+    public const string ProjectInfoBackfillTenantRequired = "GrantManager:ProjectInfoBackfillTenantRequired";
+    public const string ProjectInfoBackfillTenantAccessDenied = "GrantManager:ProjectInfoBackfillTenantAccessDenied";
 }

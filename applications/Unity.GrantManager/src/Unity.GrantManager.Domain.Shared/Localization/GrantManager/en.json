@@ -551,9 +551,6 @@
     "ProjectInfoView:ProjectInfo.ElectoralDistrict": "Project Electoral District",
     "ProjectInfoView:ProjectInfo.CommunityPopulation": "Community Population",
     "ProjectInfoView:ProjectInfo.Place": "Place",
-    "ProjectInfoView:ProjectInfo.Acquisition": "Acquisition",
-    "ProjectInfoView:ProjectInfo.Forestry": "Forestry/Non-Forestry",
-    "ProjectInfoView:ProjectInfo.ForestryFocus": "Forestry Focus",
     "ProjectInfoView:ProjectInfo.CensusSubdivision": "Census Subdivision",
     "ProjectInfoView:ProjectInfo.RegionalDistrict": "Regional District",
 
@@ -969,6 +966,23 @@
     "Reconciliation:DraftsNotReconciled": "Draft submissions are not reconciled. Skipped {0}: {1}",
     "Reconciliation:AlreadyInUnity": "Submission already exists in Unity",
     "Reconciliation:TenantNotFound": "Tenant not found",
-    "Reconciliation:Failed": "Reconciliation failed. See logs for details."
+    "Reconciliation:Failed": "Reconciliation failed. See logs for details.",
+    "GrantManager:ProjectInfoBackfillTenantRequired": "Enter a tenantId or tenantName (or sign in to a tenant) to choose which tenant to run the Project Info backfill for.",
+    "GrantManager:ProjectInfoBackfillTenantAccessDenied": "You can only run the Project Info backfill for a tenant you belong to and hold the Application Forms permission in. Check the tenantId or tenantName.",
+    "ProjectInfoBackfill:Skipped:FlexDisabled": "The Unity.Flex feature is not enabled for this tenant, so it has no worksheets to copy values into.",
+    "ProjectInfoBackfill:Summary:DryRun": "Dry run: nothing was saved. This report shows what a real run would do.",
+    "ProjectInfoBackfill:Summary:RealRun": "Real run: the values below were saved to the Project Info worksheet. The original Acquisition, Forestry and Forestry Focus values were not changed.",
+    "ProjectInfoBackfill:Summary:Skipped": "This tenant was not processed: {0}",
+    "ProjectInfoBackfill:Summary:Scanned": "{0} application(s) have at least one Acquisition, Forestry or Forestry Focus value (applicationsScanned).",
+    "ProjectInfoBackfill:Summary:WouldMigrate": "{0} application(s) would be updated: {1} Acquisition, {2} Forestry and {3} Forestry Focus value(s) (applicationsMigrated, fieldsMigrated).",
+    "ProjectInfoBackfill:Summary:Migrated": "{0} application(s) were updated: {1} Acquisition, {2} Forestry and {3} Forestry Focus value(s) (applicationsMigrated, fieldsMigrated).",
+    "ProjectInfoBackfill:Summary:AlreadyPopulated": "{0} application(s) already had every value filled in on the worksheet and were left unchanged (applicationsAlreadyPopulated). Existing worksheet values are never overwritten.",
+    "ProjectInfoBackfill:Next:LinkWorksheet": "{0} application(s) on {1} form version(s) were skipped because the Project Info worksheet is not linked to the Project Info tab of those form versions. Link it to each form version in formVersionsWithoutWorksheet, then run again.",
+    "ProjectInfoBackfill:Next:Unmapped": "{0} value(s) match none of the worksheet field's options and were not copied. Review the applications in unmappedValues (each entry shows the field, the original value and why) and set those values by hand.",
+    "ProjectInfoBackfill:Next:NoFormVersion": "{0} application(s) were skipped because their submission is not linked to a form version, so the application details page cannot show any worksheet for them. Send the list in applicationsWithoutFormVersion to the dev team: their original values are still kept on the application.",
+    "ProjectInfoBackfill:Next:Failures": "{0} application(s) could not be saved. Send the failures list to the development team; the rest of the tenant was still processed.",
+    "ProjectInfoBackfill:Next:RunForReal": "When the report looks right, run again with dryRun = false to save the values.",
+    "ProjectInfoBackfill:Next:Confirm": "Run again with dryRun = true to confirm: applicationsMigrated should be 0.",
+    "ProjectInfoBackfill:Next:Done": "Nothing left to migrate for this tenant."
   }
 }
