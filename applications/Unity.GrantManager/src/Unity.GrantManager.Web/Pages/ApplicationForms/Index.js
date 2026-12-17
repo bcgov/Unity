@@ -154,6 +154,69 @@
         dataTable.ajax.reload();
     });
 
+    /**
+     * Before a form is created, check whether its CHEFS Form ID is already linked:
+     * a visible form blocks creation; a deleted form is offered for restore instead.
+     */
+    createModal.onOpen(function () {
+        const $form = createModal.getForm();
+        let registrationChecked = false;
+        let checking = false;
+
+        $form.abpAjaxForm({
+            beforeSubmit: function () {
+                if (registrationChecked) {
+                    registrationChecked = false;
+                    return true;
+                }
+                if (!checking && $form.valid()) {
+                    checking = true;
+                    checkChefsFormRegistration($form)
+                        .then(function (canCreate) {
+                            if (canCreate) {
+                                registrationChecked = true;
+                                $form.submit();
+                            }
+                        })
+                        .catch(function () {
+                            // abp.ajax has already shown the error to the user.
+                        })
+                        .finally(function () {
+                            checking = false;
+                        });
+                }
+                return false;
+            }
+        });
+    });
+
+    async function checkChefsFormRegistration($form) {
+        const chefsFormId = ($form.find('[name$="ChefsApplicationFormGuid"]').val() || '').trim();
+        const registration = await unity.grantManager.applicationForms.applicationForm
+            .getChefsFormRegistration(chefsFormId);
+
+        if (!registration?.applicationFormId) {
+            return true;
+        }
+
+        if (!registration.isDeleted) {
+            abp.message.warn(l('ApplicationForms:ChefsFormIdAlreadyExists', registration.applicationFormName));
+            return false;
+        }
+
+        const confirmed = await abp.message.confirm(
+            l('ApplicationForms:RestoreConfirmation', chefsFormId, registration.applicationFormName),
+            l('ApplicationForms:RestoreForm')
+        );
+        if (confirmed) {
+            await unity.grantManager.applicationForms.applicationForm.restore(registration.applicationFormId);
+            createModal.close();
+            abp.notify.success(l('ApplicationForms:RestoredSuccessfully'));
+            dataTable.ajax.reload();
+        }
+        return false;
+    }
+
     updateModal.onResult(function () {
         dataTable.ajax.reload();
     });

@@ -12,7 +12,9 @@ Together they are the most consequential configuration in the product: a dozen f
 
 `IsHiddenFromList` is a management visibility flag, separate from ABP's `IsDeleted`. **Delete Form** requires the **Delete Forms** permission, granted to Program Manager by default. It hides the form from `/ApplicationForms` and new parent-form choices, and blocks its configuration/edit screens. Existing parent assignments remain visible and may be saved unchanged.
 
-The form and its relationships remain intact. Application records, submissions, payments, dashboard categories, reporting, Applicant Portal data, and CHEFS synchronization continue to use it. Ordinary form reads still return hidden forms; the forms list and parent lookup apply explicit visibility filters. Restore UI is deferred.
+The form and its relationships remain intact. Application records, submissions, payments, dashboard categories, reporting, Applicant Portal data, and CHEFS synchronization continue to use it. Ordinary form reads still return hidden forms; the forms list and parent lookup apply explicit visibility filters.
+
+A CHEFS Form ID may be linked to only one form, hidden or not, because the CHEFS webhook routes each submission to the oldest form with that ID. Create and Update reject an ID used by a visible form (`ChefsFormAlreadyRegistered`) or a hidden one (`ChefsFormBelongsToDeletedForm`). There is no separate restore screen: when **Create** is given the ID of a hidden form, the page offers to restore that form (`RestoreAsync`, which clears `IsHiddenFromList` and keeps its original configuration) instead of creating a new one.
 
 ### CHEFS binding
 
