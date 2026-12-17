@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Unity.Flex.Domain.WorksheetInstances;
 using Unity.Flex.WorksheetInstances;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.Flex.Worksheets
 {
@@ -38,7 +38,7 @@ namespace Unity.Flex.Worksheets
                 correlationProvider,
                 worksheetCorrelationId,
                 worksheetCorrelationProvider,
-                correlationAnchor), true);
+                correlationAnchor), true, TestContext.Current.CancellationToken);
 
             // Act
             var instance = await _worksheetInstanceAppService
@@ -74,7 +74,7 @@ namespace Unity.Flex.Worksheets
                 });
 
             // Assert
-            var instance = await _worksheetInstanceRepository.GetAsync(worksheetInstance.Id);
+            var instance = await _worksheetInstanceRepository.GetAsync(worksheetInstance.Id, cancellationToken: TestContext.Current.CancellationToken);
             instance.ShouldNotBeNull();
         }
 
@@ -96,7 +96,7 @@ namespace Unity.Flex.Worksheets
                 correlationProvider,
                 worksheetCorrelationId,
                 worksheetCorrelationProvider,
-                correlationAnchor), true);
+                correlationAnchor), true, TestContext.Current.CancellationToken);
 
             // Act and Assert
             await _worksheetInstanceAppService.UpdateAsync(new PersistWorksheetIntanceValuesDto()

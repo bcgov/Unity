@@ -10,6 +10,8 @@ using Volo.Abp.Threading;
 using Volo.Abp.Uow;
 using Volo.Abp.Quartz;
 using System;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Volo.Abp.Identity;
 using Volo.Abp.Localization;
@@ -41,6 +43,8 @@ public class GrantManagerTestBaseModule : AbpModule
 
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        // Quartz keeps its logger factory process-wide, beyond any individual test host's lifetime.
+        context.Services.Replace(ServiceDescriptor.Singleton<ILoggerFactory>(NullLoggerFactory.Instance));
         context.Services.AddSingleton<UnitOfWorkManager>();
 
         Configure<AbpBackgroundJobOptions>(options =>

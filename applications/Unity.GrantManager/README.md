@@ -16,6 +16,29 @@ This is the main grant management application for the Unity platform. It include
 4. **Create the Database**: If you are using Visual Studio, right click on the `Unity.GrantManager.DbMigrator` project, select Set as StartUp Project, then hit Ctrl+F5 to run it without debugging. It will create the initial database and seed the initial data.
 5. **Run the Web Application**: Right click on the `Unity.GrantManager.Web` project, select Set as StartUp Project and run the application (F5 or Ctrl+F5 in Visual Studio).
 
+### Running Web Tests
+
+Restore JavaScript dependencies with `abp install-libs` before running `Unity.GrantManager.Web.Tests` on a clean checkout. The welcome-page test renders the application's style and script bundles, which require the Git-ignored files under `src/Unity.GrantManager.Web/wwwroot/libs` (including `abp/core/abp.css`). The branch-protection workflows restore these assets only for the web-test matrix job.
+
+The HTTP test host uses real authorization; the shared integrated tests' always-allow services are replaced only in that host. `WebTestFixture` supplies static OpenID Connect discovery configuration so anonymous-request tests can verify login challenges without contacting an identity provider. Both web and Flex component fixtures use the main web project's content root, including when running in Development.
+
+### Form Renderer Dependencies
+
+The web project uses the maintained `@formio/js` 5.x renderer rather than
+`formiojs` 4.x. The resource mapping preserves the existing `/libs/formiojs/`
+URLs, so run `abp install-libs` after dependency changes to refresh the actual
+browser bundles. Updating only a lockfile does not replace dependencies
+embedded in a prebuilt renderer bundle.
+
+This migration removes the legacy i18next dependency. Keep the renderer's
+upstream Quill pin rather than overriding it to the affected Quill 2.0.3
+release. Validate read-only submission rendering in both the application
+details shadow root and print view when updating the renderer.
+
+### Running Application Tests
+
+Run `dotnet test test/Unity.GrantManager.Application.Tests/Unity.GrantManager.Application.Tests.csproj` from this folder. CI uses the four-thread conservative parallel profile in `test/Unity.GrantManager.Application.Tests/xunit.runner.ci.json`. Integrated test hosts use a shared no-op logger factory because Quartz stores its logging provider process-wide; disposing one host must not invalidate logging for another. Production logging is unchanged.
+
 ### Creating Entity Framework Migrations
 
 1. Update the entity classes and DbContext class

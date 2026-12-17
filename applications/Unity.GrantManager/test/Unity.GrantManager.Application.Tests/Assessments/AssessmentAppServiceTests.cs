@@ -5,13 +5,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
-using Unity.GrantManager.Comments;
 using Unity.GrantManager.Localization;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Uow;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.Assessments
 {
@@ -49,7 +48,7 @@ namespace Unity.GrantManager.Assessments
             Login(GrantManagerTestData.User2_UserId);
 
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var assessments = (await _assessmentRepository.GetQueryableAsync()).Where(s => s.ApplicationId == application.Id).ToList();
             var count = assessments.Count;
 
@@ -72,7 +71,7 @@ namespace Unity.GrantManager.Assessments
             Login(GrantManagerTestData.User1_UserId);
 
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             // Act
 
@@ -92,7 +91,7 @@ namespace Unity.GrantManager.Assessments
             Login(GrantManagerTestData.User1_UserId);
 
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
             var assessment = (await _assessmentRepository.GetQueryableAsync())
                 .First(s => s.ApplicationId == application.Id && s.AssessorId == GrantManagerTestData.User1_UserId);
 
@@ -111,7 +110,7 @@ namespace Unity.GrantManager.Assessments
             Login(GrantManagerTestData.User2_UserId);
 
             using var uow = _unitOfWorkManager.Begin();
-            var application = (await _applicationsRepository.GetListAsync())[0];
+            var application = (await _applicationsRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
 
             // Act
             var assessmentId = await _assessmentAppService.GetCurrentUserAssessmentId(application.Id);

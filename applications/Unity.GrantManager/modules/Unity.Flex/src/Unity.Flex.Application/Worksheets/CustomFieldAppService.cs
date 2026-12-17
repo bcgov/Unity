@@ -24,6 +24,8 @@ namespace Unity.Flex.Worksheets
         {
             var field = await customFieldRepostitory.GetAsync(id) ?? throw new EntityNotFoundException();
             var worksheet = await worksheetRepository.GetBySectionAsync(field.SectionId, true) ?? throw new EntityNotFoundException();
+            if (worksheet.Published) throw new UserFriendlyException("Cannot edit fields in a published worksheet.");
+
             var worksheetField = worksheet.Sections.SelectMany(s => s.Fields).FirstOrDefault(s => s.Id == id) ?? throw new EntityNotFoundException();
 
             worksheetField.SetLabel(dto.Label);

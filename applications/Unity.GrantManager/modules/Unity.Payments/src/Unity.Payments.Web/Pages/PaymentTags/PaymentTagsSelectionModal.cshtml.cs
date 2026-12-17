@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.GrantManager.GlobalTag;
+using Unity.Modules.Shared.Utils;
 using Unity.Payments.PaymentRequests;
 using Unity.Payments.PaymentTags;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
@@ -83,7 +84,7 @@ namespace Unity.Payments.Web.Pages.PaymentTags
 
                 if (paymentIds == null || paymentIds.Count == 0)
                 {
-                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey);
+                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey?.RemoveNewLines());
                     ViewData["Error"] = "The session has expired. Please select payments and try again.";
                     return;
                 }

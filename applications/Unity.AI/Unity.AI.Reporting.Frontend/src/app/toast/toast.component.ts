@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 
 import { Subscription } from 'rxjs';
 import { ToastService, Toast } from '../services/toast.service';
@@ -7,6 +7,7 @@ import { ToastService, Toast } from '../services/toast.service';
   selector: 'app-toast',
   imports: [],
   templateUrl: './toast.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./toast.component.css']
 })
 export class ToastComponent implements OnDestroy {

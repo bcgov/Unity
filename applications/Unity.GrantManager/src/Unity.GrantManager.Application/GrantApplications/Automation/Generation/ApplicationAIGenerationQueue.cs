@@ -1,18 +1,14 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.AI.Domain;
 using Unity.AI.Generation;
 using Unity.AI.Features;
-using Unity.AI.Localization;
 using Unity.AI.Operations;
 using Unity.AI.RateLimit;
 using Unity.GrantManager.GrantApplications.Automation.BackgroundJobs;
-using Unity.GrantManager.GrantApplications;
 using Medallion.Threading;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Localization;
 using Volo.Abp;
 using Volo.Abp.AspNetCore.ExceptionHandling;
 using Volo.Abp.Domain.Repositories;
@@ -21,7 +17,6 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Features;
 using Volo.Abp.Linq;
 using Volo.Abp.Users;
-using Unity.GrantManager.Applications;
 
 namespace Unity.GrantManager.GrantApplications.Automation;
 

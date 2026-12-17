@@ -42,6 +42,7 @@
     "Worksheet:Configuration:AddCheckboxOptionText": "Add Option",
     "Worksheet:Configuration:ExportWorksheetButtonText": "Export",
     "Worksheet:Configuration:AddSelectListOptionText": "Add Option",
+    "Worksheet:Configuration:AddRadioOptionText": "Add Option",
     "Worksheet:Configuration:AddColumnOptionText": "Add Column",
     "DataGrids:DynamicColumnsHeader": "Dynamic Columns",
     "DataGrids:CustomColumnsHeader": "Custom Columns",

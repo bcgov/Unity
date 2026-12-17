@@ -10,7 +10,6 @@ using Unity.GrantManager.Applications;
 using Unity.GrantManager.TestHelpers;
 using Unity.Payments.Codes;
 using Unity.Payments.Domain.PaymentRequests;
-using Unity.Payments.Enums;
 using Unity.Payments.PaymentRequests;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;

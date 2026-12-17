@@ -17,6 +17,7 @@ using Volo.Abp.Identity;
 using Volo.Abp.Identity.Integration;
 using Volo.Abp.Users;
 using Unity.GrantManager.Web.Models;
+using Unity.Modules.Shared.Utils;
 
 namespace Unity.GrantManager.Web.Pages.AssigneeSelection
 {
@@ -82,7 +83,7 @@ namespace Unity.GrantManager.Web.Pages.AssigneeSelection
                 if (selectedApplicationIds == null || selectedApplicationIds.Count == 0)
                 {
                     // Cache expired or invalid - show error
-                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey);
+                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey?.RemoveNewLines());
                     ViewData["Error"] = "The session has expired. Please try selecting applications and try again.";
                     return;
                 }

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Unity.Reporting.Domain.Configuration;
 
 namespace Unity.Reporting.Configuration.FieldsProviders
 {

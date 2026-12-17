@@ -169,7 +169,7 @@ public class MetabaseTenantAppServiceTests
     public async Task GetAsync_MetabaseRejectsKey_ReportsConnectionFailure()
     {
         var f = CreateService();
-        f.MetabaseApiClient.CheckConnectionAsync().ThrowsAsync(
+        f.MetabaseApiClient.CheckConnectionAsync(Arg.Any<CancellationToken>()).ThrowsAsync(
             new IntegrationServiceException("Metabase API call to '/api/user/current' failed with status Unauthorized") { StatusCode = HttpStatusCode.Unauthorized });
 
         var status = await f.Service.GetAsync(f.Tenant.Id);
@@ -182,7 +182,7 @@ public class MetabaseTenantAppServiceTests
     public async Task GetAsync_KeyIsNotAnAdministrators_WarnsButConnects()
     {
         var f = CreateService();
-        f.MetabaseApiClient.CheckConnectionAsync().Returns(false);
+        f.MetabaseApiClient.CheckConnectionAsync(Arg.Any<CancellationToken>()).Returns(false);
 
         var status = await f.Service.GetAsync(f.Tenant.Id);
 
@@ -273,7 +273,7 @@ public class MetabaseTenantAppServiceTests
 
         await Should.ThrowAsync<UserFriendlyException>(() => f.Service.SyncSchemaAsync(f.Tenant.Id));
 
-        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().SyncDatabaseSchemaAsync(default);
+        await f.MetabaseApiClient.DidNotReceiveWithAnyArgs().SyncDatabaseSchemaAsync(default, TestContext.Current.CancellationToken);
     }
 
     [Fact]

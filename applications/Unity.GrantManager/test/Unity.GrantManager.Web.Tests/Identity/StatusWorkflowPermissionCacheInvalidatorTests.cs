@@ -31,7 +31,7 @@ public class StatusWorkflowPermissionCacheInvalidatorTests
         var callerTenantId = Guid.NewGuid();
         using var callerScope = fixture.CurrentTenant.Change(callerTenantId, "Caller");
 
-        await fixture.Invalidator.InvalidateAsync();
+        await fixture.Invalidator.InvalidateAsync(TestContext.Current.CancellationToken);
 
         fixture.Removals.Select(request => request.TenantId)
             .ShouldBe(new Guid?[] { null, firstTenant.Id, secondTenant.Id });
@@ -54,7 +54,7 @@ public class StatusWorkflowPermissionCacheInvalidatorTests
         using var worker = CreateWorker(provider);
 
         await worker.StartAsync(CancellationToken.None);
-        await worker.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5));
+        await worker.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         fixture.Removals.Count.ShouldBe(redisEnabled ? 2 : 0);
     }
@@ -83,12 +83,12 @@ public class StatusWorkflowPermissionCacheInvalidatorTests
         using var provider = CreateStartupServices(fixture, redisEnabled: true);
         using var worker = CreateWorker(provider);
 
-        await worker.StartAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
-        await fixture.FirstRemoval.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await worker.StartAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await fixture.FirstRemoval.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         worker.ExecuteTask!.IsCompleted.ShouldBeFalse();
         pendingRemoval.SetResult();
-        await worker.ExecuteTask.WaitAsync(TimeSpan.FromSeconds(5));
+        await worker.ExecuteTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public class StatusWorkflowPermissionCacheInvalidatorTests
         using var worker = CreateWorker(provider, logger);
 
         await worker.StartAsync(CancellationToken.None);
-        await worker.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5));
+        await worker.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         fixture.Removals.Count.ShouldBe(2);
         fixture.FailuresRemaining.ShouldBe(0);
@@ -114,9 +114,9 @@ public class StatusWorkflowPermissionCacheInvalidatorTests
         using var provider = CreateStartupServices(fixture, redisEnabled: true);
         using var worker = CreateWorker(provider, retryDelay: TimeSpan.FromHours(1));
         await worker.StartAsync(CancellationToken.None);
-        await fixture.FirstRemoval.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await fixture.FirstRemoval.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
-        await worker.StopAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
+        await worker.StopAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         worker.ExecuteTask!.IsCompletedSuccessfully.ShouldBeTrue();
         fixture.Removals.Count.ShouldBe(1);
@@ -127,8 +127,8 @@ public class StatusWorkflowPermissionCacheInvalidatorTests
     {
         var fixture = new Fixture();
 
-        await fixture.Invalidator.InvalidateAsync();
-        await fixture.Invalidator.InvalidateAsync();
+        await fixture.Invalidator.InvalidateAsync(TestContext.Current.CancellationToken);
+        await fixture.Invalidator.InvalidateAsync(TestContext.Current.CancellationToken);
 
         fixture.Removals.Count.ShouldBe(2);
         fixture.Removals.ShouldAllBe(request => request.TenantId == null);

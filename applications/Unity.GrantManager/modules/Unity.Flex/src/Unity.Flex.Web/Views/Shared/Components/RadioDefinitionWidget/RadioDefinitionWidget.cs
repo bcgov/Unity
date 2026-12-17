@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Volo.Abp.AspNetCore.Mvc.UI.Widgets;
-using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
@@ -9,6 +8,7 @@ using Unity.Flex.Worksheets.Definitions;
 using System.Text.Json;
 using System.Linq;
 using Volo.Abp;
+using Unity.Flex.Web.Views.Shared.Components.Common;
 
 namespace Unity.Flex.Web.Views.Shared.Components.RadioDefinitionWidget
 {
@@ -18,26 +18,43 @@ namespace Unity.Flex.Web.Views.Shared.Components.RadioDefinitionWidget
         ScriptTypes = [typeof(RadioDefinitionWidgetScriptBundleContributor)],
         StyleTypes = [typeof(RadioDefinitionWidgetStyleBundleContributor)],
         AutoInitialize = true)]
-    public class RadioDefinitionWidget : AbpViewComponent
+    public partial class RadioDefinitionWidget : KeyValueComponentDefinition
     {
         internal static object? ParseFormValues(IFormCollection form)
         {
             var groupLabel = form["GroupLabel"].ToString();
-            if (string.IsNullOrEmpty(groupLabel))
+            if (string.IsNullOrWhiteSpace(groupLabel))
             {
                 throw new UserFriendlyException("Group Label should not be empty!");
             }
-            var options = form["Options"].ToList();
-            List<RadioOption> optionsList = options.Where(s => !string.IsNullOrEmpty(s)).Select(s => new RadioOption(s??string.Empty, s??string.Empty)).ToList();
-            
-            return new RadioDefinition()
+
+            var values = form["RadioValues"];
+            var labels = form["RadioLabels"];
+
+            ValidateInputCounts(values, labels, KeyValueType.Labels);
+            ValidateKeysUnique(values);
+            ValidateKeysFormat(values);
+
+            if (values.Count != labels.Count || labels.Any(string.IsNullOrWhiteSpace))
+            {
+                throw new UserFriendlyException("There are empty Labels captured which are required");
+            }
+
+            var radioDefinition = new RadioDefinition
             {
                 GroupLabel = groupLabel,
-                Options = optionsList
+                Options = []
             };
+
+            for (var indx = 0; indx < values.Count; indx++)
+            {
+                radioDefinition.Options.Add(new RadioOption(values[indx]!, labels[indx]!));
+            }
+
+            return radioDefinition;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(string? definition)
+        public override async Task<IViewComponentResult> InvokeAsync(string? definition)
         {
             if (definition != null)
             {
@@ -46,31 +63,36 @@ namespace Unity.Flex.Web.Views.Shared.Components.RadioDefinitionWidget
                 {
                     return View(await Task.FromResult(new RadioDefinitionViewModel()
                     {
+                        Definition = definition,
+                        Type = Flex.Worksheets.CustomFieldType.Radio,
                         GroupLabel = radioDefinition.GroupLabel,
-                        Options = radioDefinition.Options.Select(option => option.Value).ToList()
+                        Options = radioDefinition.Options
                     }));
                 }
             }
 
             return View(await Task.FromResult(new RadioDefinitionViewModel()));
         }
+    }
 
-        public class RadioDefinitionWidgetStyleBundleContributor : BundleContributor
+    public class RadioDefinitionWidgetStyleBundleContributor : BundleContributor
+    {
+        public override void ConfigureBundle(BundleConfigurationContext context)
         {
-            public override void ConfigureBundle(BundleConfigurationContext context)
-            {
-                context.Files
-                  .AddIfNotContains("/Views/Shared/Components/RadioDefinitionWidget/Default.css");
-            }
+            context.Files
+              .AddIfNotContains("/Views/Shared/Components/RadioDefinitionWidget/Default.css");
         }
+    }
 
-        public class RadioDefinitionWidgetScriptBundleContributor : BundleContributor
+    public class RadioDefinitionWidgetScriptBundleContributor : BundleContributor
+    {
+        public override void ConfigureBundle(BundleConfigurationContext context)
         {
-            public override void ConfigureBundle(BundleConfigurationContext context)
-            {
-                context.Files
-                  .AddIfNotContains("/Views/Shared/Components/RadioDefinitionWidget/Default.js");
-            }
+            context.Files
+                .AddIfNotContains("/Views/Shared/Components/Common/KeyValueComponents.js");
+
+            context.Files
+              .AddIfNotContains("/Views/Shared/Components/RadioDefinitionWidget/Default.js");
         }
     }
 }

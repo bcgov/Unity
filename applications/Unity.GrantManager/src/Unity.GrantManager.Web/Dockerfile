@@ -95,7 +95,7 @@ RUN mkdir -p /.aspnet && \
     chmod 644 /usr/local/share/ca-certificates/swisssign-tls-ov-ica-2026-1.crt && \
     update-ca-certificates && \
     apt-get update && \
-    apt-get install -y --no-install-recommends \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         libreoffice-nogui \
         tzdata-icu && \
     rm -rf /var/lib/apt/lists/*

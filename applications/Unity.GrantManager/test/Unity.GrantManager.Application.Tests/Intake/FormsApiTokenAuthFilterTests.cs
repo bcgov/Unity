@@ -14,7 +14,7 @@ using Unity.GrantManager.Controllers.Authentication.FormSubmission;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.TenantManagement;
 using Xunit;
-using Xunit.Abstractions;
+
 using Microsoft.AspNetCore.Routing;
 using Unity.GrantManager.Events;
 using Unity.GrantManager.Controllers;
@@ -135,7 +135,7 @@ namespace Unity.GrantManager.Intake
                 TenantId = tenantId, 
                 Name = TokenConsts.IntakeApiName,
                 Value = _stringEncryptionService.Encrypt(_formTokenAppService.GenerateFormApiToken())
-            }, true);
+            }, true, TestContext.Current.CancellationToken);
 
             // Act
             using (_currentTenant.Change(tenantId, tenantName))
@@ -171,7 +171,7 @@ namespace Unity.GrantManager.Intake
                 TenantId = tenantId,
                 Name = TokenConsts.IntakeApiName,
                 Value = _stringEncryptionService.Encrypt(_formTokenAppService.GenerateFormApiToken())
-            }, true);
+            }, true, TestContext.Current.CancellationToken);
 
             // Act
             using (_currentTenant.Change(tenantId, tenantName))
@@ -208,7 +208,7 @@ namespace Unity.GrantManager.Intake
                 TenantId = tenantId,
                 Name = TokenConsts.IntakeApiName,
                 Value = _stringEncryptionService.Encrypt(_formTokenAppService.GenerateFormApiToken())
-            }, true);
+            }, true, TestContext.Current.CancellationToken);
 
             // Act
             using (_currentTenant.Change(tenantId, tenantName))

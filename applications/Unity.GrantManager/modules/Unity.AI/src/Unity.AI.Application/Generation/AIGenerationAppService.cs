@@ -2,13 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
-using Unity.AI.Features;
-using Unity.AI.Operations;
 using Unity.AI.Permissions;
 using Unity.AI.Settings;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp;
-using Volo.Abp.Features;
 
 namespace Unity.AI.Generation;
 
