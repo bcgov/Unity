@@ -633,9 +633,6 @@ $(function () {
             getTotalPaidAmountColumn(columnIndex++),
             getElectoralDistrictColumn(columnIndex++),
             getApplicantElectoralDistrictColumn(columnIndex++),
-            getForestryOrNonForestryColumn(columnIndex++),
-            getForestryFocusColumn(columnIndex++),
-            getAcquisitionColumn(columnIndex++),
             getCityColumn(columnIndex++),
             getCommunityPopulationColumn(columnIndex++),
             getLikelihoodOfFundingColumn(columnIndex++),
@@ -1067,73 +1064,6 @@ $(function () {
             className: 'data-table-header',
             render: function (data) {
                 return data ?? '';
-            },
-            index: columnIndex
-        }
-    }
-
-    function getForestryOrNonForestryColumn(columnIndex) {
-        return {
-            title: 'Forestry or Non-Forestry',
-            name: 'forestryOrNonForestry',
-            data: 'forestry',
-            className: 'data-table-header',
-            render: function (data) {
-                if (data != null)
-                    return data == 'FORESTRY' ? 'Forestry' : 'Non Forestry';
-                else
-                    return '';
-            },
-            index: columnIndex
-        }
-    }
-
-    function getForestryFocusColumn(columnIndex) {
-        return {
-            title: 'Forestry Focus',
-            name: 'forestryFocus',
-            data: 'forestryFocus',
-            className: 'data-table-header',
-            render: function (data) {
-
-                if (data) {
-                    if (data == 'PRIMARY') {
-                        return 'Primary processing'
-                    }
-                    else if (data == 'SECONDARY') {
-                        return 'Secondary/Value-Added/Not Mass Timber'
-                    } else if (data == 'MASS_TIMBER') {
-                        return 'Mass Timber';
-                    } else if (data != '') {
-                        return data;
-                    } else {
-                        return '';
-                    }
-                }
-                else {
-                    return '';
-                }
-
-            },
-            index: columnIndex
-        }
-    }
-
-    function getAcquisitionColumn(columnIndex) {
-        return {
-            title: 'Acquisition',
-            name: 'acquisition',
-            data: 'acquisition',
-            className: 'data-table-header',
-            render: function (data) {
-
-                if (data) {
-                    return titleCase(data);
-                }
-                else {
-                    return '';
-                }
-
             },
             index: columnIndex
         }
@@ -1790,9 +1720,9 @@ $(function () {
     }
     const _titleCaseCache = new Map();
     function titleCase(str) {
-        //This funciton is currently called by 6 columns, all of which are status types or predetermined values
+        //This funciton is currently called by 5 columns, all of which are status types or predetermined values
         //Caching the results in this case is to improve large data table loads while we're in client side.
-        //Columns: likelihoodOfFunding, assessmentResult, riskRanking, acquisition, fyeMonth, dueDiligenceStatus
+        //Columns: likelihoodOfFunding, assessmentResult, riskRanking, fyeMonth, dueDiligenceStatus
         if (_titleCaseCache.has(str)) return _titleCaseCache.get(str);
         const result = str.toLowerCase().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
         _titleCaseCache.set(str, result);

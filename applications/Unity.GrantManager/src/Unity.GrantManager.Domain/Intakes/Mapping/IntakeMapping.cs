@@ -13,7 +13,9 @@ namespace Unity.GrantManager.Intakes
 
         [DisplayName("Acquisition")]
         [MapFieldType("String")]
-        [Browsable(true)]
+        // Retired from the mapping UI: superseded by the "projectinfo-v1" worksheet. Property kept so
+        // existing stored mappings still bind. See ProjectInfoWorksheetBackfillAppService.
+        [Browsable(false)]
         public string? Acquisition { get; set; }
 
         [DisplayName("Applicant Name")]
@@ -113,12 +115,16 @@ namespace Unity.GrantManager.Intakes
 
         [DisplayName("Forestry")]
         [MapFieldType("String")]
-        [Browsable(true)]
+        // Retired from the mapping UI: superseded by the "projectinfo-v1" worksheet. Property kept so
+        // existing stored mappings still bind. See ProjectInfoWorksheetBackfillAppService.
+        [Browsable(false)]
         public string? Forestry { get; set; }
 
         [DisplayName("Forestry Focus")]
         [MapFieldType("String")]
-        [Browsable(true)]
+        // Retired from the mapping UI: superseded by the "projectinfo-v1" worksheet. Property kept so
+        // existing stored mappings still bind. See ProjectInfoWorksheetBackfillAppService.
+        [Browsable(false)]
         public string? ForestryFocus { get; set; }
 
         [DisplayName("Fiscal Year End(FYE) Day")]

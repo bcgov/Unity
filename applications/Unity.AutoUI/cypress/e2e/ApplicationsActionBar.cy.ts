@@ -39,9 +39,6 @@ describe("Unity Login and check data from CHEFS", () => {
       "Applicant Electoral District",
     ],
     scrollPosition4500: [
-      "Forestry or Non-Forestry",
-      "Forestry Focus",
-      "Acquisition",
       "City",
       "Community Population",
       "Likelihood of Funding",
@@ -89,7 +86,6 @@ describe("Unity Login and check data from CHEFS", () => {
     // Columns that need single toggle (off by default, turn on)
     singleToggle: [
       "% of Total Project Budget",
-      "Acquisition",
       "Applicant Electoral District",
       "Assessment Result",
       "Business Number",
@@ -105,8 +101,6 @@ describe("Unity Login and check data from CHEFS", () => {
       "Due Date",
       "Due Diligence Status",
       "Economic Region",
-      "Forestry Focus",
-      "Forestry or Non-Forestry",
       "FYE Day",
       "FYE Month",
       "Indigenous",

@@ -484,64 +484,6 @@ function getApplicantElectoralDistrictColumn(columnIndex) {
     };
 }
 
-function getForestryOrNonForestryColumn(columnIndex) {
-    return {
-        title: 'Forestry or Non-Forestry',
-        name: 'forestryOrNonForestry',
-        data: 'forestry',
-        className: 'data-table-header',
-        render: function (data) {
-            if (data)
-                return data == 'FORESTRY' ? 'Forestry' : 'Non Forestry';
-            else
-                return '';
-        },
-        index: columnIndex
-    };
-}
-
-function getForestryFocusColumn(columnIndex) {
-    return {
-        title: 'Forestry Focus',
-        name: 'forestryFocus',
-        data: 'forestryFocus',
-        className: 'data-table-header',
-        render: function (data) {
-            if (!data) {
-                return '';
-            }
-            if (data == 'PRIMARY') {
-                return 'Primary processing';
-            } else if (data == 'SECONDARY') {
-                return 'Secondary/Value-Added/Not Mass Timber';
-            } else if (data == 'MASS_TIMBER') {
-                return 'Mass Timber';
-            } else {
-                return data;
-            }
-        },
-        index: columnIndex
-    };
-}
-
-function getAcquisitionColumn(columnIndex) {
-    return {
-        title: 'Acquisition',
-        name: 'acquisition',
-        data: 'acquisition',
-        className: 'data-table-header',
-        render: function (data) {
-            if (data) {
-                return titleCase(data);
-            }
-            else {
-                return '';
-            }
-        },
-        index: columnIndex
-    };
-}
-
 function getCityColumn(columnIndex) {
     return {
         title: 'City',
@@ -1114,9 +1056,6 @@ function getColumns(formatter, l) {
         getTotalPaidAmountColumn(columnIndex++, formatter),
         getElectoralDistrictColumn(columnIndex++),
         getApplicantElectoralDistrictColumn(columnIndex++),
-        getForestryOrNonForestryColumn(columnIndex++),
-        getForestryFocusColumn(columnIndex++),
-        getAcquisitionColumn(columnIndex++),
         getCityColumn(columnIndex++),
         getCommunityPopulationColumn(columnIndex++),
         getLikelihoodOfFundingColumn(columnIndex++),

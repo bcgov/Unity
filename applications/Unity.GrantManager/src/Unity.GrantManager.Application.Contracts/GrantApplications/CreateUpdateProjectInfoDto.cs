@@ -16,9 +16,6 @@ public class CreateUpdateProjectInfoDto : CustomDataFieldDto
     public decimal? ProjectFundingTotal { get; set; }
     public string? Community { get; set; }
     public int? CommunityPopulation { get; set; }
-    public string? Acquisition { get; set; }
-    public string? Forestry { get; set; }
-    public string? ForestryFocus { get; set; }
     public string? Sector { get; set; }
     public string? SubSector { get; set; }
     public string? ElectoralDistrict { get; set; }

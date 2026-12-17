@@ -28,7 +28,7 @@ public virtual ApplicationForm ApplicationForm
 | Decision | `AssessmentResultStatus`, `DueDiligenceStatus`, `LikelihoodOfFunding`, `DeclineRational`, `RiskRanking`, `TotalScore`, `EligibleForRenewal` |
 | Place | `City`, `Community`, `CommunityPopulation`, `EconomicRegion`, `RegionalDistrict`, `Place`, `ElectoralDistrict`, `ApplicantElectoralDistrict` |
 | Signing authority | Five `SigningAuthority*` fields, `ContractNumber` |
-| Sector | `Acquisition`, `Forestry`, `ForestryFocus` |
+| Sector | `Acquisition`, `Forestry`, `ForestryFocus`. Retired: no longer shown in the UI or offered in the CHEFS mapping, and superseded by the `projectinfo-v1` worksheet. Intake still fills them from a form's existing mapping, which the mapping page keeps on save, so nothing is lost before the form is mapped to the worksheet. The columns are kept for rollback. `ProjectInfoWorksheetBackfillAppService` copies their values into the worksheet. |
 | Other | `Payload` (`jsonb`), `ProjectSummary`, `Notes`, `AIAnalysis`, `OwnerId`/`Owner`, `DefaultSiteId` |
 
 `ElectoralDistrict` and `ApplicantElectoralDistrict` are different things and the entity says so in a comment: the first is the *project's* district, the second the *applicant's*, derived from whichever address type the form is configured to use.
