@@ -155,7 +155,9 @@ namespace Unity.GrantManager.ApplicationForms
 
         private async Task ProcessSubmission(ApplicationFormDto applicationFormDto, JObject submissionData, int version)
         {
-            ApplicationForm applicationForm = ObjectMapper.Map<ApplicationFormDto, ApplicationForm>(applicationFormDto);
+            // Load the tracked entity: mapping the DTO back to an entity cannot set its protected Id,
+            // which left ApplicationFormId as Guid.Empty on the new application.
+            ApplicationForm applicationForm = await ApplicationFormRepository.GetAsync(applicationFormDto.Id);
             var result = await IntakeFormSubmissionManager.ProcessFormSubmissionAsync(applicationForm, submissionData);
             AddFact("Synchronizing Data - Form Version: ", $"{version} Unity Application ID: {result}");
         }
