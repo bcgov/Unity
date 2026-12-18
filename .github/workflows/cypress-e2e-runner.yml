@@ -23,6 +23,14 @@ name: Cypress E2E (runner)
 # Both modes use the same credential shape: one JSON object keyed by
 # cypress_config_key (CYPRESS_CONFIG_DEV/TEST/UAT/PROD), each value being that
 # env's config — UNITY_CYPRESS_CONFIG mirrors the Vault secret's keys.
+#
+# zap: true adds OWASP ZAP on the static-ip runner (both PASSIVE: ZAP never
+# sends attack payloads):
+#   - Cypress runs through a ZAP proxy, so ZAP inspects the pages reached after
+#     the real login. Only the summary is kept; the report never leaves the
+#     runner, since raw findings can hold session tokens.
+#   - A ZAP baseline job spiders the site unauthenticated.
+# ZAP never fails the run.
 
 on:
   workflow_call:
@@ -49,6 +57,11 @@ on:
         required: false
         type: string
         default: static-ip
+      zap:
+        description: "Run the ZAP proxy and ZAP baseline scans (static-ip runner only)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -57,7 +70,7 @@ env:
   TOOLS_NAMESPACE: ce395f-tools
   JOB_TIMEOUT_SECONDS: 1200
   # Same spec selection as the OpenShift Job template (cypress-job-template.yaml).
-  CYPRESS_SPEC: "cypress/e2e/!(chefsdata.cy.ts|ApplicationsActionBar.cy.ts|basicEmail).cy.ts"
+  CYPRESS_SPEC: "cypress/e2e/!(chefsdata.cy.ts|basicEmail).cy.ts"
 
 jobs:
   cypress:
@@ -66,6 +79,10 @@ jobs:
     runs-on:
       group: Larger Runners - OpenShift Static-IP
     timeout-minutes: 30
+    # GitHub environment that holds UGM_BUILD_VERSION; UAT and prod run main builds.
+    environment: ${{ (inputs.env_name == 'uat' || inputs.env_name == 'prod') && 'main' || inputs.env_name }}
+    env:
+      ENV_NAME: ${{ inputs.env_name }}
     defaults:
       run:
         working-directory: applications/Unity.AutoUI
@@ -75,6 +92,14 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: ${{ inputs.git_ref }}
+
+      - name: Set build label
+        # Build label for the summary: <version> (<sha>), sha = the commit checked out above.
+        run: |
+          SHA=$(git rev-parse --short=7 HEAD)
+          echo "BUILD_LABEL=${UGM_BUILD_VERSION:-unversioned} ($SHA)" >> "$GITHUB_ENV"
+        env:
+          UGM_BUILD_VERSION: ${{ vars.UGM_BUILD_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -121,14 +146,23 @@ jobs:
           npx cypress install
 
       - name: Run Cypress tests
+        id: cypress
+        # Output is kept so the summary step can read the final results table.
         run: |
+          set -o pipefail
           if [ -n "$BASE_URL" ]; then
-            npx cypress run --spec "$CYPRESS_SPEC" --config baseUrl="$BASE_URL"
+            npx cypress run --spec "$CYPRESS_SPEC" --config baseUrl="$BASE_URL" 2>&1 | tee "$RUNNER_TEMP/cypress.log"
           else
-            npx cypress run --spec "$CYPRESS_SPEC"
+            npx cypress run --spec "$CYPRESS_SPEC" 2>&1 | tee "$RUNNER_TEMP/cypress.log"
           fi
         env:
           BASE_URL: ${{ inputs.base_url }}
+
+      - name: Cypress summary
+        if: ${{ !cancelled() }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/cypress-summary.sh" "$RUNNER_TEMP/cypress.log"
+        env:
+          OUTCOME: ${{ steps.cypress.outcome }}
 
       - name: Upload screenshots on failure
         if: failure()
@@ -142,8 +176,242 @@ jobs:
         if: always()
         run: rm -f cypress.env.json
 
+  cypress_zap:
+    name: Cypress E2E — ${{ inputs.env_name }} (ZAP Proxy)
+    if: ${{ inputs.zap && inputs.runner != 'openshift' }}
+    # The tests only drive the browser for the ZAP scan; the cypress job gives the test result.
+    continue-on-error: true
+    runs-on:
+      group: Larger Runners - OpenShift Static-IP
+    timeout-minutes: 30
+    # GitHub environment that holds UGM_BUILD_VERSION; UAT and prod run main builds.
+    environment: ${{ (inputs.env_name == 'uat' || inputs.env_name == 'prod') && 'main' || inputs.env_name }}
+    env:
+      ENV_NAME: ${{ inputs.env_name }}
+      # Specs that visit the most pages.
+      CYPRESS_SPEC: "cypress/e2e/login.cy.ts,cypress/e2e/navigation.cy.ts,cypress/e2e/lists.cy.ts"
+    defaults:
+      run:
+        working-directory: applications/Unity.AutoUI
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.git_ref }}
+
+      - name: Set build label
+        # Build label for the summaries: <version> (<sha>), sha = the commit checked out above.
+        run: |
+          SHA=$(git rev-parse --short=7 HEAD)
+          echo "BUILD_LABEL=${UGM_BUILD_VERSION:-unversioned} ($SHA)" >> "$GITHUB_ENV"
+        env:
+          UGM_BUILD_VERSION: ${{ vars.UGM_BUILD_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          # Cypress ^15.17.0 needs Node 20.19+ / 22.12+ / 24+.
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: applications/Unity.AutoUI/package-lock.json
+
+      - name: Write environment config
+        # UNITY_CYPRESS_CONFIG holds every env's config keyed by
+        # cypress_config_key; extract this env's entry into cypress.env.json
+        # (Cypress's auto-loaded env file — the test code reads credentials via
+        # Cypress.env()), same as the OpenShift Job does. A value may be stored
+        # as a nested object or as a JSON string; both are accepted.
+        # Every string leaf is masked individually, since GitHub only masks the
+        # secret's raw text (per line), not values jq re-serializes. URLs and the
+        # env-name keys (environment, CHEFS_ENV) are left unmasked — masking a
+        # value like "dev" would turn every "dev" in the log into ***.
+        run: |
+          set -euo pipefail
+          if [ -z "$UNITY_CYPRESS_CONFIG" ]; then
+            echo "::error::UNITY_CYPRESS_CONFIG secret is not set" >&2
+            exit 1
+          fi
+          ENV_CONFIG=$(jq -c --arg k "$CONFIG_KEY" '.[$k] // empty | if type == "string" then fromjson else . end' <<< "$UNITY_CYPRESS_CONFIG")
+          if [ -z "$ENV_CONFIG" ]; then
+            echo "::error::Key $CONFIG_KEY not found in UNITY_CYPRESS_CONFIG" >&2
+            exit 1
+          fi
+          jq -r 'del(.environment, .CHEFS_ENV) | .. | strings | select(length > 0 and (test("^https?://") | not))' <<< "$ENV_CONFIG" | while IFS= read -r v; do
+            echo "::add-mask::$v"
+          done
+          echo "$ENV_CONFIG" > cypress.env.json
+        env:
+          UNITY_CYPRESS_CONFIG: ${{ secrets.UNITY_CYPRESS_CONFIG }}
+          CONFIG_KEY: ${{ inputs.cypress_config_key }}
+
+      - name: Install dependencies
+        # --ignore-scripts blocks dependency lifecycle scripts (Sonar githubactions:S6505).
+        # Cypress downloads its binary in postinstall, so install it explicitly afterwards.
+        run: |
+          npm ci --ignore-scripts
+          npx cypress install
+
+      - name: Start ZAP proxy
+        id: zap
+        continue-on-error: true # a ZAP problem must not block the Cypress run
+        run: |
+          set -euo pipefail
+          ZAP_DIR="$RUNNER_TEMP/zap"
+          mkdir -p "$ZAP_DIR" && chmod 777 "$ZAP_DIR"
+          docker run -d --name zap -p 8090:8090 -v "$ZAP_DIR:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 0.0.0.0 -port 8090 \
+            -config api.disablekey=true -config connection.timeoutInSecs=120 \
+            -config api.addrs.addr.name='.*' -config api.addrs.addr.regex=true
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:8090/JSON/core/view/version/ >/dev/null && break
+            sleep 5
+          done
+          echo "ZAP $(curl -fsS http://localhost:8090/JSON/core/view/version/ | jq -r .version) is up"
+          # ZAP re-signs HTTPS traffic with its own CA; Node must trust it.
+          curl -fsS http://localhost:8090/OTHER/core/other/rootcert/ -o "$ZAP_DIR/zap-root-ca.pem"
+          # Suspicious Comments (10027) takes ~25s per scan of the large script bundles.
+          curl -fsS "http://localhost:8090/JSON/pscan/action/disableScanners/?ids=10027" >/dev/null
+          echo "dir=$ZAP_DIR" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Run Cypress tests
+        id: cypress
+        # Output is kept so the summary step can read the final results table.
+        run: |
+          set -o pipefail
+          ARGS=(--spec "$CYPRESS_SPEC")
+          [ -n "$BASE_URL" ] && ARGS+=(--config baseUrl="$BASE_URL")
+          if [ "$ZAP_READY" = "true" ]; then
+            # Cypress forwards its own and the browser's upstream traffic to HTTP(S)_PROXY.
+            export HTTP_PROXY=http://localhost:8090 HTTPS_PROXY=http://localhost:8090
+            export NO_PROXY=localhost,127.0.0.1
+            export NODE_EXTRA_CA_CERTS="$ZAP_DIR/zap-root-ca.pem"
+            echo "Routing Cypress through ZAP"
+          fi
+          npx cypress run "${ARGS[@]}" 2>&1 | tee "$RUNNER_TEMP/cypress.log"
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          ZAP_READY: ${{ steps.zap.outputs.ready }}
+          ZAP_DIR: ${{ steps.zap.outputs.dir }}
+
+      - name: Cypress summary
+        if: ${{ !cancelled() }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/cypress-summary.sh" "$RUNNER_TEMP/cypress.log"
+        env:
+          OUTCOME: ${{ steps.cypress.outcome }}
+          ZAP_READY: ${{ steps.zap.outputs.ready }}
+
+      - name: Generate ZAP report
+        if: always() && steps.zap.outputs.ready == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          ZAP=http://localhost:8090
+          # Report on the site Cypress actually tested.
+          BASE=${BASE_URL:-$(jq -r '."webapp.url" // empty' cypress.env.json)}
+          SITE=$(sed -E 's#^(https?://[^/]+).*#\1#' <<< "$BASE")
+          # Let the passive scanner finish the queue of recorded requests.
+          for i in $(seq 1 60); do
+            LEFT=$(curl -fsS "$ZAP/JSON/pscan/view/recordsToScan/" | jq -r .recordsToScan)
+            [ "$LEFT" = "0" ] && break
+            echo "Passive scan: $LEFT records left"; sleep 5
+          done
+          # Report only on Unity, not the login hosts Cypress passed through.
+          # The report only feeds the summary below; it never leaves the runner.
+          curl -fsS -G "$ZAP/JSON/reports/action/generate/" \
+            --data-urlencode "title=ZAP Passive Scan (Cypress) - Unity ${ENV_NAME}" \
+            --data-urlencode "template=traditional-json" \
+            --data-urlencode "sites=$SITE" \
+            --data-urlencode "reportDir=/zap/wrk" \
+            --data-urlencode "reportFileName=zap-proxy.json" >/dev/null
+          URLS=$(curl -fsS -G "$ZAP/JSON/core/view/urls/" --data-urlencode "baseurl=$SITE" | jq '.urls | length')
+          bash "$GITHUB_WORKSPACE/.github/scripts/zap-summary.sh" \
+            "$ZAP_DIR/zap-proxy.json" \
+            "ZAP Passive Scan via Cypress — ${ENV_NAME}" \
+            "Site: \`$SITE\` · Build: \`$BUILD_LABEL\` · URLs seen: \`$URLS\` · authenticated (Cypress login)"
+          docker stop zap >/dev/null || true
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          ZAP_DIR: ${{ steps.zap.outputs.dir }}
+
+      - name: Upload screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-screenshots-${{ inputs.env_name }}-zap-${{ github.run_number }}
+          path: applications/Unity.AutoUI/cypress/screenshots
+          if-no-files-found: ignore
+
+      - name: Remove environment config
+        if: always()
+        run: rm -f cypress.env.json
+
+  zap_baseline:
+    name: ZAP Baseline — ${{ inputs.env_name }}
+    if: ${{ inputs.zap && inputs.runner != 'openshift' }}
+    runs-on:
+      group: Larger Runners - OpenShift Static-IP
+    timeout-minutes: 30
+    environment: ${{ (inputs.env_name == 'uat' || inputs.env_name == 'prod') && 'main' || inputs.env_name }}
+    env:
+      ENV_NAME: ${{ inputs.env_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.git_ref }}
+
+      - name: Set build label
+        run: |
+          SHA=$(git rev-parse --short=7 HEAD)
+          echo "BUILD_SUFFIX=${UGM_BUILD_VERSION:+$UGM_BUILD_VERSION-}$SHA" >> "$GITHUB_ENV"
+          echo "BUILD_LABEL=${UGM_BUILD_VERSION:-unversioned} ($SHA)" >> "$GITHUB_ENV"
+        env:
+          UGM_BUILD_VERSION: ${{ vars.UGM_BUILD_VERSION }}
+
+      - name: Resolve target URL
+        # base_url if given, otherwise this env's webapp.url from UNITY_CYPRESS_CONFIG.
+        id: target
+        run: |
+          set -euo pipefail
+          URL=${BASE_URL:-$(jq -r --arg k "$CONFIG_KEY" '.[$k] // empty | if type == "string" then fromjson else . end | ."webapp.url" // empty' <<< "$UNITY_CYPRESS_CONFIG")}
+          if [ -z "$URL" ]; then
+            echo "::error::No webapp.url for $CONFIG_KEY in UNITY_CYPRESS_CONFIG" >&2
+            exit 1
+          fi
+          echo "Scanning $URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          CONFIG_KEY: ${{ inputs.cypress_config_key }}
+          UNITY_CYPRESS_CONFIG: ${{ secrets.UNITY_CYPRESS_CONFIG }}
+
+      - name: ZAP Baseline Scan
+        # Reports cover the target site only; see .github/zap/zap-baseline.sh.
+        run: bash .github/zap/zap-baseline.sh "$TARGET" "$RUNNER_TEMP/zap-baseline"
+        env:
+          TARGET: ${{ steps.target.outputs.url }}
+
+      - name: Upload ZAP report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-baseline-${{ inputs.env_name }}-${{ env.BUILD_SUFFIX }}
+          path: ${{ runner.temp }}/zap-baseline/
+          if-no-files-found: ignore
+
+      - name: ZAP summary
+        if: ${{ !cancelled() }}
+        run: |
+          bash .github/scripts/zap-summary.sh "$RUNNER_TEMP/zap-baseline/report_json.json" \
+            "ZAP Baseline Scan — ${ENV_NAME}" \
+            "Site: \`$TARGET\` · Build: \`$BUILD_LABEL\` · unauthenticated spider"
+        env:
+          TARGET: ${{ steps.target.outputs.url }}
+
   cypress-openshift:
-    name: Cypress E2E — ${{ inputs.env_name }} (openshift)
+    name: Cypress E2E (openshift)
     if: ${{ inputs.runner == 'openshift' }}
     runs-on: ubuntu-latest
     env:

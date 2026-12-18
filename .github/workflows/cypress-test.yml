@@ -8,6 +8,8 @@ name: Cypress E2E — Test
 # each runner works and where credentials come from.
 
 on:
+  schedule:
+    - cron: "10 9 * * *" # nightly Cypress + ZAP, 09:10 UTC
   workflow_run:
     workflows: ["Test - Build & Push docker images"]
     types: [completed]
@@ -27,11 +29,13 @@ permissions:
 
 jobs:
   cypress:
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    # Deploy-triggered runs only when the build succeeded; nightly and manual runs always.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     uses: ./.github/workflows/cypress-e2e-runner.yml
     with:
       env_name: test
       cypress_config_key: CYPRESS_CONFIG_TEST
       git_ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       runner: ${{ inputs.runner || 'static-ip' }}
+      zap: true # ZAP proxy + baseline (passive)
     secrets: inherit
