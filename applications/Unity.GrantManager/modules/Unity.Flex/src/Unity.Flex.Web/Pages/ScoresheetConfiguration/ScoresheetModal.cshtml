@@ -1,6 +1,7 @@
 ﻿@page
 @using Microsoft.Extensions.Localization
 @using Unity.Flex.Localization;
+@using Unity.Flex.Scoresheets;
 @using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal;
 @using Unity.Flex.Web.Pages.ScoresheetConfiguration;
 @model Unity.Flex.Web.Pages.ScoresheetConfiguration.ScoresheetModalModel
@@ -23,7 +24,7 @@
         <abp-modal-body>
             <abp-row class="m-0 p-0">
                 <abp-column size="_12" class="px-1">
-                    <abp-input asp-for="@Model.Scoresheet.Title" id="scoresheetTitle" onkeyup="updateScoresheetName('@Model.Scoresheet.ActionType')" />
+                    <abp-input asp-for="@Model.Scoresheet.Title" id="scoresheetTitle" maxlength="@ScoresheetConsts.MaxTitleLength" onkeyup="updateScoresheetName('@Model.Scoresheet.ActionType')" />
                 </abp-column>
                 <abp-column size="_12" class="px-1">
                     <abp-input asp-for="@Model.Scoresheet.Name" id="scoresheetName" readonly="true" class="disabled" />

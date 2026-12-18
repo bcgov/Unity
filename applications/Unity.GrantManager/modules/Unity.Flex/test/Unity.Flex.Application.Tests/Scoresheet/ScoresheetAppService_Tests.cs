@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using Unity.Flex.Domain.Scoresheets;
 using Unity.Flex.Scoresheets;
 using Unity.Flex.Worksheets.Values;
+using Volo.Abp;
+using Volo.Abp.Validation;
 using Xunit;
 
 
@@ -128,6 +130,124 @@ namespace Unity.Flex.Scoresheet
             updatedScoresheet.ShouldNotBeNull();
             updatedScoresheet.Id.ShouldBeEquivalentTo(scoresheet.Id);
             updatedScoresheet.Title.ShouldBeEquivalentTo(scoresheetTitle);
+        }
+
+        [Fact]
+        public async Task Should_CreateScoresheet_When_TitleAtMaxLength()
+        {
+            var title = new string('a', ScoresheetConsts.MaxTitleLength);
+
+            var scoresheet = await _scoresheetAppService.CreateAsync(new CreateScoresheetDto { Title = title, Name = "max-length-v1" });
+
+            var fromRepo = await _scoresheetRepository.GetAsync(scoresheet.Id);
+            fromRepo.Title.ShouldBe(title);
+        }
+
+        [Fact]
+        public async Task Should_CloneScoresheet_When_TitleAtMaxLength()
+        {
+            var title = new string('a', ScoresheetConsts.MaxTitleLength);
+            var scoresheet = await _scoresheetAppService.CreateAsync(new CreateScoresheetDto { Title = title, Name = title + "-v1" });
+
+            await _scoresheetAppService.CloneScoresheetAsync(scoresheet.Id);
+
+            var clone = await _scoresheetRepository.GetByNameAsync(title + "-v2");
+            clone.ShouldNotBeNull();
+            clone.Title.ShouldBe(title);
+        }
+
+        [Fact]
+        public async Task Should_RejectCreate_When_TitleExceedsMaxLength()
+        {
+            var title = new string('a', ScoresheetConsts.MaxTitleLength + 1);
+
+            await Should.ThrowAsync<AbpValidationException>(() =>
+                _scoresheetAppService.CreateAsync(new CreateScoresheetDto { Title = title, Name = "too-long-v1" }));
+        }
+
+        [Fact]
+        public async Task Should_RejectCreate_When_NameExceedsMaxLength()
+        {
+            var name = new string('a', ScoresheetConsts.MaxNameLength + 1);
+
+            await Should.ThrowAsync<AbpValidationException>(() =>
+                _scoresheetAppService.CreateAsync(new CreateScoresheetDto { Title = "Valid", Name = name }));
+        }
+
+        [Fact]
+        public async Task Should_RejectUpdate_When_TitleExceedsMaxLength()
+        {
+            var scoresheet = await _scoresheetAppService.CreateAsync(new CreateScoresheetDto { Title = "Short", Name = "short-v1" });
+            var title = new string('a', ScoresheetConsts.MaxTitleLength + 1);
+
+            await Should.ThrowAsync<AbpValidationException>(() =>
+                _scoresheetAppService.UpdateAsync(scoresheet.Id, new EditScoresheetDto { Title = title }));
+
+            var fromRepo = await _scoresheetRepository.GetAsync(scoresheet.Id);
+            fromRepo.Title.ShouldBe("Short");
+        }
+
+        [Fact]
+        public async Task Should_RejectImport_When_TitleExceedsMaxLength()
+        {
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(new
+            {
+                Title = new string('a', ScoresheetConsts.MaxTitleLength + 1),
+                Name = "imported-v1",
+                Version = 1,
+                Sections = System.Array.Empty<object>()
+            });
+
+            var ex = await Should.ThrowAsync<BusinessException>(() =>
+                _scoresheetAppService.ImportScoresheetAsync(new ScoresheetImportDto { Content = json, Name = "imported.json" }));
+
+            ex.Code.ShouldBe(FlexErrorCodes.ScoresheetTitleTooLong);
+        }
+
+        [Fact]
+        public async Task Should_RejectImport_When_NameExceedsMaxLength()
+        {
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(new
+            {
+                Title = "Valid title",
+                Name = new string('a', ScoresheetConsts.MaxNameLength + 1) + "-v1",
+                Version = 1,
+                Sections = System.Array.Empty<object>()
+            });
+
+            var ex = await Should.ThrowAsync<BusinessException>(() =>
+                _scoresheetAppService.ImportScoresheetAsync(new ScoresheetImportDto { Content = json, Name = "imported.json" }));
+
+            ex.Code.ShouldBe(FlexErrorCodes.ScoresheetNameTooLong);
+        }
+
+        [Fact]
+        public async Task Should_RejectImport_When_TitleAndNameExceedMaxLength()
+        {
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(new
+            {
+                Title = new string('t', ScoresheetConsts.MaxTitleLength + 1),
+                Name = new string('n', ScoresheetConsts.MaxNameLength + 1) + "-v1",
+                Version = 1,
+                Sections = System.Array.Empty<object>()
+            });
+
+            var ex = await Should.ThrowAsync<BusinessException>(() =>
+                _scoresheetAppService.ImportScoresheetAsync(new ScoresheetImportDto { Content = json, Name = "imported.json" }));
+
+            ex.Code.ShouldBe(FlexErrorCodes.ScoresheetTitleTooLong);
+        }
+
+        [Fact]
+        public void Should_ThrowBusinessException_When_EntityTitleOrNameTooLong()
+        {
+            var tooLongTitle = new string('a', ScoresheetConsts.MaxTitleLength + 1);
+            var tooLongName = new string('a', ScoresheetConsts.MaxNameLength + 1);
+
+            Should.Throw<BusinessException>(() => new Domain.Scoresheets.Scoresheet(System.Guid.NewGuid(), tooLongTitle, "ok-v1"))
+                .Code.ShouldBe(FlexErrorCodes.ScoresheetTitleTooLong);
+            Should.Throw<BusinessException>(() => new Domain.Scoresheets.Scoresheet(System.Guid.NewGuid(), "Ok", tooLongName))
+                .Code.ShouldBe(FlexErrorCodes.ScoresheetNameTooLong);
         }
 
         [Fact]

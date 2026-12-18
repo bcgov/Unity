@@ -105,7 +105,7 @@ Every `*Definition` also inherits a common base, `CustomFieldDefinition`, carryi
 ## Settings and error codes
 
 - `FlexSettingDefinitionProvider` defines **no settings** — it's an empty override. `FlexSettings` only exposes `GroupName = "Flex"`. Placeholder/scaffold, not currently used.
-- `FlexErrorCodes` (`Unity.Flex.Shared/FlexErrorCodes.cs`) holds the module's only structured error code, `DuplicateSectionName` (`Flex:Errors:DuplicateSectionName`), thrown from `Scoresheet.UpdateSectionName`.
+- `FlexErrorCodes` (`Unity.Flex.Shared/FlexErrorCodes.cs`) holds the module's structured error codes: `DuplicateSectionName` (`Flex:Errors:DuplicateSectionName`), thrown from `Scoresheet.UpdateSectionName`, and `ScoresheetTitleTooLong` / `ScoresheetNameTooLong`, thrown from `Scoresheet.SetTitle` / `Scoresheet.SetName` (and so from the constructor) when a value exceeds `ScoresheetConsts.MaxTitleLength` (60) / `MaxNameLength` (80) in `Unity.Flex.Shared/Scoresheets/ScoresheetConsts.cs`. Because the rule lives on the entity, it applies to create, edit, clone, JSON import and AI generation alike.
 - `PrivateSetterContractResolver`, `WorksheetContractResolver`, `ScoresheetContractResolver` (`Domain/Settings/`) are Newtonsoft `IContractResolver`s that let entities with private setters serialize/deserialize directly — needed because nearly every property on these entities is `private set`. These back JSON import/export of whole Worksheet/Scoresheet aggregates (see [flex-application-services.md](flex-application-services.md)).
 
 ## Cloning and versioning
