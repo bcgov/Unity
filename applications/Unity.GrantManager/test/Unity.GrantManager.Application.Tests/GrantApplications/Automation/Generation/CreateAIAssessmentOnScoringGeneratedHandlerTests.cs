@@ -12,7 +12,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Features;
 using Volo.Abp.Uow;
 using Xunit;
-using Xunit.Abstractions;
+
 namespace Unity.GrantManager.GrantApplications.Automation;
 public class CreateAIAssessmentOnScoringGeneratedHandlerTests : GrantManagerApplicationTestBase
 {
@@ -58,7 +58,7 @@ public class CreateAIAssessmentOnScoringGeneratedHandlerTests : GrantManagerAppl
         featureChecker.IsEnabledAsync("Unity.AI.Scoring").Returns(false);
         var handler = BuildHandler(featureChecker);
         using var uow = _unitOfWorkManager.Begin();
-        var application = (await _applicationRepository.GetListAsync())[0];
+        var application = (await _applicationRepository.GetListAsync(cancellationToken: TestContext.Current.CancellationToken))[0];
         var beforeCount = (await _assessmentRepository.GetQueryableAsync()).Count(a => a.IsAiAssessment);
         await handler.HandleEventAsync(new ApplicationAIScoringGeneratedEvent { ApplicationId = application.Id });
         var afterCount = (await _assessmentRepository.GetQueryableAsync()).Count(a => a.IsAiAssessment);
@@ -72,7 +72,7 @@ public class CreateAIAssessmentOnScoringGeneratedHandlerTests : GrantManagerAppl
         featureChecker.IsEnabledAsync("Unity.AI.Scoring").Returns(true);
         var handler = BuildHandler(featureChecker);
         using var uow = _unitOfWorkManager.Begin();
-        var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application2_Id);
+        var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application2_Id, cancellationToken: TestContext.Current.CancellationToken);
         await handler.HandleEventAsync(new ApplicationAIScoringGeneratedEvent { ApplicationId = application.Id });
         var aiAssessment = (await _assessmentRepository.GetQueryableAsync())
             .FirstOrDefault(a => a.ApplicationId == GrantManagerTestData.Application2_Id && a.IsAiAssessment);
@@ -86,7 +86,7 @@ public class CreateAIAssessmentOnScoringGeneratedHandlerTests : GrantManagerAppl
         featureChecker.IsEnabledAsync("Unity.AI.Scoring").Returns(true);
         var handler = BuildHandler(featureChecker);
         using var uow = _unitOfWorkManager.Begin();
-        var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application1_Id);
+        var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application1_Id, cancellationToken: TestContext.Current.CancellationToken);
         var beforeCount = (await _assessmentRepository.GetQueryableAsync())
             .Count(a => a.ApplicationId == GrantManagerTestData.Application1_Id && a.IsAiAssessment);
         await handler.HandleEventAsync(new ApplicationAIScoringGeneratedEvent { ApplicationId = application.Id });
@@ -104,7 +104,7 @@ public class CreateAIAssessmentOnScoringGeneratedHandlerTests : GrantManagerAppl
         featureChecker.IsEnabledAsync("Unity.AI.Scoring").Returns(true);
         var handler = BuildHandler(featureChecker);
         using var uow = _unitOfWorkManager.Begin();
-        var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application2_Id);
+        var application = await _applicationRepository.GetAsync(GrantManagerTestData.Application2_Id, cancellationToken: TestContext.Current.CancellationToken);
         await handler.HandleEventAsync(new ApplicationAIScoringGeneratedEvent { ApplicationId = application.Id });
         var aiAssessment = (await _assessmentRepository.GetQueryableAsync())
             .FirstOrDefault(a => a.ApplicationId == GrantManagerTestData.Application2_Id && a.IsAiAssessment);

@@ -12,17 +12,15 @@ using Unity.AI.Domain;
 using Unity.AI.Features;
 using Unity.AI.Generation;
 using Unity.AI.Operations;
-using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.GrantApplications.Automation.BackgroundJobs;
 using Volo.Abp.AspNetCore.ExceptionHandling;
 using Volo.Abp.BackgroundJobs;
-using Volo.Abp.DistributedLocking;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Features;
 using Volo.Abp.Linq;
 using Volo.Abp.Users;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.GrantApplications.Automation;
 

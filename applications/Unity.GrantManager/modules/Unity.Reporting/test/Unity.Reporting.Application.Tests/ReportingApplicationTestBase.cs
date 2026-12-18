@@ -1,5 +1,5 @@
 ﻿using Volo.Abp.Modularity;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Unity.Reporting;
 

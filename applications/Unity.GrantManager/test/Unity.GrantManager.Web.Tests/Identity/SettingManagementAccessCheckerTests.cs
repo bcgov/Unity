@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -49,7 +50,7 @@ public class SettingManagementAccessCheckerTests
 
     private void DefineGroups(bool includeSettingManagement = true)
     {
-        var context = new PermissionDefinitionContext(null);
+        var context = new PermissionDefinitionContext(Substitute.For<IServiceProvider>());
 
         if (includeSettingManagement)
         {

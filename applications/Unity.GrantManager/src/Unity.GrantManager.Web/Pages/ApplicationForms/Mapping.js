@@ -7,6 +7,11 @@ $(function () {
     let intakeMapColumn = document.querySelector('#intake-map-available-fields-column');
     let worksheetMapColumn = document.querySelector('#worksheet-map-available-fields-column');
     let excludedIntakeMappings = new Set(['ConfirmationId', 'SubmissionId', 'SubmissionDate']);
+    // Core fields retired from the mapping UI (superseded by the "projectinfo-v1" worksheet).
+    // Saved mappings may still contain them: skip silently so they aren't reported as unmapped,
+    // and carry them through on Save so intake keeps capturing the legacy columns until the form
+    // is mapped to the worksheet fields (the backfill copies the legacy values across).
+    let retiredIntakeMappings = new Set(['Acquisition', 'Forestry', 'ForestryFocus']);
     let dataTable;
 
     let allowableTypes = new Set(['textarea',
@@ -1386,6 +1391,9 @@ $(function () {
                 let keys = Object.keys(existingMapping);
                 let unmappedProperties = [];
                 for (let key of keys) {
+                    if (retiredIntakeMappings.has(key)) {
+                        continue;
+                    }
                     const isOldContact2Name = key === 'Contact2FullName' || key === 'SigningAuthorityFullName';
                     if (isOldContact2Name && (Object.hasOwn(existingMapping, 'Contact2Name') ||
                         (key === 'SigningAuthorityFullName' && Object.hasOwn(existingMapping, 'Contact2FullName')))) {
@@ -1505,7 +1513,26 @@ $(function () {
                 }
             }
         }
+        Object.assign(mappingJson, getRetiredMappings());
         handleSaveMapping(mappingJson);
+    }
+
+    function getRetiredMappings() {
+        let retained = {};
+        if (!existingMappingString) {
+            return retained;
+        }
+        try {
+            let existingMapping = JSON.parse(existingMappingString);
+            for (let key of retiredIntakeMappings) {
+                if (Object.hasOwn(existingMapping, key)) {
+                    retained[key] = existingMapping[key];
+                }
+            }
+        } catch (e) {
+            console.warn('Could not read the existing mapping to keep retired fields:', e);
+        }
+        return retained;
     }
 
     function handleSaveMapping(mappingJson) {

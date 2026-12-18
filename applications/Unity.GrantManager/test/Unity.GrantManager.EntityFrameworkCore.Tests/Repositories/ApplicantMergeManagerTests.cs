@@ -112,7 +112,7 @@ public class ApplicantMergeManagerTests : GrantManagerEntityFrameworkCoreTestBas
 
         // MergedAt defines the reversal order. Keep the test independent of the
         // platform clock's minimum resolution when creating consecutive operations.
-        await Task.Delay(TimeSpan.FromMilliseconds(20));
+        await Task.Delay(TimeSpan.FromMilliseconds(20), TestContext.Current.CancellationToken);
 
         var secondOperationId = await WithUnitOfWorkAsync(async () =>
         {

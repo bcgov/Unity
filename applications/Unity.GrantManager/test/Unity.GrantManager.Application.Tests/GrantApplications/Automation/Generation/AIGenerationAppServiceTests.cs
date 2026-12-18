@@ -3,19 +3,14 @@ using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.AI.Domain;
 using Unity.AI.Generation;
-using Unity.AI.Operations;
 using Unity.AI.Settings;
-using Unity.GrantManager.GrantApplications;
-using Unity.GrantManager.GrantApplications.Automation.BackgroundJobs;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;
-using Volo.Abp.EventBus.Local;
 using Volo.Abp.Features;
 using Volo.Abp.MultiTenancy;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.GrantApplications.Automation;
 

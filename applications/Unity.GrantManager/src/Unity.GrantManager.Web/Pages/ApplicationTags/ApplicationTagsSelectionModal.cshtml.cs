@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.GlobalTag;
 using Unity.GrantManager.GrantApplications;
+using Unity.Modules.Shared.Utils;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace Unity.GrantManager.Web.Pages.ApplicationTags
@@ -83,7 +84,7 @@ namespace Unity.GrantManager.Web.Pages.ApplicationTags
 
                 if (applicationIds == null || applicationIds.Count == 0)
                 {
-                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey);
+                    Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey?.RemoveNewLines());
                     ViewData["Error"] = "The session has expired. Please select applications and try again.";
                     return;
                 }

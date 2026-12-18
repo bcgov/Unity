@@ -84,6 +84,8 @@ DB_PASSWORD=your_secure_password
 
 ## Key API Endpoints
 
+Structured error responses contain only `error_type` and a user-facing `message`. Internal exception details remain in server-side logs and are never included in these responses.
+
 ### Public
 - `GET /` - Health check
 - `GET /health` - Service health status

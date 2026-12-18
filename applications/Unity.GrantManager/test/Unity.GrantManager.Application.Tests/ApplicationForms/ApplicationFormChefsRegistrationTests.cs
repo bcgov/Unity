@@ -14,7 +14,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Security.Encryption;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.ApplicationForms;
 
@@ -57,7 +57,7 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
 
         exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ChefsFormAlreadyRegistered);
         exception.Data["ApplicationFormName"].ShouldBe(original.ApplicationFormName);
-        (await _forms.GetAsync(other.Id)).ChefsApplicationFormGuid.ShouldNotBe(chefsFormId);
+        (await _forms.GetAsync(other.Id, cancellationToken: TestContext.Current.CancellationToken)).ChefsApplicationFormGuid.ShouldNotBe(chefsFormId);
     }
 
     [Fact]
@@ -76,18 +76,100 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
     }
 
     [Fact]
-    public async Task UpdateAsync_Should_Allow_ChefsFormId_Of_A_Deleted_Form()
+    public async Task UpdateAsync_Should_Reject_ChefsFormId_Of_A_Deleted_Form()
     {
+        // The CHEFS webhook routes to the oldest form with the ID, deleted or not, so a
+        // replacement form would never receive a submission.
         var chefsFormId = Guid.NewGuid().ToString();
         var hidden = await CreateFormAsync("Deleted form", chefsFormId);
         await _service.DeleteAsync(hidden.Id);
         var form = await CreateFormAsync("Replacement form", Guid.NewGuid().ToString());
 
-        await _service.UpdateAsync(form.Id, UpdateInput(form, chefsFormId, "test-key"));
+        var exception = await Should.ThrowAsync<BusinessException>(() =>
+            _service.UpdateAsync(form.Id, UpdateInput(form, chefsFormId, "test-key")));
 
-        var persisted = await _forms.GetAsync(form.Id);
-        persisted.ChefsApplicationFormGuid.ShouldBe(chefsFormId);
-        persisted.ApplicationFormName.ShouldBe(ChefsFormName);
+        exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ChefsFormBelongsToDeletedForm);
+        exception.Data["ApplicationFormName"].ShouldBe("Deleted form");
+        (await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken)).ChefsApplicationFormGuid.ShouldNotBe(chefsFormId);
+    }
+
+    [Fact]
+    public async Task CreateAsync_Should_Reject_ChefsFormId_Of_A_Deleted_Form()
+    {
+        var chefsFormId = Guid.NewGuid().ToString();
+        var hidden = await CreateFormAsync("Deleted form", chefsFormId);
+        await _service.DeleteAsync(hidden.Id);
+
+        var exception = await Should.ThrowAsync<BusinessException>(() =>
+            _service.CreateAsync(CreateInput(chefsFormId.ToUpperInvariant())));
+
+        exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ChefsFormBelongsToDeletedForm);
+        (await WithUnitOfWorkAsync(() => _forms.CountAsync(s => s.ChefsApplicationFormGuid == chefsFormId)))
+            .ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task GetChefsFormRegistrationAsync_Should_Report_An_Unused_ChefsFormId_As_Free()
+    {
+        var registration = await _service.GetChefsFormRegistrationAsync(Guid.NewGuid().ToString());
+
+        registration.ApplicationFormId.ShouldBeNull();
+        registration.IsDeleted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task GetChefsFormRegistrationAsync_Should_Report_A_Visible_Form()
+    {
+        var chefsFormId = Guid.NewGuid().ToString();
+        var form = await CreateFormAsync("Visible form", chefsFormId);
+
+        var registration = await _service.GetChefsFormRegistrationAsync($" {chefsFormId.ToUpperInvariant()} ");
+
+        registration.ApplicationFormId.ShouldBe(form.Id);
+        registration.ApplicationFormName.ShouldBe("Visible form");
+        registration.IsDeleted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task GetChefsFormRegistrationAsync_Should_Report_A_Deleted_Form()
+    {
+        var chefsFormId = Guid.NewGuid().ToString();
+        var form = await CreateFormAsync("Deleted form", chefsFormId);
+        await _service.DeleteAsync(form.Id);
+
+        var registration = await _service.GetChefsFormRegistrationAsync(chefsFormId);
+
+        registration.ApplicationFormId.ShouldBe(form.Id);
+        registration.IsDeleted.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task RestoreAsync_Should_Return_A_Deleted_Form_To_The_List()
+    {
+        var chefsFormId = Guid.NewGuid().ToString();
+        var form = await CreateFormAsync("Deleted form", chefsFormId);
+        await _service.DeleteAsync(form.Id);
+
+        var restored = await _service.RestoreAsync(form.Id);
+
+        restored.Id.ShouldBe(form.Id);
+        (await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken)).IsHiddenFromList.ShouldBeFalse();
+        (await _service.GetChefsFormRegistrationAsync(chefsFormId)).IsDeleted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task RestoreAsync_Should_Reject_When_A_Visible_Form_Uses_The_ChefsFormId()
+    {
+        // Pre-existing duplicates: restoring the deleted copy would create two visible links.
+        var chefsFormId = Guid.NewGuid().ToString();
+        var deleted = await CreateFormAsync("Deleted form", chefsFormId);
+        await _service.DeleteAsync(deleted.Id);
+        await CreateFormAsync("Visible duplicate", chefsFormId);
+
+        var exception = await Should.ThrowAsync<BusinessException>(() => _service.RestoreAsync(deleted.Id));
+
+        exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ChefsFormAlreadyRegistered);
+        (await _forms.GetAsync(deleted.Id, cancellationToken: TestContext.Current.CancellationToken)).IsHiddenFromList.ShouldBeTrue();
     }
 
     [Fact]
@@ -103,7 +185,7 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
             _service.UpdateAsync(form.Id, UpdateInput(form, newChefsFormId, "wrong-key")));
 
         exception.Code.ShouldBe(GrantManagerDomainErrorCodes.ChefsFormInitializationFailed);
-        (await _forms.GetAsync(form.Id)).ChefsApplicationFormGuid.ShouldBe(form.ChefsApplicationFormGuid);
+        (await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken)).ChefsApplicationFormGuid.ShouldBe(form.ChefsApplicationFormGuid);
     }
 
     [Fact]
@@ -141,7 +223,7 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
         var result = await _service.UpdateAsync(form.Id, UpdateInput(form, newChefsFormId, "new-key"));
 
         result.ApplicationFormName.ShouldBe(ChefsFormName);
-        var persisted = await _forms.GetAsync(form.Id);
+        var persisted = await _forms.GetAsync(form.Id, cancellationToken: TestContext.Current.CancellationToken);
         persisted.ChefsApplicationFormGuid.ShouldBe(newChefsFormId);
         persisted.ApplicationFormName.ShouldBe(ChefsFormName);
     }
@@ -188,6 +270,14 @@ public class ApplicationFormChefsRegistrationTests : GrantManagerApplicationTest
         (await WithUnitOfWorkAsync(() => _forms.CountAsync(s => s.ChefsApplicationFormGuid == unknownChefsFormId)))
             .ShouldBe(0);
     }
+
+    private static CreateUpdateApplicationFormDto CreateInput(string chefsFormId) => new()
+    {
+        IntakeId = GrantManagerTestData.Intake1_Id,
+        ApplicationFormName = string.Empty,
+        ChefsApplicationFormGuid = chefsFormId,
+        ApiKey = "test-key"
+    };
 
     private static CreateUpdateApplicationFormDto UpdateInput(ApplicationForm form, string chefsFormId, string? apiKey) => new()
     {

@@ -101,8 +101,14 @@ public class MetabaseTenantProvisioner(
                 $"Tenant '{tenant.Name}' has no {TenantReadOnlyConnectionStringName} connection string, so it cannot be registered in Metabase.");
         }
 
-        var (host, port, dbName, username, password) =
-            ParseConnectionString(stringEncryptionService.Decrypt(encryptedReadOnlyConnectionString));
+        var decryptedReadOnlyConnectionString = stringEncryptionService.Decrypt(encryptedReadOnlyConnectionString);
+        if (string.IsNullOrWhiteSpace(decryptedReadOnlyConnectionString))
+        {
+            throw new InvalidOperationException(
+                $"Tenant '{tenant.Name}' has no usable decrypted {TenantReadOnlyConnectionStringName} connection string, so it cannot be registered in Metabase.");
+        }
+
+        var (host, port, dbName, username, password) = ParseConnectionString(decryptedReadOnlyConnectionString);
 
         if (!string.IsNullOrWhiteSpace(metabaseOptions.Value.DbHostOverride))
         {

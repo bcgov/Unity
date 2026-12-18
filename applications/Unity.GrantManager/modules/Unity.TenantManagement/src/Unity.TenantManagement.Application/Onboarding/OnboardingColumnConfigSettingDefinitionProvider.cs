@@ -1,5 +1,4 @@
 using Volo.Abp.Settings;
-using Volo.Abp.SettingManagement;
 
 namespace Unity.TenantManagement.Onboarding;
 

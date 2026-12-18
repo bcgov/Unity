@@ -1,6 +1,5 @@
 using Shouldly;
 using System;
-using Unity.AI.Operations;
 using Unity.GrantManager.Applications;
 using Volo.Abp.Domain.Entities;
 using Xunit;

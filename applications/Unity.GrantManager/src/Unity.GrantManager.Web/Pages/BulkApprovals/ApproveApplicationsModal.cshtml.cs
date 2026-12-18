@@ -46,7 +46,7 @@ public class ApproveApplicationsModalModel(IBulkApprovalsAppService bulkApproval
 
             if (selectedApplicationIds == null || selectedApplicationIds.Count == 0)
             {
-                Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey);
+                Logger.LogWarning("Cache key expired or invalid: {CacheKey}", cacheKey?.RemoveNewLines());
                 ViewData["Error"] = "The session has expired. Please try selecting applications again.";
                 Invalid = true;
                 return;

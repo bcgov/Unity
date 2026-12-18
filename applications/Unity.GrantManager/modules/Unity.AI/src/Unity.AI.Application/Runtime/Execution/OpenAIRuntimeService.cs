@@ -1,11 +1,9 @@
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Unity.AI.Models;
 using Unity.AI.Operations;
 using Unity.AI.Runtime.Prompts;
 using Unity.AI.Requests;

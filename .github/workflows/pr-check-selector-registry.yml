@@ -51,10 +51,10 @@ jobs:
         with:
           # NOTE: pick this to match whatever Node version the OpenShift
           # Cypress job image uses (defined in the separate tenant-gitops-ce395f
-          # repo, not visible from here to confirm directly). 22 is a safe
+          # repo, not visible from here to confirm directly). 24 is a safe
           # default that satisfies Cypress ^15.17.0's minimum (Node 20.19+ /
           # 22.12+ / 24+, per package.json) — adjust if the real job image differs.
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: applications/Unity.AutoUI/package-lock.json
 

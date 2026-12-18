@@ -234,6 +234,19 @@
     animation: slideInFade 0.3s ease-out;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .link-item.loading .loading-text,
+    .link-item.new-item {
+        animation: none;
+    }
+
+    .link-delete-btn,
+    .links-suggestion-element,
+    .link-error-icon {
+        transition: none;
+    }
+}
+
 /* NEW badge styling - styled like application-status but with green colors */
 .badge.bg-success {
     padding: 0.125rem 0.5rem !important;

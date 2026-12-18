@@ -16,7 +16,7 @@ using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Uow;
 using Xunit;
-using Xunit.Abstractions;
+
 
 namespace Unity.GrantManager.TenantManagement;
 
@@ -334,7 +334,7 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
             ContactType = ApplicationContactOptionList.ContactInformation,
             ContactName = "Jane Contact",
             ContactEmail = "jane.contact@example.com"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         var withoutContact = await CreateApplicationAsync(formId, statusId, "REF-NO-CONTACT", DateTime.UtcNow);
 
@@ -368,7 +368,7 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
             ContactType = ApplicationContactOptionList.ContactInformation,
             ContactName = "Contact One",
             ContactEmail = "one@example.com"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         await contacts.InsertAsync(new ApplicationContact
         {
             ApplicationId = application.Id,
@@ -377,7 +377,7 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
             ContactEmail = "two@example.com",
             ContactWorkPhone = "555-0101",
             ContactMobilePhone = "555-0102"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
         var other = await CreateApplicationAsync(formId, statusId, "REF-OTHER", DateTime.UtcNow.AddMinutes(1));
         await contacts.InsertAsync(new ApplicationContact
         {
@@ -385,7 +385,7 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
             ContactType = ApplicationContactOptionList.Contact2,
             ContactName = "Other",
             ContactEmail = "alpha@example.com"
-        }, autoSave: true);
+        }, autoSave: true, cancellationToken: TestContext.Current.CancellationToken);
 
         using var uow = _unitOfWorkManager.Begin();
         var result = await _provider.GetPagedListAsync(0, 10, "Contact2Email asc", category,
@@ -649,7 +649,7 @@ public class GrantManagerOnboardingApplicationProviderTests : GrantManagerApplic
         untouched.OwnerName.ShouldBeNull();
         untouched.Assignees.ShouldBeEmpty();
 
-        var reloaded = await _applicationRepository.GetAsync(first.Id);
+        var reloaded = await _applicationRepository.GetAsync(first.Id, cancellationToken: TestContext.Current.CancellationToken);
         reloaded.ApplicationStatusId.ShouldBe(statusId);
     }
 

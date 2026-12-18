@@ -209,10 +209,12 @@ namespace Unity.GrantManager.Intakes
                     ApplicationStatusId = submittedStatus.Id,                    
                     ReferenceNo = intakeMap.ConfirmationId ?? string.Empty,
                     UnityApplicationId = unityApplicationId,
+                    // Retired from the UI (superseded by the "projectinfo-v1" worksheet) but still captured, so a
+                    // form that keeps its old mapping loses nothing: ProjectInfoWorksheetBackfillAppService copies these.
                     Acquisition = intakeMap.Acquisition,
                     Forestry = intakeMap.Forestry,
                     ForestryFocus = intakeMap.ForestryFocus,
-                    City = intakeMap.PhysicalCity, // To be determined from the applicant
+                    City =intakeMap.PhysicalCity, // To be determined from the applicant
                     EconomicRegion = intakeMap.EconomicRegion,
                     CommunityPopulation = MappingUtil.ConvertToIntFromString(intakeMap.CommunityPopulation),
                     RequestedAmount = MappingUtil.ConvertToDecimalFromStringDefaultZero(intakeMap.RequestedAmount),
