@@ -7,7 +7,6 @@ using System;
 using System.Threading.Tasks;
 using Unity.GrantManager.Web.Views.Shared.Components.SummaryWidget;
 using Unity.GrantManager.GrantApplications;
-using Unity.Modules.Shared.Utils;
 
 namespace Unity.GrantManager.Web.Views.Shared.Components.Summary
 {
@@ -16,21 +15,16 @@ namespace Unity.GrantManager.Web.Views.Shared.Components.Summary
         ScriptTypes = new[] { typeof(SummaryWidgetScriptBundleContributor) },
         StyleTypes = new[] { typeof(SummaryWidgetStyleBundleContributor) },
         AutoInitialize = true)]
-    public class SummaryWidgetViewComponent(IGrantApplicationsSummaryAppService grantApplicationsSummaryAppService,
-        BrowserUtils browserUtils) : AbpViewComponent
+    public class SummaryWidgetViewComponent(IGrantApplicationsSummaryAppService grantApplicationsSummaryAppService) : AbpViewComponent
     {
         public async Task<IViewComponentResult> InvokeAsync(Guid applicationId, Boolean isReadOnly)
         {
-            var offset = browserUtils.GetBrowserOffset();
-
             if (applicationId == Guid.Empty)
             {
                 return View(new SummaryWidgetViewModel());
             }
 
             var summaryDto = await grantApplicationsSummaryAppService.GetSummaryAsync(applicationId);
-
-            summaryDto.SubmissionDate = summaryDto.SubmissionDate?.AddMinutes(-offset);
 
             if (string.IsNullOrEmpty(summaryDto.TotalScore))
             {
