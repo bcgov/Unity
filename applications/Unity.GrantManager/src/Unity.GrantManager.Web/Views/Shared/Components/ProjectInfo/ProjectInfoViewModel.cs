@@ -16,12 +16,6 @@ public class ProjectInfoViewModel : PageModel
     public Guid ApplicationFormId { get; set; }
     public Guid ApplicationFormVersionId { get; set; }
 
-    public List<SelectListItem> ForestryList { get; set; } = FormatOptionsList(ProjectInfoOptionsList.ForestryList);
-
-    public List<SelectListItem> ForestryFocusList { get; set; } = FormatOptionsList(ProjectInfoOptionsList.ForestryFocusList);
-
-    public List<SelectListItem> AcquisitionList { get; set; } = FormatOptionsList(ProjectInfoOptionsList.AcquisitionList);
-
     public List<SelectListItem> ApplicationSectorsList { get; set; } = new List<SelectListItem>();
     public List<SelectListItem> ApplicationSubSectorsList { get; set; } = new List<SelectListItem>();
     public List<SelectListItem> EconomicRegionList { get; set; } = new List<SelectListItem>();
@@ -90,18 +84,6 @@ public class ProjectInfoViewModel : PageModel
 
         [Display(Name = "ProjectInfoView:ProjectInfo.CommunityPopulation")]
         public int? CommunityPopulation { get; set; } = 0;
-
-        [Display(Name = "ProjectInfoView:ProjectInfo.Acquisition")]
-        [SelectItems(nameof(AcquisitionList))]
-        public string? Acquisition { get; set; }
-
-        [Display(Name = "ProjectInfoView:ProjectInfo.Forestry")]
-        [SelectItems(nameof(ForestryList))]
-        public string? Forestry { get; set; }
-
-        [Display(Name = "ProjectInfoView:ProjectInfo.ForestryFocus")]
-        [SelectItems(nameof(ForestryFocusList))]
-        public string? ForestryFocus { get; set; }
 
         [Display(Name = "ProjectInfoView:ProjectInfo.RegionalDistrict")]
         [SelectItems(nameof(RegionalDistrictList))]

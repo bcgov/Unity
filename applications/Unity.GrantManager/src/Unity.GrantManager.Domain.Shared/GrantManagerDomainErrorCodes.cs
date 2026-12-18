@@ -46,6 +46,7 @@ public static class GrantManagerDomainErrorCodes
     /* CHEFS FORM REGISTRATION */
     public const string ChefsFormInitializationFailed = "GrantManager:ChefsFormInitializationFailed";
     public const string ChefsFormAlreadyRegistered = "GrantManager:ChefsFormAlreadyRegistered";
+    public const string ChefsFormBelongsToDeletedForm = "GrantManager:ChefsFormBelongsToDeletedForm";
 
     /* APPLICANT PORTAL EXTERNAL LINKS */
     public const string RenewalLinkRequiredForVisibility = "GrantManager:RenewalLinkRequiredForVisibility";
@@ -76,4 +77,6 @@ public static class GrantManagerDomainErrorCodes
     public const string ApplicantMergeStateChanged = "GrantManager:ApplicantMergeStateChanged";
     public const string ApplicantMergeRelatedRecordsChanged = "GrantManager:ApplicantMergeRelatedRecordsChanged";
     public const string ApplicantMergePendingPayments = "GrantManager:ApplicantMergePendingPayments";
+    public const string ProjectInfoBackfillTenantRequired = "GrantManager:ProjectInfoBackfillTenantRequired";
+    public const string ProjectInfoBackfillTenantAccessDenied = "GrantManager:ProjectInfoBackfillTenantAccessDenied";
 }

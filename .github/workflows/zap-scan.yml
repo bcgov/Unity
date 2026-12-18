@@ -1,0 +1,191 @@
+name: ZAP Security Scan
+
+# OWASP ZAP baseline scans, run manually:
+#   unity      — Unity Grant Manager in DEV, TEST and UAT
+#   unity_apps — CHEFS data, Metabase and AI Reporting in dev, test, UAT and prod
+#   analytics  — Matomo and Uptime Kuma in dev, test and prod
+# Each matrix scans its sites one after another.
+#
+# PASSIVE ONLY: the baseline scan spiders the site unauthenticated and inspects
+# responses (headers, cookies, CSP, info leaks); it sends no attack payloads.
+#
+# Findings are uploaded as an HTML/JSON/Markdown report artifact.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-scan
+  cancel-in-progress: false
+
+jobs:
+  unity:
+    name: ZAP Baseline Scan — unity-${{ matrix.env }}
+    strategy:
+      fail-fast: false # one environment failing doesn't stop the others
+      max-parallel: 1 # dev, then test, then uat
+      matrix:
+        include:
+          # env:     name used in the summary and artifact
+          # gh_env:  GitHub environment holding UGM_BUILD_VERSION (UAT runs main builds)
+          # key:     entry in UNITY_CYPRESS_CONFIG whose webapp.url is scanned
+          - { env: dev, gh_env: dev, key: CYPRESS_CONFIG_DEV }
+          - { env: test, gh_env: test, key: CYPRESS_CONFIG_TEST }
+          - { env: uat, gh_env: main, key: CYPRESS_CONFIG_UAT }
+    runs-on:
+      group: Larger Runners - OpenShift Static-IP
+    timeout-minutes: 30
+    environment: ${{ matrix.gh_env }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set build label
+        # Artifact names: <name>-<env>-<version>-<sha>, e.g. zap-baseline-uat-0.77.0-5e39e55.
+        # Version is UGM_BUILD_VERSION, set per GitHub environment by the docker-build
+        # workflows; sha is the short commit ID this workflow run checked out.
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          echo "BUILD_SUFFIX=${UGM_BUILD_VERSION:+$UGM_BUILD_VERSION-}$SHA" >> "$GITHUB_ENV"
+          echo "BUILD_LABEL=${UGM_BUILD_VERSION:-unversioned} ($SHA)" >> "$GITHUB_ENV"
+        env:
+          UGM_BUILD_VERSION: ${{ vars.UGM_BUILD_VERSION }}
+
+      - name: Resolve target URL
+        # This environment's webapp.url from UNITY_CYPRESS_CONFIG.
+        id: target
+        run: |
+          set -euo pipefail
+          URL=$(jq -r --arg k "$CONFIG_KEY" '.[$k] // empty | if type == "string" then fromjson else . end | ."webapp.url" // empty' <<< "$UNITY_CYPRESS_CONFIG")
+          if [ -z "$URL" ]; then
+            echo "::error::No webapp.url for $CONFIG_KEY in UNITY_CYPRESS_CONFIG" >&2
+            exit 1
+          fi
+          echo "Scanning $URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+        env:
+          CONFIG_KEY: ${{ matrix.key }}
+          UNITY_CYPRESS_CONFIG: ${{ secrets.UNITY_CYPRESS_CONFIG }}
+
+      - name: ZAP Baseline Scan
+        # Reports cover the target site only; see .github/zap/zap-baseline.sh.
+        run: bash .github/zap/zap-baseline.sh "$TARGET" "$RUNNER_TEMP/zap-baseline"
+        env:
+          TARGET: ${{ steps.target.outputs.url }}
+
+      - name: Upload ZAP report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-baseline-${{ matrix.env }}-${{ env.BUILD_SUFFIX }}
+          path: ${{ runner.temp }}/zap-baseline/
+          if-no-files-found: ignore
+
+      - name: ZAP summary
+        if: ${{ !cancelled() }}
+        run: |
+          bash .github/scripts/zap-summary.sh "$RUNNER_TEMP/zap-baseline/report_json.json" \
+            "ZAP Baseline Scan — unity-${ENV_NAME}" \
+            "Site: \`$TARGET\` · Build: \`$BUILD_LABEL\` · unauthenticated spider"
+        env:
+          ENV_NAME: ${{ matrix.env }}
+          TARGET: ${{ steps.target.outputs.url }}
+
+  unity_apps:
+    name: ZAP Baseline Scan — ${{ matrix.name }}
+    strategy:
+      fail-fast: false # one site failing doesn't stop the others
+      max-parallel: 1
+      matrix:
+        include:
+          # name: used in the summary and artifact; url: site scanned
+          - { name: chefs-data-dev, url: "https://dev-unity-chefs-data.apps.gold.devops.gov.bc.ca/" }
+          - { name: chefs-data-test, url: "https://test-unity-chefs-data.apps.gold.devops.gov.bc.ca/" }
+          - { name: chefs-data-uat, url: "https://uat-unity-chefs-data.apps.gold.devops.gov.bc.ca/" }
+          - { name: chefs-data-prod, url: "https://unity-chefs-data.apps.gold.devops.gov.bc.ca/" }
+          - { name: metabase-dev, url: "https://dev-unity-reporting.apps.gold.devops.gov.bc.ca/" }
+          - { name: metabase-test, url: "https://test-unity-reporting.apps.gold.devops.gov.bc.ca/" }
+          - { name: metabase-uat, url: "https://uat-unity-reporting.apps.gold.devops.gov.bc.ca/" }
+          - { name: metabase-prod, url: "https://unity-reporting.apps.gold.devops.gov.bc.ca/" }
+          - { name: ai-reporting-dev, url: "https://dev-unity-ai-reporting-ce395f-dev.apps.gold.devops.gov.bc.ca/" }
+          - { name: ai-reporting-test, url: "https://test-unity-ai-reporting-ce395f-test.apps.gold.devops.gov.bc.ca/" }
+          - { name: ai-reporting-uat, url: "https://uat-unity-ai-reporting-ce395f-test.apps.gold.devops.gov.bc.ca/" }
+          - { name: ai-reporting-prod, url: "https://prod-unity-ai-reporting-ce395f-prod.apps.gold.devops.gov.bc.ca/" }
+    runs-on:
+      group: Larger Runners - OpenShift Static-IP
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: ZAP Baseline Scan
+        # Reports cover the target site only; see .github/zap/zap-baseline.sh.
+        run: bash .github/zap/zap-baseline.sh "$TARGET" "$RUNNER_TEMP/zap-baseline"
+        env:
+          TARGET: ${{ matrix.url }}
+
+      - name: Upload ZAP report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-baseline-${{ matrix.name }}
+          path: ${{ runner.temp }}/zap-baseline/
+          if-no-files-found: ignore
+
+      - name: ZAP summary
+        if: ${{ !cancelled() }}
+        run: |
+          bash .github/scripts/zap-summary.sh "$RUNNER_TEMP/zap-baseline/report_json.json" \
+            "ZAP Baseline Scan — ${NAME}" \
+            "Site: \`$TARGET\` · unauthenticated spider"
+        env:
+          NAME: ${{ matrix.name }}
+          TARGET: ${{ matrix.url }}
+
+  analytics:
+    name: ZAP Baseline Scan — ${{ matrix.name }}
+    strategy:
+      fail-fast: false # one site failing doesn't stop the others
+      max-parallel: 1
+      matrix:
+        include:
+          # name: used in the summary and artifact; url: site scanned
+          - { name: matomo-dev, url: "https://dev-analytics-matomo.apps.silver.devops.gov.bc.ca/" }
+          - { name: matomo-test, url: "https://test-analytics-matomo.apps.silver.devops.gov.bc.ca/" }
+          - { name: matomo-prod, url: "https://prod-analytics-matomo.apps.silver.devops.gov.bc.ca/" }
+          - { name: uptime-kuma-dev, url: "https://dev-analytics-uptime.apps.silver.devops.gov.bc.ca/" }
+          - { name: uptime-kuma-test, url: "https://test-analytics-uptime.apps.silver.devops.gov.bc.ca/" }
+          - { name: uptime-kuma-prod, url: "https://prod-analytics-uptime.apps.silver.devops.gov.bc.ca/" }
+    runs-on:
+      group: Larger Runners - OpenShift Static-IP
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: ZAP Baseline Scan
+        # Reports cover the target site only; see .github/zap/zap-baseline.sh.
+        run: bash .github/zap/zap-baseline.sh "$TARGET" "$RUNNER_TEMP/zap-baseline"
+        env:
+          TARGET: ${{ matrix.url }}
+
+      - name: Upload ZAP report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-baseline-${{ matrix.name }}
+          path: ${{ runner.temp }}/zap-baseline/
+          if-no-files-found: ignore
+
+      - name: ZAP summary
+        if: ${{ !cancelled() }}
+        run: |
+          bash .github/scripts/zap-summary.sh "$RUNNER_TEMP/zap-baseline/report_json.json" \
+            "ZAP Baseline Scan — ${NAME}" \
+            "Site: \`$TARGET\` · unauthenticated spider"
+        env:
+          NAME: ${{ matrix.name }}
+          TARGET: ${{ matrix.url }}

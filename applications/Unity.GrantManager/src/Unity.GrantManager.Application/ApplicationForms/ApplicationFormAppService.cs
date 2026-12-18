@@ -135,31 +135,85 @@ public class ApplicationFormAppService
     }
 
     /// <summary>
-    /// A CHEFS form may be linked to only one visible Unity form; a second link silently
-    /// loses every webhook lookup to the older form.
+    /// A CHEFS form may be linked to only one Unity form, deleted or not: the CHEFS webhook
+    /// routes every submission to the oldest form with that CHEFS Form ID, so a second link
+    /// silently loses them all to it. A deleted form must be restored instead.
     /// </summary>
     private async Task EnsureChefsFormNotRegisteredAsync(string? chefsFormGuid, Guid? excludeFormId)
     {
-        if (string.IsNullOrWhiteSpace(chefsFormGuid))
+        var existingForm = await FindRegisteredFormAsync(chefsFormGuid, excludeFormId);
+        if (existingForm == null)
         {
             return;
         }
 
-        var normalizedGuid = chefsFormGuid.ToLower();
-        var existingForm = (await Repository.GetQueryableAsync())
+        var errorCode = existingForm.IsHiddenFromList
+            ? GrantManagerDomainErrorCodes.ChefsFormBelongsToDeletedForm
+            : GrantManagerDomainErrorCodes.ChefsFormAlreadyRegistered;
+
+        throw new BusinessException(errorCode)
+            .WithData("ChefsFormId", chefsFormGuid!)
+            .WithData("ApplicationFormName", existingForm.ApplicationFormName ?? string.Empty);
+    }
+
+    /// <summary>
+    /// Finds the form a CHEFS Form ID is linked to, preferring a visible form; among deleted
+    /// forms, the oldest one, which is the one the CHEFS webhook routes submissions to.
+    /// </summary>
+    private async Task<ApplicationForm?> FindRegisteredFormAsync(string? chefsFormGuid, Guid? excludeFormId)
+    {
+        if (string.IsNullOrWhiteSpace(chefsFormGuid))
+        {
+            return null;
+        }
+
+        var normalizedGuid = chefsFormGuid.Trim().ToLower();
+        var query = (await Repository.GetQueryableAsync())
             .Where(s => s.ChefsApplicationFormGuid != null
                 && s.ChefsApplicationFormGuid.ToLower() == normalizedGuid
-                && !s.IsHiddenFromList
                 && (excludeFormId == null || s.Id != excludeFormId))
-            .OrderBy(s => s.CreationTime)
-            .FirstOrDefault();
+            .OrderBy(s => s.IsHiddenFromList)
+            .ThenBy(s => s.CreationTime);
 
-        if (existingForm != null)
+        return await AsyncExecuter.FirstOrDefaultAsync(query);
+    }
+
+    [Authorize(GrantManagerPermissions.ApplicationForms.Default)]
+    public virtual async Task<ChefsFormRegistrationDto> GetChefsFormRegistrationAsync(string chefsFormId)
+    {
+        var existingForm = await FindRegisteredFormAsync(chefsFormId, excludeFormId: null);
+
+        return new ChefsFormRegistrationDto
         {
-            throw new BusinessException(GrantManagerDomainErrorCodes.ChefsFormAlreadyRegistered)
-                .WithData("ChefsFormId", chefsFormGuid)
-                .WithData("ApplicationFormName", existingForm.ApplicationFormName ?? string.Empty);
+            ApplicationFormId = existingForm?.Id,
+            ApplicationFormName = existingForm?.ApplicationFormName,
+            IsDeleted = existingForm?.IsHiddenFromList ?? false
+        };
+    }
+
+    /// <summary>
+    /// Returns a deleted form to the Forms list, unchanged. Offered when someone tries to
+    /// create a form for a CHEFS Form ID that a deleted form already uses.
+    /// </summary>
+    [Authorize(GrantManagerPermissions.ApplicationForms.Default)]
+    public virtual async Task<ApplicationFormDto> RestoreAsync(Guid id)
+    {
+        var form = await Repository.GetAsync(id);
+        if (form.IsHiddenFromList)
+        {
+            var visibleForm = await FindRegisteredFormAsync(form.ChefsApplicationFormGuid, excludeFormId: id);
+            if (visibleForm is { IsHiddenFromList: false })
+            {
+                throw new BusinessException(GrantManagerDomainErrorCodes.ChefsFormAlreadyRegistered)
+                    .WithData("ChefsFormId", form.ChefsApplicationFormGuid!)
+                    .WithData("ApplicationFormName", visibleForm.ApplicationFormName ?? string.Empty);
+            }
+
+            form.RestoreToList();
+            await Repository.UpdateAsync(form, autoSave: true);
         }
+
+        return await GetAsync(id);
     }
 
     [Authorize(GrantManagerPermissions.ApplicationForms.Default)]

@@ -20,6 +20,11 @@ public class ApplicationForm : FullAuditedAggregateRoot<Guid>, IMultiTenant
         IsHiddenFromList = true;
     }
 
+    public void RestoreToList()
+    {
+        IsHiddenFromList = false;
+    }
+
     public void EnsureCanBeAssignedAsParent(Guid? existingParentFormId)
     {
         if (IsHiddenFromList && existingParentFormId != Id)

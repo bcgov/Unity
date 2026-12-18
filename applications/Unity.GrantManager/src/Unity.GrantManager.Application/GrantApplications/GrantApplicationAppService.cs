@@ -670,9 +670,6 @@ public class GrantApplicationAppService(
         application.ProjectFundingTotal = input.ProjectFundingTotal;
         application.Community = input.Community;
         application.CommunityPopulation = input.CommunityPopulation;
-        application.Acquisition = input.Acquisition;
-        application.Forestry = input.Forestry;
-        application.ForestryFocus = input.ForestryFocus;
         application.EconomicRegion = input.EconomicRegion;
         application.ElectoralDistrict = input.ElectoralDistrict;
         application.RegionalDistrict = input.RegionalDistrict;
