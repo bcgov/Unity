@@ -135,8 +135,10 @@
 
 .scoresheet-title {
     font-weight: bold;
+    overflow-wrap: anywhere;
 }
 
 .scoresheet-name {
     font-size: 0.7rem;
+    overflow-wrap: anywhere;
 }

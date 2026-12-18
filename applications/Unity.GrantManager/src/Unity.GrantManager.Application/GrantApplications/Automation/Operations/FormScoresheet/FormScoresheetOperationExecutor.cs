@@ -171,6 +171,13 @@ public sealed class FormScoresheetOperationExecutor(
             throw new BusinessException(AIErrorCodes.ScoresheetGenerationUnusable);
         }
 
+        // The model is not bound to the scoresheet title limit, so clamp rather than fail generation.
+        dto.Title = dto.Title.Trim();
+        if (dto.Title.Length > ScoresheetConsts.MaxTitleLength)
+        {
+            dto.Title = dto.Title[..ScoresheetConsts.MaxTitleLength].TrimEnd();
+        }
+
         return dto;
     }
 
@@ -239,7 +246,7 @@ public sealed class FormScoresheetOperationExecutor(
         }
 
         scoresheet.SetName(scoresheetName);
-        scoresheet.Title = dto.Title;
+        scoresheet.SetTitle(dto.Title);
         scoresheet.Version = version;
         scoresheet.SetReportingFields(
             GetRequiredStringProperty(parsed, "ReportKeys", "scoresheet", allowEmpty: true),
