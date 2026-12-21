@@ -104,7 +104,7 @@ def main():
             detail = f"could not read ({type(error).__name__})"
         rows.add((alert["risk"], alert["pluginId"], alert.get("method", ""), location(alert["url"]), detail))
 
-    lines = ["### 📍 Alert locations (masked)", "| Risk | Alert | Method | Path | Detail |", "|---|---|---|---|---|"]
+    lines = ["### 🛡️ Alert locations", "| Risk | Alert | Method | Path | Detail |", "|---|---|---|---|---|"]
     lines += ["| " + " | ".join(row) + " |" for row in sorted(rows)] or ["| - | none | - | - | - |"]
     with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as summary:
         summary.write("\n".join(lines) + "\n\n")
