@@ -5,7 +5,7 @@ Usage: zap-locate.py <zap api url> <site url>
 
 Reads a running ZAP and appends a table to the GitHub job summary, which is
 public. Matched text, query values, response bodies and IDs are never written:
-only masked paths, field names, library names/versions and lengths.
+only masked paths, library names/versions and lengths.
 """
 import json
 import os
@@ -14,7 +14,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-PII, LIBRARY, REDIRECT = "10062", "10003", "10044"
+LIBRARY, REDIRECT = "10003", "10044"
 
 
 def api(base, path, **params):
@@ -42,46 +42,10 @@ def header(headers, name):
     return found.group(1) if found else ""
 
 
-def field_before(text):
-    """Name of the JSON property or HTML attribute that holds the match."""
-    for pattern in (r'\\?"([A-Za-z_][\w-]{0,40})\\?"\s*:\s*\[?\s*(?:\\?"[^"\\]*)?$',
-                    r'([A-Za-z_][\w-]{0,40})\s*=\s*["\'][^"\'<>]*$'):
-        found = re.search(pattern, text)
-        if found:
-            return mask(found.group(1))
-    return "unknown"
-
-
-def shape(body, start, end):
-    """What the matched digits are part of, without showing them."""
-    left = re.search(r"[0-9A-Za-z.\-]*$", body[max(0, start - 60):start]).group()
-    right = re.match(r"[0-9A-Za-z.\-]*", body[end:end + 60]).group()
-    token = left + body[start:end] + right
-    if re.fullmatch(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", token):
-        return "part of a GUID"
-    if re.fullmatch(r"-?\d+\.\d+", token):
-        return "part of a decimal number"
-    if not left and not right:
-        return "standalone number"
-    if re.fullmatch(r"\d+", token):
-        return "part of a longer number"
-    return "part of a longer text value"
-
-
 def details(alert, message):
-    evidence = alert.get("evidence", "")
     other = alert.get("other", "")
     headers = message.get("responseHeader", "")
     body = message.get("responseBody", "")
-    if alert["pluginId"] == PII:
-        card = re.search(r"Card Type detected:\s*([A-Za-z ]{1,30})", other)
-        kind = header(headers, "content-type").split(";")[0]
-        start = body.find(evidence) if evidence else -1
-        where = "match not found in the body"
-        if start >= 0:
-            where = (f"field `{field_before(body[max(0, start - 400):start])}`, "
-                     f"{shape(body, start, start + len(evidence))}")
-        return f"{where}, {len(evidence)} characters, type {mask(kind)}, looks like {card.group(1).strip() if card else 'a card'}"
     if alert["pluginId"] == LIBRARY:
         found = re.search(r"library\s+([\w.@/-]{1,40}),?\s+version\s+([\w.-]{1,30})", other)
         return f"{found.group(1)} {found.group(2)}" if found else "library name not given"
@@ -95,7 +59,7 @@ def main():
     base, site = sys.argv[1:3]
     rows = set()
     for alert in api(base, "alert/view/alerts", baseurl=site)["alerts"]:
-        if alert["pluginId"] not in (PII, LIBRARY, REDIRECT):
+        if alert["pluginId"] not in (LIBRARY, REDIRECT):
             continue
         try:
             message = api(base, "core/view/message", id=alert["messageId"])["message"]
