@@ -2,6 +2,8 @@
   "culture": "en",
   "texts": {
     "Flex:Errors:DuplicateSectionName": "A section named \"{duplicateName}\" already exists in this scoresheet.",
+    "Flex:Errors:ScoresheetTitleTooLong": "Scoresheet title cannot exceed {maxLength} characters.",
+    "Flex:Errors:ScoresheetNameTooLong": "Scoresheet name cannot exceed {maxLength} characters.",
     "MyAccount": "My account",
     "SamplePageMessage": "A sample page for the Flex module",
     "Scoresheet:Configuration:ScoresheetModal.Title": "Title",
