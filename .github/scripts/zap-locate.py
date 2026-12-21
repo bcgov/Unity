@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Temporary, branch only: show where selected ZAP alerts were raised.
+"""Show where selected ZAP alerts were raised.
 
 Usage: zap-locate.py <zap api url> <site url>
 

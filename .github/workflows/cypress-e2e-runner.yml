@@ -62,6 +62,11 @@ on:
         required: false
         type: boolean
         default: false
+      zap_locations:
+        description: "Add masked ZAP alert locations to the summary (needs zap)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -330,10 +335,13 @@ jobs:
             "$ZAP_DIR/zap-proxy.json" \
             "ZAP Passive Scan via Cypress — ${ENV_NAME}" \
             "Site: \`$SITE\` · Build: \`$BUILD_LABEL\` · URLs seen: \`$URLS\` · authenticated (Cypress login)"
-          # Temporary, branch only: masked locations of the PII, library and redirect alerts.
-          python3 "$GITHUB_WORKSPACE/.github/scripts/zap-locate.py" "$ZAP" "$SITE" || echo "zap-locate failed"
+          # Masked locations of the PII, library and redirect alerts.
+          if [ "$ZAP_LOCATIONS" = "true" ]; then
+            python3 "$GITHUB_WORKSPACE/.github/scripts/zap-locate.py" "$ZAP" "$SITE" || echo "zap-locate failed"
+          fi
           docker stop zap >/dev/null || true
         env:
+          ZAP_LOCATIONS: ${{ inputs.zap_locations }}
           BASE_URL: ${{ inputs.base_url }}
           ZAP_DIR: ${{ steps.zap.outputs.dir }}
 
