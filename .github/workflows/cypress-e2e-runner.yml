@@ -330,6 +330,8 @@ jobs:
             "$ZAP_DIR/zap-proxy.json" \
             "ZAP Passive Scan via Cypress — ${ENV_NAME}" \
             "Site: \`$SITE\` · Build: \`$BUILD_LABEL\` · URLs seen: \`$URLS\` · authenticated (Cypress login)"
+          # Temporary, branch only: masked locations of the PII, library and redirect alerts.
+          python3 "$GITHUB_WORKSPACE/.github/scripts/zap-locate.py" "$ZAP" "$SITE" || echo "zap-locate failed"
           docker stop zap >/dev/null || true
         env:
           BASE_URL: ${{ inputs.base_url }}
