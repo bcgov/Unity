@@ -17,6 +17,7 @@ using Unity.GrantManager.Web.Pages.BulkActions;
 using Unity.GrantManager.Web.Pages.Sites.ViewModels;
 using Unity.GrantManager.Web.Views.Shared.Components.ApplicantInfo;
 using Unity.GrantManager.Web.Views.Shared.Components.SummaryWidget;
+using Unity.Modules.Shared.Utils;
 using Unity.Payments.Suppliers;
 using Volo.Abp.Mapperly;
 
@@ -172,7 +173,7 @@ public partial class GetSummaryDtoToSummaryWidgetViewModelMapper : MapperBase<Ge
     public override partial void Map(GetSummaryDto source, SummaryWidgetViewModel destination);
 
     private static string ResolveSubmissionDate(GetSummaryDto src)
-        => src.SubmissionDate == null ? string.Empty : src.SubmissionDate.Value.ToShortDateString();
+        => DateTimeExtensions.FormatPacificTime(src.SubmissionDate);
 
     private static int ResolveTotalScore(GetSummaryDto src)
         => int.TryParse(src.TotalScore, out var result) ? result : 0;

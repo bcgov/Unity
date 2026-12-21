@@ -6,12 +6,15 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Unity.Flex.Scoresheets;
+using Volo.Abp;
+using Volo.Abp.AspNetCore.ExceptionHandling;
 using Volo.Abp.AspNetCore.Mvc;
 
 namespace Unity.Flex.Controllers
 {
     [Route("/api/app/scoresheet")]
-    public class ScoresheetController(IScoresheetAppService scoresheetAppService) : AbpController
+    public class ScoresheetController(IScoresheetAppService scoresheetAppService,
+        IExceptionToErrorInfoConverter errorInfoConverter) : AbpController
     {
         protected ILogger logger => LazyServiceProvider.LazyGetService<ILogger>(provider => LoggerFactory?.CreateLogger(GetType().FullName!) ?? NullLogger.Instance);
         
@@ -66,7 +69,11 @@ namespace Unity.Flex.Controllers
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error importing scoresheet file: {FileName}", file.FileName);
-                return BadRequest("ERROR:<br>" + file.FileName + " : " + ex.Message);
+                // Coded business errors (e.g. title too long) have no Message of their own; resolve the localized text.
+                var message = ex is BusinessException
+                    ? errorInfoConverter.Convert(ex).Message
+                    : ex.Message;
+                return BadRequest("ERROR:<br>" + file.FileName + " : " + message);
             }
 
             return Ok("Scoresheet Is Successfully Imported!");
