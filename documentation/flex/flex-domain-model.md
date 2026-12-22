@@ -46,7 +46,8 @@ Child entities (`WorksheetSection`, `CustomField`, `CustomFieldValue`, `Scoreshe
 - `Worksheet.AddSection` throws `UserFriendlyException("Section names must be unique")` on a duplicate section name within the worksheet.
 - `WorksheetSection.AddField` / `CustomField.SetKey` throw on a duplicate field **`Name`** — checked across the **whole worksheet**, not just the owning section.
 - `CustomField.Name` is auto-derived: `custom_<worksheetname>_<key>` (`CustomField.ConfigureName`). This is the stable machine name used for JSON lookups, and the naming convention that `WorksheetsManager.CreateWorksheetDataByFields` parses back apart (splitting on `_`) when bulk-creating instances from a flat field list.
-- `Order` (uint, 1-based) is assigned automatically on add, append-only. No reorder validation at the domain layer — resequencing is an app-service concern (`ResequenceSectionsAsync`, `ResequenceCustomFieldsAsync`).
+- `Order` (uint, 1-based) is assigned automatically on add, after the highest existing value. Moving an item (`Worksheet.ResequenceSection`, `WorksheetSection.ResequenceField` and the internal placement methods) renumbers the list it lands in. Creation time and then id break any ties, both in the aggregate and in `WorksheetQueryableExtensions.IncludeDetails`.
+- `Worksheet.EnsureEditable` throws a `BusinessException` when the worksheet is published or archived. The app services call it before structural changes: deleting, reordering, pasting and restoring sections and fields, and editing sections.
 
 ## Worksheet instance tree
 
