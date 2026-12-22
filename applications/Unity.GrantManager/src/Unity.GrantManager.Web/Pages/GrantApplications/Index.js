@@ -633,7 +633,6 @@ $(function () {
             getTotalPaidAmountColumn(columnIndex++),
             getElectoralDistrictColumn(columnIndex++),
             getApplicantElectoralDistrictColumn(columnIndex++),
-            getCityColumn(columnIndex++),
             getCommunityPopulationColumn(columnIndex++),
             getLikelihoodOfFundingColumn(columnIndex++),
             getSubStatusColumn(columnIndex++),
@@ -1064,20 +1063,6 @@ $(function () {
             className: 'data-table-header',
             render: function (data) {
                 return data ?? '';
-            },
-            index: columnIndex
-        }
-    }
-
-    function getCityColumn(columnIndex) {
-        return {
-            title: 'City',
-            name: 'city',
-            data: 'city',
-            className: 'data-table-header',
-            render: function (data) {
-                return data ?? '';
-
             },
             index: columnIndex
         }

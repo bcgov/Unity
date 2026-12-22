@@ -214,7 +214,6 @@ namespace Unity.GrantManager.Intakes
                     Acquisition = intakeMap.Acquisition,
                     Forestry = intakeMap.Forestry,
                     ForestryFocus = intakeMap.ForestryFocus,
-                    City =intakeMap.PhysicalCity, // To be determined from the applicant
                     EconomicRegion = intakeMap.EconomicRegion,
                     CommunityPopulation = MappingUtil.ConvertToIntFromString(intakeMap.CommunityPopulation),
                     RequestedAmount = MappingUtil.ConvertToDecimalFromStringDefaultZero(intakeMap.RequestedAmount),

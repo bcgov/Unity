@@ -39,7 +39,6 @@ describe("Unity Login and check data from CHEFS", () => {
       "Applicant Electoral District",
     ],
     scrollPosition4500: [
-      "City",
       "Community Population",
       "Likelihood of Funding",
       "Total Score",
@@ -91,7 +90,6 @@ describe("Unity Login and check data from CHEFS", () => {
       "Applicant Electoral District",
       "Assessment Result",
       "Business Number",
-      "City",
       "Community Population",
       "Contact 2 Business Phone",
       "Contact 2 Cell Phone",

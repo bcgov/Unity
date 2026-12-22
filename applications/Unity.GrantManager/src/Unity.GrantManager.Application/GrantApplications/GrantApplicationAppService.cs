@@ -139,7 +139,6 @@ public class GrantApplicationAppService(
                 RequestedAmount = rec.RequestedAmount,
                 TotalProjectBudget = rec.TotalProjectBudget,
                 EconomicRegion = rec.EconomicRegion ?? string.Empty,
-                City = rec.City ?? string.Empty,
                 ProposalDate = rec.ProposalDate,
                 SubmissionDate = rec.SubmissionDate,
                 FinalDecisionDate = rec.FinalDecisionDate,

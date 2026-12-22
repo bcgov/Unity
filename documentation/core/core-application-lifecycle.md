@@ -26,7 +26,7 @@ public virtual ApplicationForm ApplicationForm
 | Money | `RequestedAmount`, `RecommendedAmount`, `ApprovedAmount`, `TotalProjectBudget`, `PercentageTotalProjectBudget`, `ProjectFundingTotal` |
 | Dates | `SubmissionDate`, `ProposalDate`, `AssessmentStartDate`, `FinalDecisionDate`, `DueDate`, `NotificationDate`, `ProjectStartDate`, `ProjectEndDate`, `AssessmentResultDate`, `ContractExecutionDate` |
 | Decision | `AssessmentResultStatus`, `DueDiligenceStatus`, `LikelihoodOfFunding`, `DeclineRational`, `RiskRanking`, `TotalScore`, `EligibleForRenewal` |
-| Place | `City`, `Community`, `CommunityPopulation`, `EconomicRegion`, `RegionalDistrict`, `Place`, `ElectoralDistrict`, `ApplicantElectoralDistrict` |
+| Place | `Community`, `CommunityPopulation`, `EconomicRegion`, `RegionalDistrict`, `Place`, `ElectoralDistrict`, `ApplicantElectoralDistrict` |
 | Signing authority | Five `SigningAuthority*` fields, `ContractNumber` |
 | Sector | `Acquisition`, `Forestry`, `ForestryFocus`. Retired: no longer shown in the UI or offered in the CHEFS mapping, and superseded by the `projectinfo-v1` worksheet. Intake still fills them from a form's existing mapping, which the mapping page keeps on save, so nothing is lost before the form is mapped to the worksheet. The columns are kept for rollback. `ProjectInfoWorksheetBackfillAppService` copies their values into the worksheet. |
 | Other | `Payload` (`jsonb`), `ProjectSummary`, `Notes`, `AIAnalysis`, `OwnerId`/`Owner`, `DefaultSiteId` |

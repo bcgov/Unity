@@ -66,7 +66,6 @@ public class Application : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public decimal RequestedAmount { get; set; }
     public decimal TotalProjectBudget { get; set; }
     public string? EconomicRegion { get; set; } = null;
-    public string? City { get; set; } = null;
     public DateTime? ProposalDate { get; set; }
     public DateTime SubmissionDate { get; set; }
     public DateTime? AssessmentStartDate { get; set; }

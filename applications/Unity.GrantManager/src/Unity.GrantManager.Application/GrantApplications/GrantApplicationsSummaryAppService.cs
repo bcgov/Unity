@@ -34,7 +34,6 @@ namespace Unity.GrantManager.GrantApplications
                             OrganizationName = applicant.OrgName,
                             OrganizationNumber = applicant.OrgNumber,
                             EconomicRegion = application.EconomicRegion,
-                            City = application.City,
                             RequestedAmount = application.RequestedAmount,
                             ProjectBudget = application.TotalProjectBudget,
                             Sector = applicant.Sector,
