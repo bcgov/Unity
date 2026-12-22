@@ -1,7 +1,7 @@
 name: ZAP Security Scan
 
 # OWASP ZAP baseline scans, run manually:
-#   unity      — Unity Grant Manager in DEV, TEST and UAT
+#   unity      — Unity Grant Manager in DEV, TEST, UAT and prod
 #   unity_apps — CHEFS data, Metabase and AI Reporting in dev, test, UAT and prod
 #   analytics  — Matomo and Uptime Kuma in dev, test and prod
 # Each matrix scans its sites one after another.
@@ -26,15 +26,16 @@ jobs:
     name: ZAP Baseline Scan — unity-${{ matrix.env }}
     strategy:
       fail-fast: false # one environment failing doesn't stop the others
-      max-parallel: 1 # dev, then test, then uat
+      max-parallel: 1 # dev, then test, then uat, then prod
       matrix:
         include:
           # env:     name used in the summary and artifact
-          # gh_env:  GitHub environment holding UGM_BUILD_VERSION (UAT runs main builds)
+          # gh_env:  GitHub environment holding UGM_BUILD_VERSION (UAT and prod run main builds)
           # key:     entry in UNITY_CYPRESS_CONFIG whose webapp.url is scanned
           - { env: dev, gh_env: dev, key: CYPRESS_CONFIG_DEV }
           - { env: test, gh_env: test, key: CYPRESS_CONFIG_TEST }
           - { env: uat, gh_env: main, key: CYPRESS_CONFIG_UAT }
+          - { env: prod, gh_env: main, key: CYPRESS_CONFIG_PROD }
     runs-on:
       group: Larger Runners - OpenShift Static-IP
     timeout-minutes: 30

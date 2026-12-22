@@ -28,6 +28,11 @@ on:
           - static-ip
           - openshift
         default: static-ip
+      zap_locations:
+        description: "Show where ZAP alerts were found (masked)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,4 +49,5 @@ jobs:
       git_ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       runner: ${{ inputs.runner || 'static-ip' }}
       zap: true # ZAP proxy + baseline (passive)
+      zap_locations: ${{ inputs.zap_locations || false }}
     secrets: inherit
