@@ -36,7 +36,6 @@ public static class OnboardingCoreFieldRegistry
         new("Acquisition", "Acquisition", "String", "Acquisition", a => a.Acquisition),
         new("Forestry", "Forestry", "String", "Forestry", a => a.Forestry),
         new("ForestryFocus", "Forestry Focus", "String", "ForestryFocus", a => a.ForestryFocus),
-        new("PhysicalCity", "Physical City", "String", "City", a => a.City),
         new("EconomicRegion", "Economic Region", "String", "EconomicRegion", a => a.EconomicRegion),
         new("CommunityPopulation", "Community Population", "Number", "CommunityPopulation", a => a.CommunityPopulation),
         new("RequestedAmount", "Requested Amount", "Currency", "RequestedAmount", a => a.RequestedAmount),

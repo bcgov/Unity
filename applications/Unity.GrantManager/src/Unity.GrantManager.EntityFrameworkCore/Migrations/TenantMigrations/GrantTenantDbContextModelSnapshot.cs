@@ -1444,9 +1444,6 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Property<DateTime?>("AssessmentStartDate")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<string>("City")
-                        .HasColumnType("text");
-
                     b.Property<string>("Community")
                         .HasColumnType("text");
 
@@ -1830,13 +1827,13 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
                     b.Property<string>("ContactEmail")
                         .HasColumnType("text");
 
+                    b.Property<string>("ContactMobilePhone")
+                        .HasColumnType("text");
+
                     b.Property<string>("ContactName")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("ContactFullName");
-
-                    b.Property<string>("ContactMobilePhone")
-                        .HasColumnType("text");
 
                     b.Property<string>("ContactTitle")
                         .HasColumnType("text");

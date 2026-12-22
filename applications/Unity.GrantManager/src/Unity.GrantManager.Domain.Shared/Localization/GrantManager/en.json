@@ -521,7 +521,6 @@
     "Summary:Application.BusinessNumber": "Business Number",
     "Summary:Application.ApproxNumberOfEmployees": "Approx. Number of Employees",
     "Summary:Application.NonRegOrgName": "Non-Registered Organization Name",
-    "Summary:Application.City": "City",
     "Summary:Application.Community": "Community",
     "Summary:Application.RequestedAmount": "Requested Amount",
     "Summary:Application.ProjectBudget": "Total Project Budget",

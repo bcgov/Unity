@@ -16,7 +16,6 @@ public class ApplicationListRecord
     public decimal RequestedAmount { get; init; }
     public decimal TotalProjectBudget { get; init; }
     public string? EconomicRegion { get; init; }
-    public string? City { get; init; }
     public DateTime? ProposalDate { get; init; }
     public DateTime SubmissionDate { get; init; }
     public DateTime? FinalDecisionDate { get; init; }
