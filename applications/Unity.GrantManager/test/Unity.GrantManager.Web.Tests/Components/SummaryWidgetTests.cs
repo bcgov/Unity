@@ -34,7 +34,6 @@ namespace Unity.GrantManager.Components
                 AssessmentStartDate = DateTime.UtcNow.ToString(),
                 Batch = string.Empty,
                 Category = "Banking",
-                City = "Victoria",
                 Community = string.Empty,
                 EconomicRegion = "Canada",
                 FinalDecisionDate = DateTime.UtcNow.ToString(),

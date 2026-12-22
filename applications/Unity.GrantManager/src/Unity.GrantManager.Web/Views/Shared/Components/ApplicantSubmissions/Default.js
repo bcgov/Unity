@@ -484,19 +484,6 @@ function getApplicantElectoralDistrictColumn(columnIndex) {
     };
 }
 
-function getCityColumn(columnIndex) {
-    return {
-        title: 'City',
-        name: 'city',
-        data: 'city',
-        className: 'data-table-header',
-        render: function (data) {
-            return data ?? '';
-        },
-        index: columnIndex
-    };
-}
-
 function getCommunityPopulationColumn(columnIndex) {
     return {
         title: 'Community Population',
@@ -1056,7 +1043,6 @@ function getColumns(formatter, l) {
         getTotalPaidAmountColumn(columnIndex++, formatter),
         getElectoralDistrictColumn(columnIndex++),
         getApplicantElectoralDistrictColumn(columnIndex++),
-        getCityColumn(columnIndex++),
         getCommunityPopulationColumn(columnIndex++),
         getLikelihoodOfFundingColumn(columnIndex++),
         getSubStatusColumn(columnIndex++),

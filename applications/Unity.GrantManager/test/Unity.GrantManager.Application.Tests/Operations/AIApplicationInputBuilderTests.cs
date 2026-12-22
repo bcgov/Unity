@@ -161,7 +161,6 @@ public class AIApplicationInputBuilderTests
             RequestedAmount = 15000m,
             TotalProjectBudget = 40000m,
             EconomicRegion = "Vancouver Island",
-            City = "Victoria",
             SubmissionDate = new DateTime(2026, 6, 12),
             ProjectSummary = "Project summary",
             ProjectStartDate = new DateTime(2026, 7, 1),
