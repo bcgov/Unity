@@ -132,7 +132,6 @@ namespace Unity.AI.Runtime.Prompts
                 requested_amount = application.RequestedAmount,
                 total_project_budget = application.TotalProjectBudget,
                 project_summary = application.ProjectSummary ?? "Not provided",
-                city = application.City ?? notSpecified,
                 economic_region = application.EconomicRegion ?? notSpecified,
                 community = application.Community ?? notSpecified,
                 project_start_date = application.ProjectStartDate,

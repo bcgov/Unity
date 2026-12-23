@@ -97,7 +97,7 @@ namespace Unity.Flex.Scoresheets
         public virtual async Task UpdateAsync(Guid scoresheetId, EditScoresheetDto dto)
         {
             var scoresheet = await scoresheetRepository.GetAsync(scoresheetId);
-            scoresheet.Title = dto.Title;
+            scoresheet.SetTitle(dto.Title);
             await scoresheetRepository.UpdateAsync(scoresheet);
         }
 

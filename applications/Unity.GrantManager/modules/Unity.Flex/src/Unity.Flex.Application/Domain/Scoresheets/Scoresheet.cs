@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Unity.Flex.Domain.ScoresheetInstances;
 using Unity.Flex.Reporting;
+using Unity.Flex.Scoresheets;
 using Volo.Abp;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
@@ -11,7 +12,7 @@ namespace Unity.Flex.Domain.Scoresheets
 {
     public class Scoresheet : FullAuditedAggregateRoot<Guid>, IMultiTenant, IReportableEntity<Scoresheet>
     {
-        public virtual string Title { get; set; } = string.Empty;
+        public virtual string Title { get; private set; } = string.Empty;
         public virtual string Name { get; private set; } = string.Empty;
         public virtual uint Version { get; set; } = 1;
         public virtual uint Order { get; set; } = 0;
@@ -38,8 +39,21 @@ namespace Unity.Flex.Domain.Scoresheets
         : base(id)
         {
             Id = id;
+            SetTitle(title);
+            SetName(name);
+        }
+
+        public Scoresheet SetTitle(string title)
+        {
+            title ??= string.Empty;
+            if (title.Length > ScoresheetConsts.MaxTitleLength)
+            {
+                throw new BusinessException(FlexErrorCodes.ScoresheetTitleTooLong)
+                    .WithData("maxLength", ScoresheetConsts.MaxTitleLength);
+            }
+
             Title = title;
-            Name = name;
+            return this;
         }
 
         public Scoresheet AddSection(ScoresheetSection section)
@@ -96,6 +110,13 @@ namespace Unity.Flex.Domain.Scoresheets
 
         public Scoresheet SetName(string name)
         {
+            name ??= string.Empty;
+            if (name.Length > ScoresheetConsts.MaxNameLength)
+            {
+                throw new BusinessException(FlexErrorCodes.ScoresheetNameTooLong)
+                    .WithData("maxLength", ScoresheetConsts.MaxNameLength);
+            }
+
             this.Name = name;
             return this;
         }

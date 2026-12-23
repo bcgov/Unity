@@ -1,15 +1,13 @@
 name: Cypress E2E — Test
 
 # Runs against the test environment after a successful test deployment,
-# or manually via workflow_dispatch.
+# or via workflow_dispatch (including weekday runs from cypress-schedule.yml).
 #
 # Manual runs can pick runner=openshift to run the suite as an in-cluster Job
 # instead of on the static-IP runner group. See cypress-e2e-runner.yml for how
 # each runner works and where credentials come from.
 
 on:
-  schedule:
-    - cron: "10 9 * * *" # nightly Cypress + ZAP, 09:10 UTC
   workflow_run:
     workflows: ["Test - Build & Push docker images"]
     types: [completed]
@@ -23,13 +21,18 @@ on:
           - static-ip
           - openshift
         default: static-ip
+      zap_locations:
+        description: "Show where ZAP alerts were found (masked)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   cypress:
-    # Deploy-triggered runs only when the build succeeded; nightly and manual runs always.
+    # Deploy-triggered runs only when the build succeeded; dispatched runs always.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     uses: ./.github/workflows/cypress-e2e-runner.yml
     with:
@@ -38,4 +41,5 @@ jobs:
       git_ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       runner: ${{ inputs.runner || 'static-ip' }}
       zap: true # ZAP proxy + baseline (passive)
+      zap_locations: ${{ inputs.zap_locations || false }}
     secrets: inherit

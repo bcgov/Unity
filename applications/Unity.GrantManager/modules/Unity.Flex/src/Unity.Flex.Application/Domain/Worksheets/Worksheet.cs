@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Unity.Flex.Domain.WorksheetLinks;
@@ -43,12 +44,66 @@ namespace Unity.Flex.Domain.Worksheets
             Title = title;
         }
 
+        public Worksheet EnsureEditable()
+        {
+            if (Published)
+            {
+                throw new BusinessException(FlexErrorCodes.WorksheetPublished);
+            }
+
+            if (IsArchived)
+            {
+                throw new BusinessException(FlexErrorCodes.WorksheetArchived);
+            }
+
+            return this;
+        }
+
+        // CreationTime and Id break ties between equal Order values; WorksheetQueryableExtensions sorts the same way.
+        public List<WorksheetSection> GetOrderedSections()
+        {
+            return [.. Sections.OrderBy(s => s.Order).ThenBy(s => s.CreationTime).ThenBy(s => s.Id)];
+        }
+
+        public Worksheet ResequenceSection(int oldIndex, int newIndex)
+        {
+            PlaceSection(GetOrderedSections()[oldIndex], newIndex);
+            return this;
+        }
+
+        /// <summary>
+        /// Puts a new or existing section at the given position and renumbers all the sections.
+        /// </summary>
+        internal Worksheet PlaceSection(WorksheetSection section, int index)
+        {
+            var ordered = GetOrderedSections();
+            var isNew = !ordered.Remove(section);
+            ordered.Insert(Math.Clamp(index, 0, ordered.Count), section);
+
+            for (var i = 0; i < ordered.Count; i++)
+            {
+                ordered[i].SetOrder((uint)i + 1);
+            }
+
+            if (isNew)
+            {
+                Sections.Add(section);
+            }
+
+            return this;
+        }
+
+        private uint GetNextSectionOrder()
+        {
+            return Sections.Count == 0 ? 1 : Sections.Max(s => s.Order) + 1;
+        }
+
         public Worksheet AddSection(WorksheetSection section)
         {
             if (Sections.Any(s => s.Name == section.Name))
                 throw new UserFriendlyException("Section names must be unique");
 
-            section = section.SetOrder((uint)Sections.Count + 1);
+            section = section.SetOrder(GetNextSectionOrder());
 
             Sections.Add(section);
             return this;
@@ -56,7 +111,7 @@ namespace Unity.Flex.Domain.Worksheets
 
         internal Worksheet CloneSection(WorksheetSection clonedSection)
         {
-            clonedSection = clonedSection.SetOrder((uint)Sections.Count + 1);
+            clonedSection = clonedSection.SetOrder(GetNextSectionOrder());
 
             Sections.Add(clonedSection);
             return this;

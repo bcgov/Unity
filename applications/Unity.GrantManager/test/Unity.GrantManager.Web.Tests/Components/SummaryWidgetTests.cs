@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Web.Views.Shared.Components.Summary;
 using Unity.GrantManager.Web.Views.Shared.Components.SummaryWidget;
-using Unity.Modules.Shared.Utils;
 using Volo.Abp.DependencyInjection;
 using Xunit;
 
@@ -35,7 +34,6 @@ namespace Unity.GrantManager.Components
                 AssessmentStartDate = DateTime.UtcNow.ToString(),
                 Batch = string.Empty,
                 Category = "Banking",
-                City = "Victoria",
                 Community = string.Empty,
                 EconomicRegion = "Canada",
                 FinalDecisionDate = DateTime.UtcNow.ToString(),
@@ -47,14 +45,12 @@ namespace Unity.GrantManager.Components
                 RequestedAmount = 1000,
                 Sector = "Information Technology",
                 Status = "Approved",
-                SubmissionDate = DateTime.UtcNow,
+                SubmissionDate = new DateTime(2026, 1, 15, 20, 30, 0, DateTimeKind.Utc),
                 TotalScore = "100"
             };
 
             // Arrange
             var appService = Substitute.For<IGrantApplicationsSummaryAppService>();
-            var context = Substitute.For<IHttpContextAccessor>();
-            var browserUtils = new BrowserUtils(context);
             appService.GetSummaryAsync(Arg.Any<Guid>()).Returns(summaryDto);
 
             var viewContext = new ViewContext
@@ -66,7 +62,7 @@ namespace Unity.GrantManager.Components
                 ViewContext = viewContext
             };
 
-            var viewComponent = new SummaryWidgetViewComponent(appService, browserUtils)
+            var viewComponent = new SummaryWidgetViewComponent(appService)
             {
                 ViewComponentContext = viewComponentContext,
                 LazyServiceProvider = lazyServiceProvider
@@ -85,12 +81,14 @@ namespace Unity.GrantManager.Components
             var expectedLikelihoodOfFunding = "LOW";
             var expectedTotalScore = 100;
             var expectedAssessmentResult = "FAIL";
+            var expectedSubmissionDate = "2026-01-15 12:30 PM (PCT)";
             
             resultModel!.Sector.ShouldBe(expectedSector);
             resultModel!.Status.ShouldBe(expectedStatus);
             resultModel!.LikelihoodOfFunding.ShouldBe(expectedLikelihoodOfFunding);
             resultModel.TotalScore.ShouldBe(expectedTotalScore);
             resultModel!.AssessmentResult.ShouldBe(expectedAssessmentResult);
+            resultModel!.SubmissionDate.ShouldBe(expectedSubmissionDate);
         }
     }
 }

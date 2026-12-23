@@ -48,9 +48,9 @@ Every method takes `ownerId` alongside `commentId` — the owner is part of the 
 
 ### @-mention notifications
 
-Mentioning a colleague emails them. That path goes through the Notifications module's `EmailNotificationService.SendCommentNotification`, which is one of only two paths in the product that **bypass the queued email pipeline** and call CHES directly — the other being exception alerts.
+Mentioning a colleague emails them. A mention is a name inserted with the `@` picker in the `CommentsWidget` (`@Full Name`). The widget's JS (`findTaggedMentions`) only collects names written in that form, so a colleague's name typed as plain text sends no email. It posts the collected addresses to the Notifications module's `EmailNotificationService.SendCommentNotification`, which delegates to `CommentNotificationService`. The server emails exactly the addresses it receives, skipping any recipient who has turned off comment-tagging emails in their user settings. It does not scan the comment text for names itself.
 
-It renders an embedded `CommentNotification` template by string replacement rather than through the `EmailTemplate` mechanism, and includes a deep link back to the comment. See [`notifications/notifications-overview.md`](../notifications/notifications-overview.md#the-one-path-that-skips-all-of-it).
+It renders an embedded `CommentNotification` template by string replacement rather than through the `EmailTemplate` mechanism, and includes a deep link back to the comment. Delivery is not special: it creates one `EmailLog` per recipient and queues it, so the messages go through the normal pipeline and appear in the Notification List. See [`notifications/notifications-email-pipeline.md`](../notifications/notifications-email-pipeline.md#two-service-layers).
 
 ### Where comments surface
 

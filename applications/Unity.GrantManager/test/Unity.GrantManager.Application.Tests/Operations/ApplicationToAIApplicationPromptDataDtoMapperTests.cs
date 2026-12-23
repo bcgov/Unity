@@ -23,7 +23,6 @@ public class ApplicationToAIApplicationPromptDataDtoMapperTests
             RequestedAmount = 15000m,
             TotalProjectBudget = 40000m,
             EconomicRegion = "Vancouver Island",
-            City = "Victoria",
             SubmissionDate = new DateTime(2026, 6, 12),
             ProjectSummary = "Project summary",
             ProjectStartDate = new DateTime(2026, 7, 1),
@@ -41,7 +40,6 @@ public class ApplicationToAIApplicationPromptDataDtoMapperTests
         dto.RequestedAmount.ShouldBe(15000m);
         dto.TotalProjectBudget.ShouldBe(40000m);
         dto.EconomicRegion.ShouldBe("Vancouver Island");
-        dto.City.ShouldBe("Victoria");
         dto.SubmissionDate.ShouldBe(new DateTime(2026, 6, 12));
         dto.ProjectSummary.ShouldBe("Project summary");
         dto.ProjectStartDate.ShouldBe(new DateTime(2026, 7, 1));

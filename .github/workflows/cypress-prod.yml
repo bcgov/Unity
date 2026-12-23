@@ -1,6 +1,7 @@
 name: Cypress E2E — Prod
 
-# Manual-only — triggered after UAT sign-off, not automatically after deployment.
+# Manual-only — triggered after UAT sign-off or by manually running
+# cypress-schedule.yml, not automatically after deployment.
 #
 # Manual runs can pick runner=openshift to run the suite as an in-cluster Job
 # instead of on the static-IP runner group. See cypress-e2e-runner.yml for how

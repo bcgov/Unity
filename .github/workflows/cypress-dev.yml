@@ -1,6 +1,7 @@
 name: Cypress E2E — Dev
 
-# Auto-triggers after a successful dev deployment.
+# Auto-triggers after a successful dev deployment. Weekday runs are dispatched
+# by cypress-schedule.yml.
 # Can also be run manually — supply base_url to target a feature branch deployment
 # instead of the default dev environment URL, and pick runner=openshift to run
 # the suite as an in-cluster Job instead of on the static-IP runner group.
@@ -9,8 +10,6 @@ name: Cypress E2E — Dev
 # come from.
 
 on:
-  schedule:
-    - cron: "0 9 * * *" # nightly Cypress + ZAP, 09:00 UTC
   workflow_run:
     workflows: ["Dev - Build & Push docker images"]
     types: [completed]
@@ -28,13 +27,18 @@ on:
           - static-ip
           - openshift
         default: static-ip
+      zap_locations:
+        description: "Show where ZAP alerts were found (masked)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   cypress:
-    # Deploy-triggered runs only when the build succeeded; nightly and manual runs always.
+    # Deploy-triggered runs only when the build succeeded; dispatched runs always.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     uses: ./.github/workflows/cypress-e2e-runner.yml
     with:
@@ -44,4 +48,5 @@ jobs:
       git_ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       runner: ${{ inputs.runner || 'static-ip' }}
       zap: true # ZAP proxy + baseline (passive)
+      zap_locations: ${{ inputs.zap_locations || false }}
     secrets: inherit

@@ -10,7 +10,6 @@ public class GetSummaryDto
     public string? OrganizationName { get; set; }
     public string? OrganizationNumber { get; set; }
     public string? EconomicRegion { get; set; }
-    public string? City { get; set; }
     public string? Community { get; set; }
     public decimal? RequestedAmount { get; set; }
     public decimal? ProjectBudget { get; set; }

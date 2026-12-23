@@ -273,7 +273,6 @@ public class ApplicationListRecordAlignmentTests : GrantManagerApplicationTestBa
             rec.RequestedAmount.ShouldBe(app.RequestedAmount, $"RequestedAmount mismatch for Id={app.Id}");
             rec.TotalProjectBudget.ShouldBe(app.TotalProjectBudget, $"TotalProjectBudget mismatch for Id={app.Id}");
             rec.EconomicRegion.ShouldBe(app.EconomicRegion, $"EconomicRegion mismatch for Id={app.Id}");
-            rec.City.ShouldBe(app.City, $"City mismatch for Id={app.Id}");
             rec.SubmissionDate.ShouldBe(app.SubmissionDate, $"SubmissionDate mismatch for Id={app.Id}");
             rec.OwnerId.ShouldBe(app.OwnerId, $"OwnerId mismatch for Id={app.Id}");
             rec.ApplicantId.ShouldBe(app.ApplicantId, $"ApplicantId mismatch for Id={app.Id}");

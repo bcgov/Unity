@@ -19,6 +19,7 @@ namespace Unity.Flex.Worksheets
     [Authorize]
     public partial class WorksheetAppService(IWorksheetRepository worksheetRepository,
         WorksheetsManager worksheetsManager,
+        WorksheetEditManager worksheetEditManager,
         IWorksheetLinkRepository worksheetLinkRepository,
         IWorksheetInstanceRepository worksheetInstanceRepository) : FlexAppService, IWorksheetAppService
     {
@@ -175,25 +176,26 @@ namespace Unity.Flex.Worksheets
         {
             if (oldIndex == newIndex) return;
             var worksheet = await worksheetRepository.GetAsync(id);
+            worksheet.EnsureEditable();
+            worksheet.ResequenceSection((int)oldIndex, (int)newIndex);
+        }
 
-            var sections = worksheet.Sections.OrderBy(s => s.Order).ToList();
-            var movedSection = sections[(int)oldIndex];
-            movedSection.SetOrder(newIndex + 1);
+        [Authorize(FlexPermissions.Worksheets.Default)]
+        public virtual async Task<PasteWorksheetItemResultDto> PasteAsync(Guid id, PasteWorksheetItemDto dto)
+        {
+            return await worksheetEditManager.PasteAsync(id, dto);
+        }
 
-            if (oldIndex < newIndex)
-            {
-                foreach (var field in sections[(int)oldIndex..((int)newIndex + 1)].Where(s => s.Id != movedSection.Id))
-                {
-                    field.SetOrder(movedSection.Order - 1);
-                }
-            }
-            else if (oldIndex > newIndex)
-            {
-                foreach (var field in sections[(int)newIndex..(int)oldIndex].Where(s => s.Id != movedSection.Id))
-                {
-                    field.SetOrder(movedSection.Order + 1);
-                }
-            }
+        [Authorize(FlexPermissions.Worksheets.Default)]
+        public virtual async Task<WorksheetSnapshotDto> GetSnapshotAsync(Guid id)
+        {
+            return await worksheetEditManager.GetSnapshotAsync(id);
+        }
+
+        [Authorize(FlexPermissions.Worksheets.Default)]
+        public virtual async Task RestoreAsync(Guid id, RestoreWorksheetDto dto)
+        {
+            await worksheetEditManager.RestoreAsync(id, dto.Snapshot, dto.ExpectedHash);
         }
 
         public async Task<bool> ExistsAsync(Guid worksheetId)

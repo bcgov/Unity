@@ -18,7 +18,6 @@ public class AIApplicationPromptDataDto
 
     public string? EconomicRegion { get; set; }
 
-    public string? City { get; set; }
 
     public DateTime SubmissionDate { get; set; }
 
