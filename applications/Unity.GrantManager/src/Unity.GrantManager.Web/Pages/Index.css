@@ -14,18 +14,10 @@
     padding-bottom: 10.6rem;
 }
 
-.div-data-table {
-    margin-top: 6rem;
-}
-
 .div-login-logout {
     position: absolute;
     right: 25px;
     top: 37px;
-}
-
-.scrol-to-steps {
-    margin-top: 1rem;
 }
 
 .div-contact {
@@ -125,37 +117,8 @@
     padding-bottom: 12rem;
 }
 
-.ml-1 {
-    margin-left: 1rem;
-}
-
 .mb-7 {
     margin-bottom: 7rem;
-}
-
-.templates-scrollable-content {
-    overflow-y: scroll;
-    background-color: var(--bc--surface-color-brand-gray-20);
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 2rem
-}
-
-.filter-container {
-    align-self: flex-end;
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 1rem;
-}
-
-    .filter-container button {
-        margin-left: 10px;
-    }
-
-.dataTables_wrapper .dataTables_filter {
-    float: left;
 }
 
 .labels-container .description .link {
@@ -185,12 +148,4 @@
 
 .div-left {
     margin-right: 3rem;
-}
-
-.mt-6 {
-    margin-top: 6rem;
-}
-
-.mb-9 {
-    margin-bottom: 9rem;
 }
