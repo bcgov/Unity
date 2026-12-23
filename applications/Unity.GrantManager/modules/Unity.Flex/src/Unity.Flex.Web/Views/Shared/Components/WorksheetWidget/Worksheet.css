@@ -33,6 +33,51 @@
     cursor: grab;
 }
 
+.worksheet-item-selected,
+.worksheet-item-selected:focus {
+    outline: 2px solid var(--bc-colors-blue-primary, #2E5DD7);
+    outline-offset: -2px;
+}
+
+.worksheet-item-cut {
+    opacity: 0.45;
+}
+
+/* The menu items use the shared dt-context-menu styles from the UX2 theme */
+#worksheet-context-menu {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    min-width: 200px;
+    max-width: calc(100vw - 1rem);
+    padding: 0.5rem;
+    margin: 0;
+    list-style: none;
+    background-color: var(--bs-body-bg, #fff);
+    border: var(--bs-border-width, 1px) solid var(--bs-border-color, #dee2e6);
+    border-radius: var(--bs-border-radius, 0.5rem);
+    box-shadow: var(--bs-box-shadow, 0 0.5rem 1rem rgba(0, 0, 0, 0.15));
+}
+
+#worksheet-context-menu .dt-context-menu-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background-color: transparent;
+    text-align: left;
+}
+
+#worksheet-context-menu .dt-context-menu-link[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.worksheet-context-menu-shortcut {
+    margin-left: auto;
+    padding-left: 2rem;
+    opacity: 0.65;
+}
+
 .worksheet-btn {
     text-transform: uppercase;
 }

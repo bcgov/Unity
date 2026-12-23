@@ -14,7 +14,7 @@ $(function () {
         let addWorksheetButton = $(".worksheet-add-btn");
 
         if (addWorksheetButton) {
-            addWorksheetButton.on("click", function (_) {
+            addWorksheetButton.off("click.worksheetList").on("click.worksheetList", function (_) {
                 openAddWorksheetModal(null);
             });
         }
@@ -22,7 +22,7 @@ $(function () {
         let cloneWorksheetButtons = $(".clone-worksheet-btn");
 
         if (cloneWorksheetButtons) {
-            cloneWorksheetButtons.on("click", function (event) {
+            cloneWorksheetButtons.off("click.worksheetList").on("click.worksheetList", function (event) {
                 openCloneWorksheetModal(event.currentTarget.dataset.worksheetId)
             });
         }
@@ -30,7 +30,7 @@ $(function () {
         let worksheetSections = $(".accordion-button");
 
         if (worksheetSections) {
-            worksheetSections.on("click", function (_) {
+            worksheetSections.off("click.worksheetList").on("click.worksheetList", function (_) {
                 updatePreview();
             });
         }
@@ -103,12 +103,12 @@ function makeCustomFieldsSortable() {
     customFieldSortables = [];
     document.querySelectorAll('.custom-fields-wrapper').forEach(function (div) {
         const wrapper = div.closest('.sections-wrapper-outer');
-        const isArchived = wrapper?.dataset.isArchived === 'true';
+        const isEditable = wrapper?.dataset.isEditable === 'true';
         const worksheetId = wrapper?.dataset.worksheetId;
         customFieldSortables.push(new Sortable(div, {
             group: `custom-fields-${worksheetId}`,
             animation: 150,
-            disabled: isArchived,
+            disabled: !isEditable,
             onEnd: function (evt) {
                 updateCustomFieldsSequence(evt);
             },
@@ -124,10 +124,10 @@ function makeSectionsSortable() {
     sectionSortables.forEach(s => s.destroy());
     sectionSortables = [];
     document.querySelectorAll('.sections-wrapper-outer').forEach(function (div) {
-        const isArchived = div.dataset.isArchived === 'true';
+        const isEditable = div.dataset.isEditable === 'true';
         sectionSortables.push(new Sortable(div, {
             animation: 150,
-            disabled: isArchived,
+            disabled: !isEditable,
             onEnd: function (evt) {
                 updateSectionSequence(evt);
             },
@@ -140,50 +140,47 @@ function makeSectionsSortable() {
 }
 
 function updateCustomFieldsSequence(evt) {
-    if (evt.from === evt.to) {
-        // Reorder within the same section
-        const sectionId = evt.from.dataset.sectionId;
-        const oldIndex = evt.oldIndex;
-        const newIndex = evt.newIndex;
+    const isSameSection = evt.from === evt.to;
 
-        unity.flex.worksheets.worksheetSection
-            .resequenceCustomFields(sectionId, oldIndex, newIndex, {})
-            .done(function () {
-                updatePreview();
-                abp.notify.success('Custom fields order updated.');
-            });
-    } else {
-        // Move to a different section
-        const fieldId = evt.item.dataset.id;
-        const targetSectionId = evt.to.dataset.sectionId;
-        const newIndex = evt.newIndex;
-
-        unity.flex.worksheets.customField
-            .moveToSection(fieldId, targetSectionId, newIndex, {})
-            .done(function () {
-                updatePreview();
-                abp.notify.success('Field moved to new section.');
-            })
-            .fail(function () {
-                // Revert the DOM move on failure
-                evt.from.insertBefore(evt.item, evt.from.children[evt.oldIndex] || null);
-                abp.notify.error('Failed to move field.');
-            });
+    if (isSameSection && evt.oldIndex === evt.newIndex) {
+        return;
     }
+
+    const fieldId = evt.item.dataset.id;
+    const targetSectionId = evt.to.dataset.sectionId;
+
+    saveMove(evt, 'Worksheet:Editor:Action:MoveField', () => isSameSection
+        ? unity.flex.worksheets.worksheetSection.resequenceCustomFields(targetSectionId, evt.oldIndex, evt.newIndex, {})
+        : unity.flex.worksheets.customField.moveToSection(fieldId, targetSectionId, evt.newIndex, {}),
+        isSameSection ? 'Custom fields order updated.' : 'Field moved to new section.');
 }
 
 function updateSectionSequence(evt) {
-    let worksheetId = evt.target.dataset.worksheetId;
-    let oldIndex = evt.oldIndex;
-    let newIndex = evt.newIndex;
+    if (evt.oldIndex === evt.newIndex) {
+        return;
+    }
 
-    unity.flex.worksheets.worksheet
-        .resequenceSections(worksheetId, oldIndex, newIndex, {})
-        .done(function () {
+    const worksheetId = evt.target.dataset.worksheetId;
+
+    saveMove(evt, 'Worksheet:Editor:Action:MoveSection',
+        () => unity.flex.worksheets.worksheet.resequenceSections(worksheetId, evt.oldIndex, evt.newIndex, {}),
+        'Sections fields order updated.');
+}
+
+function saveMove(evt, labelKey, move, successMessage) {
+    const worksheetId = evt.from.closest('.sections-wrapper-outer').dataset.worksheetId;
+    const itemLabel = evt.item.dataset.label ?? evt.item.querySelector('.section-item')?.dataset.label ?? '';
+    const label = abp.localization.getResource('Flex')(labelKey, itemLabel);
+
+    abp.flex.worksheetEditor.runEdit(worksheetId, label, move)
+        .then(() => {
             updatePreview();
-            abp.notify.success(
-                'Sections fields order updated.'
-            );
+            abp.notify.success(successMessage);
+        })
+        .catch(error => {
+            // ABP has already shown the error. Put the rows back where the server has them.
+            console.warn('Failed to save the new order:', error);
+            PubSub.publish('refresh_worksheet', { worksheetId: worksheetId });
         });
 }
 

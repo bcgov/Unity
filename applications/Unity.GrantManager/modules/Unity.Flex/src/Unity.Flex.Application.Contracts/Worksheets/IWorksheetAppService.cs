@@ -20,6 +20,9 @@ namespace Unity.Flex.Worksheets
         Task DeleteAsync(Guid id);
         Task<WorksheetLinkedFormsDto> GetLinkedFormsAsync(Guid worksheetId);
         Task ResequenceSectionsAsync(Guid id, uint oldIndex, uint newIndex);
+        Task<PasteWorksheetItemResultDto> PasteAsync(Guid id, PasteWorksheetItemDto dto);
+        Task<WorksheetSnapshotDto> GetSnapshotAsync(Guid id);
+        Task RestoreAsync(Guid id, RestoreWorksheetDto dto);
         Task<bool> ExistsAsync(Guid worksheetId);
         Task<ExportWorksheetDto> ExportWorksheet(Guid worksheetId);
         Task ImportWorksheetAsync(WorksheetImportDto worksheetImportDto);

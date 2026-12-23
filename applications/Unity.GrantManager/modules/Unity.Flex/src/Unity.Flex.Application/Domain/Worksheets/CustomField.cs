@@ -62,7 +62,7 @@ namespace Unity.Flex.Domain.Worksheets
             Definition = definition ?? "{}";
         }
 
-        private static string ConfigureName(string name, string worksheetName)
+        internal static string ConfigureName(string name, string worksheetName)
         {
             return "custom_" + SanitizeNameField(worksheetName) + "_" + SanitizeNameField(name);
         }
@@ -114,6 +114,26 @@ namespace Unity.Flex.Domain.Worksheets
         public CustomField SetDefinition(string definition)
         {
             Definition = definition;
+            return this;
+        }
+
+        internal CustomField RestoreState(string key,
+            string worksheetName,
+            string label,
+            CustomFieldType type,
+            bool enabled,
+            string definition,
+            Guid sectionId,
+            uint order)
+        {
+            Key = key;
+            Name = ConfigureName(key, worksheetName);
+            Label = label;
+            Type = type;
+            Enabled = enabled;
+            Definition = definition;
+            SectionId = sectionId;
+            Order = order;
             return this;
         }
 

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.Flex.Domain.Worksheets;
+using Volo.Abp;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
 
@@ -61,6 +62,49 @@ namespace Unity.Flex.EntityFrameworkCore.Repositories
             return await dbSet
                 .IncludeDetails(includeDetails)
                 .FirstOrDefaultAsync(s => s.Sections.Any(s => s.Id == id));
+        }
+
+        public async Task<Worksheet?> GetByFieldAsync(Guid fieldId, bool includeDetails = false)
+        {
+            var dbSet = await GetDbSetAsync();
+
+            return await dbSet
+                .IncludeDetails(includeDetails)
+                .FirstOrDefaultAsync(w => w.Sections.Any(s => s.Fields.Any(f => f.Id == fieldId)));
+        }
+
+        /// <summary>
+        /// Gets sections of the worksheet by id, including the soft-deleted ones.
+        /// </summary>
+        public async Task<List<WorksheetSection>> GetRemovedSectionsAsync(Guid worksheetId, List<Guid> sectionIds)
+        {
+            var dbContext = await GetDbContextAsync();
+
+            using (DataFilter.Disable<ISoftDelete>())
+            {
+                return await dbContext.Set<WorksheetSection>()
+                    .Where(s => s.WorksheetId == worksheetId && sectionIds.Contains(s.Id))
+                    .ToListAsync();
+            }
+        }
+
+        /// <summary>
+        /// Gets fields of the worksheet by id, including the soft-deleted ones and those in soft-deleted sections.
+        /// </summary>
+        public async Task<List<CustomField>> GetRemovedFieldsAsync(Guid worksheetId, List<Guid> fieldIds)
+        {
+            var dbContext = await GetDbContextAsync();
+
+            using (DataFilter.Disable<ISoftDelete>())
+            {
+                var sectionIds = dbContext.Set<WorksheetSection>()
+                    .Where(s => s.WorksheetId == worksheetId)
+                    .Select(s => s.Id);
+
+                return await dbContext.Set<CustomField>()
+                    .Where(f => fieldIds.Contains(f.Id) && sectionIds.Contains(f.SectionId))
+                    .ToListAsync();
+            }
         }
 
         public async Task<List<Worksheet>> GetListOrderedAsync(Guid correlationId, string correlationProvider, bool includeDetails = false)
