@@ -41,6 +41,7 @@ namespace Unity.Flex.Worksheets
         {
             var field = await customFieldRepostitory.GetAsync(id) ?? throw new EntityNotFoundException();
             var worksheet = await worksheetRepository.GetBySectionAsync(field.SectionId, true) ?? throw new EntityNotFoundException();
+            worksheet.EnsureEditable();
             var section = worksheet.Sections.FirstOrDefault(s => s.Id == field.SectionId) ?? throw new EntityNotFoundException();
 
             section.RemoveField(field);
@@ -55,22 +56,9 @@ namespace Unity.Flex.Worksheets
             var worksheet = await worksheetRepository.GetBySectionAsync(field.SectionId, true) ?? throw new EntityNotFoundException();
             if (worksheet.Published) throw new UserFriendlyException("Cannot move fields in a published worksheet.");
 
-            var sourceSection = worksheet.Sections.FirstOrDefault(s => s.Id == field.SectionId) ?? throw new EntityNotFoundException();
             var targetSection = worksheet.Sections.FirstOrDefault(s => s.Id == targetSectionId) ?? throw new EntityNotFoundException();
 
-            // Renumber source section, excluding the moving field
-            var sourceFields = sourceSection.Fields.Where(f => f.Id != fieldId).OrderBy(f => f.Order).ToList();
-            for (int i = 0; i < sourceFields.Count; i++)
-                sourceFields[i].SetOrder((uint)(i + 1));
-
-            // Make room in target section at the insertion point
-            uint insertAt = Math.Min(newIndex + 1, (uint)(targetSection.Fields.Count + 1));
-            foreach (var f in targetSection.Fields.Where(f => f.Order >= insertAt))
-                f.SetOrder(f.Order + 1);
-
-            // Update FK directly — EF Core change tracker issues a single UPDATE, avoids orphan-deletion
-            field.SetOrder(insertAt);
-            field.SectionId = targetSectionId;
+            targetSection.MoveFieldHere(field, (int)Math.Min(newIndex, int.MaxValue));
         }
     }
 }

@@ -14,6 +14,7 @@
 
 @{
     var worksheet = @Model.Worksheet;
+    var isEditable = !worksheet.Published && !worksheet.IsArchived;
 
     <div class="row">
         <div class="button-container">
@@ -37,8 +38,14 @@
                 <button data-worksheet-id="@worksheet.Id" class="btn btn-light clone-worksheet-btn worksheet-btn" type="button">
                     <i class="fa-regular fa-copy"></i> <span>@L["Worksheet:Configuration:CloneWorksheetButtonText"].Value</span>
                 </button>
-                @if (!worksheet.Published)
+                @if (isEditable)
                 {
+                    <button data-worksheet-id="@worksheet.Id" class="btn btn-light undo-worksheet-btn worksheet-btn" type="button" disabled>
+                        <i class="fa-solid fa-rotate-left"></i> <span>@L["Worksheet:Editor:Undo"].Value</span>
+                    </button>
+                    <button data-worksheet-id="@worksheet.Id" class="btn btn-light redo-worksheet-btn worksheet-btn" type="button" disabled>
+                        <i class="fa-solid fa-rotate-right"></i> <span>@L["Worksheet:Editor:Redo"].Value</span>
+                    </button>
                     <button data-worksheet-id="@worksheet.Id" class="btn btn-light publish-worksheet-btn worksheet-btn" type="button">
                         <i class="fa-solid fa-upload"></i> <span>@L["Worksheet:Configuration:PublishWorksheetButtonText"].Value</span>
                     </button>
@@ -59,12 +66,12 @@
         </div>
     </div>
 
-    <div id="sections-custom-fields" class="list-group col sections-wrapper-outer" data-worksheet-id="@worksheet.Id" data-is-archived="@worksheet.IsArchived.ToString().ToLower()">
+    <div id="sections-custom-fields" class="list-group col sections-wrapper-outer" data-worksheet-id="@worksheet.Id" data-is-archived="@worksheet.IsArchived.ToString().ToLower()" data-is-editable="@isEditable.ToString().ToLower()">
         @foreach (var sect in worksheet.Sections)
         {
             var cfCollapseId = $"cf-collapse-{sect.Id:N}";
             <div class="sections-wrapper-inner">
-                <div class="list-group-item row section-item" data-type="section" data-id="@sect.Id" data-worksheet-id="@worksheet.Id" data-label="@sect.Name">
+                <div class="list-group-item row section-item" tabindex="0" data-type="section" data-id="@sect.Id" data-worksheet-id="@worksheet.Id" data-label="@sect.Name">
                     <div class="col d-flex align-items-center">
                         <i class="fa-solid fa-grip-lines me-1"></i>
                         <span class="p-2 flex-grow-1"><b>Section:</b> @sect.Name</span>
@@ -77,7 +84,7 @@
                                 title="Collapse/Expand fields">
                             <i class="fa-solid fa-chevron-up section-chevron"></i>
                         </button>
-                        @if (!Model.Worksheet.Published && !worksheet.IsArchived)
+                        @if (isEditable)
                         {
                             <button data-toggle="tooltip" title="Add Field" class="btn float-end add-custom-field-btn worksheet-btn" data-worksheet-id="@worksheet.Id" data-section-id="@sect.Id" data-action="Insert" type="button">
                                 <i class="fa-solid fa-plus"></i>
@@ -86,6 +93,9 @@
                                 <i class="fa-solid fa-pencil"></i>
                             </button>
                         }
+                        <button title="@L["Worksheet:Editor:MoreActions"].Value" aria-label="@L["Worksheet:Editor:MoreActions"].Value" aria-haspopup="menu" class="btn float-end worksheet-item-menu-btn worksheet-btn" type="button">
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -93,14 +103,17 @@
                 <div id="custom-fields-wrapper-@sect.Id" data-section-id="@sect.Id" class="custom-fields-wrapper">
                     @foreach (var customField in sect.Fields)
                     {
-                        <div class="list-group-item row custom-field-row" data-type="custom-field" data-id="@customField.Id" data-section-id="@sect.Id" data-worksheet-id="@worksheet.Id">
+                        <div class="list-group-item row custom-field-row" tabindex="0" data-type="custom-field" data-id="@customField.Id" data-label="@customField.Label" data-section-id="@sect.Id" data-worksheet-id="@worksheet.Id">
                             <div class="col">
                                 <i class="fa-solid fa-grip-lines"></i>
                                 <span class="p-2">@customField.Label</span>
                                 <span class="p-2">
                                     <i class="@Model.IconMap[customField.Type.ToString()]" data-toggle="tooltip" title="@customField.Type"></i>
                                 </span>
-                                @if (!Model.Worksheet.Published && !worksheet.IsArchived)
+                                <button title="@L["Worksheet:Editor:MoreActions"].Value" aria-label="@L["Worksheet:Editor:MoreActions"].Value" aria-haspopup="menu" class="btn float-end worksheet-item-menu-btn worksheet-btn" type="button">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </button>
+                                @if (isEditable)
                                 {
                                     <button data-toggle="tooltip" title="Edit Field" class="btn float-end edit-custom-field-btn worksheet-btn" type="button" data-worksheet-id="@worksheet.Id" data-section-id="@sect.Id" data-field-id="@customField.Id" data-action="Update">
                                         <i class="fa-solid fa-pencil"></i>
@@ -115,13 +128,16 @@
         }
     </div>
 
-    @if (!Model.Worksheet.Published && !worksheet.IsArchived)
+    @if (isEditable)
     {
         <div class="row">
             <div class="col-md-6">
                 <div class="p-3">
                     <button id="add_worksheet_section_btn-@worksheet.Id" data-worksheet-id="@worksheet.Id" data-action="Insert" class="btn btn-light add-worksheet-section-btn worksheet-btn" type="button">
                         <i class="fa-solid fa-plus"></i> <span>@L["Worksheet:Configuration:AddSectionButtonText"].Value</span>
+                    </button>
+                    <button data-worksheet-id="@worksheet.Id" class="btn btn-light paste-worksheet-section-btn worksheet-btn" type="button" disabled>
+                        <i class="fa-regular fa-paste"></i> <span>@L["Worksheet:Editor:PasteSection"].Value</span>
                     </button>
                 </div>
             </div>

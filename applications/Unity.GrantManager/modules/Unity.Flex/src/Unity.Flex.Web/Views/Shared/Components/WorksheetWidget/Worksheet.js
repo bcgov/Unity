@@ -1,4 +1,9 @@
 $(function () {
+    const editor = abp.flex.worksheetEditor;
+    const l = abp.localization.getResource('Flex');
+    let sectionAction = null;
+    let customFieldAction = null;
+
     let sectionModal = new abp.ModalManager({
         viewUrl: 'WorksheetConfiguration/UpsertSectionModal'
     });
@@ -22,7 +27,7 @@ $(function () {
         let addWorksheetSectionButtons = $(".add-worksheet-section-btn");
 
         if (addWorksheetSectionButtons) {
-            addWorksheetSectionButtons.on("click", function (event) {
+            addWorksheetSectionButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 openSectionModal(event.currentTarget.dataset.worksheetId, event.currentTarget.dataset.sectionId, event.currentTarget.dataset.action);
             });
         }
@@ -30,7 +35,7 @@ $(function () {
         let editWorksheetSectionButtons = $(".edit-section-btn");
 
         if (editWorksheetSectionButtons) {
-            editWorksheetSectionButtons.on("click", function (event) {
+            editWorksheetSectionButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 openSectionModal(event.currentTarget.dataset.worksheetId, event.currentTarget.dataset.sectionId, event.currentTarget.dataset.action);
             });
         }
@@ -38,7 +43,7 @@ $(function () {
         let addCustomFieldButtons = $(".add-custom-field-btn");
 
         if (addCustomFieldButtons) {
-            addCustomFieldButtons.on("click", function (event) {
+            addCustomFieldButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 openCustomFieldModal(event.currentTarget.dataset.worksheetId, event.currentTarget.dataset.sectionId, event.currentTarget.dataset.fieldId, event.currentTarget.dataset.action);
             });
         }
@@ -46,7 +51,7 @@ $(function () {
         let editCustomFieldButtons = $(".edit-custom-field-btn");
 
         if (editCustomFieldButtons) {
-            editCustomFieldButtons.on("click", function (event) {
+            editCustomFieldButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 openCustomFieldModal(event.currentTarget.dataset.worksheetId, event.currentTarget.dataset.sectionId, event.currentTarget.dataset.fieldId, event.currentTarget.dataset.action);
             });
         }
@@ -54,7 +59,7 @@ $(function () {
         let editWorksheetButtons = $(".edit-worksheet-btn");
 
         if (editWorksheetButtons) {
-            editWorksheetButtons.on("click", function (event) {
+            editWorksheetButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 let worksheetId = event.currentTarget.dataset.worksheetId;
                 openEditWorksheetModal(worksheetId);
             });
@@ -63,7 +68,7 @@ $(function () {
         let publishWorksheetButtons = $(".publish-worksheet-btn");
 
         if (publishWorksheetButtons) {
-            publishWorksheetButtons.on("click", function (event) {
+            publishWorksheetButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 let worksheetId = event.currentTarget.dataset.worksheetId;
                 openPublishWorksheetModal(worksheetId);
             });
@@ -72,7 +77,7 @@ $(function () {
         let exportWorksheetButtons = $(".export-worksheet-btn");
 
         if (exportWorksheetButtons) {
-            exportWorksheetButtons.on("click", function (event) {
+            exportWorksheetButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 let worksheetId = event.currentTarget.dataset.worksheetId;
                 let worksheetName = event.currentTarget.dataset.worksheetName;
                 let worksheetTitle = event.currentTarget.dataset.worksheetTitle;
@@ -83,7 +88,7 @@ $(function () {
         let archiveWorksheetButtons = $(".archive-worksheet-btn");
 
         if (archiveWorksheetButtons) {
-            archiveWorksheetButtons.on("click", function (event) {
+            archiveWorksheetButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 const btn = event.currentTarget;
                 const worksheetId = btn.dataset.worksheetId;
                 const isArchived = btn.dataset.isArchived === 'true';
@@ -94,7 +99,7 @@ $(function () {
         let deleteWorksheetButtons = $(".delete-worksheet-btn");
 
         if (deleteWorksheetButtons) {
-            deleteWorksheetButtons.on("click", function (event) {
+            deleteWorksheetButtons.off("click.worksheet").on("click.worksheet", function (event) {
                 let btn = event.currentTarget;
                 handleDeleteWorksheet(btn.dataset.worksheetId, btn.dataset.worksheetTitle, btn.dataset.worksheetName);
             });
@@ -104,6 +109,7 @@ $(function () {
     }
 
     function openEditWorksheetModal(worksheetId) {
+        editor.beginEdit(worksheetId);
         editWorksheetModal.open({
             worksheetId: worksheetId,
             actionType: 'Update'
@@ -112,9 +118,11 @@ $(function () {
 
     editWorksheetModal.onResult(function (_, response) {
         if (response.responseText.action === 'Delete') {
+            editor.forget(response.responseText.worksheetId);
             PubSub.publish('refresh_worksheet_list', { worksheetId: response.responseText.worksheetId, action: response.responseText.action });
         }
         else {
+            editor.commitEdit(response.responseText.worksheetId, l('Worksheet:Editor:Action:EditWorksheet'));
             PubSub.publish('refresh_worksheet', { worksheetId: response.responseText.worksheetId, action: response.responseText.action });
         }
         abp.notify.success(
@@ -124,6 +132,8 @@ $(function () {
     });
 
     function openSectionModal(worksheetId, sectionId, action) {
+        sectionAction = action;
+        editor.beginEdit(worksheetId);
         sectionModal.open({
             worksheetId: worksheetId,
             sectionId: sectionId,
@@ -132,10 +142,13 @@ $(function () {
     }
 
     sectionModal.onResult(function (_, response) {
+        editor.commitEdit(response.responseText.worksheetId, getActionLabel('Section', sectionAction, response));
         PubSub.publish('refresh_worksheet', { worksheetId: response.responseText.worksheetId });
     });
 
     function openCustomFieldModal(worksheetId, sectionId, fieldId, action) {
+        customFieldAction = action;
+        editor.beginEdit(worksheetId);
         customFieldModal.open({
             worksheetId: worksheetId,
             sectionId: sectionId,
@@ -145,8 +158,16 @@ $(function () {
     }
 
     customFieldModal.onResult(function (_, response) {
+        editor.commitEdit(response.responseText.worksheetId, getActionLabel('Field', customFieldAction, response));
         PubSub.publish('refresh_worksheet', { worksheetId: response.responseText.worksheetId });
     });
+
+    function getActionLabel(itemType, openedAction, response) {
+        if (response.responseText.action === 'Delete') {
+            return l(`Worksheet:Editor:Action:Delete${itemType}`);
+        }
+        return l(`Worksheet:Editor:Action:${openedAction === 'Insert' ? 'Add' : 'Edit'}${itemType}`);
+    }
 
     function openPublishWorksheetModal(worksheetId) {
         publishWorksheetModal.open({
@@ -155,6 +176,7 @@ $(function () {
     }
 
     publishWorksheetModal.onResult(function (_, response) {
+        editor.forget(response.responseText.worksheetId);
         PubSub.publish('refresh_worksheet', { worksheetId: response.responseText.worksheetId });
     });
 
@@ -265,6 +287,7 @@ function handleArchiveWorksheet(worksheetId, currentlyArchived) {
         if (result.isConfirmed) {
             unity.flex.worksheets.worksheet.archive(worksheetId, !currentlyArchived)
                 .done(function () {
+                    abp.flex.worksheetEditor.forget(worksheetId);
                     PubSub.publish('refresh_worksheet_list');
                     abp.notify.success(
                         currentlyArchived ? 'Worksheet has been unarchived.' : 'Worksheet has been archived.',
@@ -312,6 +335,7 @@ function handleDeleteWorksheet(worksheetId, worksheetTitle, worksheetName) {
 function executeWorksheetDelete(worksheetId) {
     unity.flex.worksheets.worksheet.delete(worksheetId)
         .done(function () {
+            abp.flex.worksheetEditor.forget(worksheetId);
             PubSub.publish('refresh_worksheet_list', { worksheetId: worksheetId, action: 'Delete' });
             abp.notify.success('Worksheet deleted successfully.', 'Delete Worksheet');
         })

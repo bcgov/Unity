@@ -59,6 +59,8 @@ public class WorksheetWidgetScriptBundleContributor : BundleContributor
     public override void ConfigureBundle(BundleConfigurationContext context)
     {
         context.Files
+          .AddIfNotContains("/Views/Shared/Components/WorksheetWidget/WorksheetEditor.js");
+        context.Files
           .AddIfNotContains("/Views/Shared/Components/WorksheetWidget/Worksheet.js");
         context.Files
           .AddIfNotContains("/Pages/WorksheetConfiguration/UpsertCustomFieldModal.js");

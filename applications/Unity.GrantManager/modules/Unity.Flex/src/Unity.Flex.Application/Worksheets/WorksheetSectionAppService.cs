@@ -22,6 +22,7 @@ namespace Unity.Flex.Worksheets
         public virtual async Task<WorksheetSectionDto> EditAsync(Guid id, EditSectionDto dto)
         {
             (Worksheet worksheet, WorksheetSection section) = await GetWorksheetAndSectionAsync(id);
+            worksheet.EnsureEditable();
 
             string? definition = dto.FieldWidth is > 0
                 ? JsonSerializer.Serialize(new { fieldWidth = dto.FieldWidth })
@@ -53,6 +54,7 @@ namespace Unity.Flex.Worksheets
         public virtual async Task DeleteAsync(Guid id)
         {
             (Worksheet worksheet, WorksheetSection section) = await GetWorksheetAndSectionAsync(id);
+            worksheet.EnsureEditable();
             worksheet.RemoveSection(section);
         }
 
@@ -60,26 +62,9 @@ namespace Unity.Flex.Worksheets
         public virtual async Task ResequenceCustomFieldsAsync(Guid id, uint oldIndex, uint newIndex)
         {
             if (oldIndex == newIndex) return;
-            (Worksheet _, WorksheetSection section) = await GetWorksheetAndSectionAsync(id);
-
-            var fields = section.Fields.OrderBy(s => s.Order).ToList();
-            var movedField = fields[(int)oldIndex];
-            movedField.SetOrder(newIndex + 1);
-
-            if (oldIndex < newIndex)
-            {
-                foreach (var field in fields[(int)oldIndex..((int)newIndex + 1)].Where(s => s.Id != movedField.Id))
-                {
-                    field.SetOrder(movedField.Order - 1);
-                }
-            }
-            else if (oldIndex > newIndex)
-            {
-                foreach (var field in fields[(int)newIndex..(int)oldIndex].Where(s => s.Id != movedField.Id))
-                {
-                    field.SetOrder(movedField.Order + 1);
-                }
-            }
+            (Worksheet worksheet, WorksheetSection section) = await GetWorksheetAndSectionAsync(id);
+            worksheet.EnsureEditable();
+            section.ResequenceField((int)oldIndex, (int)newIndex);
         }
 
         private async Task<(Worksheet worksheet, WorksheetSection section)> GetWorksheetAndSectionAsync(Guid sectionId)
