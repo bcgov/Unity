@@ -1,0 +1,33 @@
+name: Cypress E2E — Scheduled Dispatch
+
+# Scheduled workflows run on the default main branch. Dispatch each environment's
+# workflow on its own branch so both the workflow and tests match that branch.
+on:
+  schedule:
+    - cron: "0 9 * * 1-5" # Dev, 02:00 Vancouver time
+    - cron: "10 9 * * 1-5" # Test, 02:10 Vancouver time
+    - cron: "20 9 * * 1-5" # UAT, 02:20 Vancouver time
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Dispatch Dev Cypress
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 9 * * 1-5') }}
+        run: gh workflow run cypress-dev.yml --ref dev
+      - name: Dispatch Test Cypress
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '10 9 * * 1-5') }}
+        run: gh workflow run cypress-test.yml --ref test
+      - name: Dispatch UAT Cypress
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '20 9 * * 1-5') }}
+        run: gh workflow run cypress-uat.yml --ref main
+      - name: Dispatch Production Cypress
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '30 9 * * 1-5')  }}
+        run: gh workflow run cypress-prod.yml --ref main
