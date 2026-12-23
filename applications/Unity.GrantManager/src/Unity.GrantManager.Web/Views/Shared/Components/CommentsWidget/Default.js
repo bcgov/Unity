@@ -100,7 +100,7 @@ $(function () {
         const tempOwnerId = $(this).data('ownerid');
         const tempType = $(this).data('type');
         let editedValue = $(".comment-input-multiple[data-id='" + itemId + "']").val();
-        const mentions = mentionDataList.filter(person => editedValue.includes(`@${person.value}`));
+        const mentions = findTaggedMentions(editedValue, mentionDataList);
 
         if (mentions.length > 0) {
             const mentionedNamesEmail = mentions.map(m => m.email);
@@ -115,7 +115,7 @@ $(function () {
         const tempOwnerId = $(this).data('ownerid');
         const tempType = $(this).data('type');
         const tempComment = $('#addCommentTextArea' + tempOwnerId).val();
-        const mentions = mentionDataList.filter(person => tempComment.includes(`${person.value}`));
+        const mentions = findTaggedMentions(tempComment, mentionDataList);
 
         if (mentions.length > 0) {
             const mentionedNamesEmail = mentions.map(m => m.email);
@@ -162,6 +162,15 @@ $(function () {
     });
 });
 
+
+// Only names tagged with "@" (as inserted by the Tribute picker) count as mentions;
+// a staff member's name typed as plain text must not trigger a notification email.
+function findTaggedMentions(comment, mentionList) {
+    if (!comment) {
+        return [];
+    }
+    return mentionList.filter(person => comment.includes(`@${person.value}`));
+}
 
 function toggleEditMode(itemId) {
     $(".edit-mode[data-id='" + itemId + "']").toggle();
