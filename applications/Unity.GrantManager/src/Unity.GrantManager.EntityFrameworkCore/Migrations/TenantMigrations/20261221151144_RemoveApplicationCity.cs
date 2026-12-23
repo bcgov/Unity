@@ -10,6 +10,15 @@ namespace Unity.GrantManager.Migrations.TenantMigrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Preserve legacy City values before the column is dropped: copy City into Community
+            // wherever Community is empty. Rows that already have a Community keep it.
+            migrationBuilder.Sql(@"
+                UPDATE ""Applications""
+                SET ""Community"" = TRIM(""City"")
+                WHERE COALESCE(TRIM(""City""), '') <> ''
+                  AND COALESCE(TRIM(""Community""), '') = '';
+            ");
+
             migrationBuilder.DropColumn(
                 name: "City",
                 table: "Applications");
