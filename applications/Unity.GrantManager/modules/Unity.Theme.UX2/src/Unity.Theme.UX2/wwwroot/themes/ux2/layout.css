@@ -121,11 +121,6 @@ table.dataTable thead th.dt-type-date {
 }
 
 
-.table-action-icons {
-    margin: 0.7rem;
-    cursor: pointer;
-}
-
 div.dt-container {
     max-height: calc(100vh - 200px) !important;
     overflow-y: auto;

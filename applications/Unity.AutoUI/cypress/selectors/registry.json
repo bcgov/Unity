@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "mode": "report-only",
-  "generatedAt": "2026-12-17T00:19:33.251Z",
+  "generatedAt": "2026-12-23T15:37:23.927Z",
   "summary": {
     "total": 404,
     "matched": 177,
@@ -2415,7 +2415,6 @@
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/BulkEmailNotifications/ComposeAndSendEmailModal.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/BulkEmailNotifications/SendEmailNotificationModal.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/FormConfiguration/Notifications.cshtml",
-        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Template/Template.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/CustomFields/Default.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.js",
@@ -2442,7 +2441,6 @@
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/BulkEmailNotifications/ComposeAndSendEmailModal.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/BulkEmailNotifications/SendEmailNotificationModal.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/FormConfiguration/Notifications.cshtml",
-        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Template/Template.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/CustomFields/Default.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.js",
@@ -4545,7 +4543,6 @@
         "applications/Unity.GrantManager/modules/Unity.Flex/src/Unity.Flex.Web/Views/Shared/Components/Scoresheet/Scoresheet.js",
         "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/Default.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Domain/Zones/ZoneManager.cs",
-        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Template/Index.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.js"
       ]
     },
@@ -5917,7 +5914,6 @@
         "applications/Unity.GrantManager/modules/Unity.Flex/src/Unity.Flex.Web/Views/Shared/Components/Scoresheet/Scoresheet.js",
         "applications/Unity.GrantManager/modules/Unity.Notifications/src/Unity.Notifications.Web/Views/Settings/NotificationsSettingGroup/Default.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Domain/Zones/ZoneManager.cs",
-        "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/Template/Index.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/EmailsWidget/Default.js"
       ]
     },
