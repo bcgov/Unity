@@ -30,22 +30,14 @@
             name: "startDate",
             data: "startDate",
             index: 1,
-            render: (data) => luxon
-                .DateTime
-                .fromISO(data, {
-                    locale: abp.localization.currentCulture.name
-                }).toLocaleString(luxon.DateTime.DATE_SHORT)
+            render: (data, type) => DateUtils.formatDate(data, type)
         },
         {
             title: l('Common:EndDate'),
             name: "endDate",
             data: "endDate",
             index: 2,
-            render: (data) => luxon
-                .DateTime
-                .fromISO(data, {
-                    locale: abp.localization.currentCulture.name
-                }).toLocaleString(luxon.DateTime.DATE_SHORT)
+            render: (data, type) => DateUtils.formatDate(data, type)
         },
         {
             title: l("Budget"),
