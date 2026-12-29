@@ -84,7 +84,7 @@ describe("Unity Login and check data from CHEFS", () => {
 
   // Columns to toggle during the test - organized for scalability
   const COLUMNS_TO_TOGGLE = {
-    // Columns that need single toggle (off by default, turn on)
+    // Columns that need single toggle (hidden by default: Available -> Selected)
     singleToggle: [
       "% of Total Project Budget",
       "Applicant Electoral District",
@@ -138,7 +138,7 @@ describe("Unity Login and check data from CHEFS", () => {
       "Total Score",
       "Unity Application Id",
     ],
-    // Columns that need double toggle (on by default, toggle off then on)
+    // Columns that need double toggle (displayed by default: Selected -> Available -> Selected)
     doubleToggle: [
       "Applicant Id",
       "Applicant Name",
@@ -207,9 +207,9 @@ describe("Unity Login and check data from CHEFS", () => {
       .verifyColumnsButtonVisible();
   });
 
-  // Walk the Columns menu and toggle each column on, verifying the column is visible.
+  // Walk the Columns dialog and toggle each column on, verifying the column is visible.
   it("Verify all columns in the menu are visible when and toggled on.", () => {
-    // Reset to default view and open columns menu
+    // Reset to default view and open the Columns dialog
     page.closeOpenDropdowns().resetToDefaultView().openColumnsMenu();
 
     // Toggle all single-toggle columns (off by default, turn on)
@@ -220,8 +220,8 @@ describe("Unity Login and check data from CHEFS", () => {
       page.clickColumnsItem(column).clickColumnsItem(column);
     });
 
-    // Close the columns menu
-    page.closeColumnsMenu();
+    // Apply the changes
+    page.saveColumnsMenu();
 
     // Verify columns by scrolling through the table horizontally
     page
@@ -251,6 +251,63 @@ describe("Unity Login and check data from CHEFS", () => {
     page
       .scrollTableHorizontally(9000)
       .assertVisibleHeadersInclude(COLUMN_VISIBILITY_DATA.scrollPosition9000);
+  });
+
+  // Columns dialog: Available is alphabetical, preview follows edits, Cancel discards, Save applies order.
+  it("Verify the Columns dialog adds, reorders, cancels and saves columns", () => {
+    page.closeOpenDropdowns().resetToDefaultView().openColumnsMenu();
+
+    // Available (hidden) columns are listed alphabetically
+    page.getAvailableColumns().then((available) => {
+      const sorted = [...available].sort((a, b) =>
+        a.toLowerCase().localeCompare(b.toLowerCase()),
+      );
+      expect(available, "Available list is alphabetical").to.deep.equal(sorted);
+    });
+
+    // Add a column with the > button: it goes to the end of Selected and into the preview
+    page.selectColumnsItem("Business Number").clickColumnsButton("add");
+    page.getSelectedColumns().then((selected) => {
+      expect(selected[selected.length - 1]).to.equal("Business Number");
+    });
+    page.getColumnsPreview().then((preview) => {
+      expect(preview[preview.length - 1]).to.equal("Business Number");
+    });
+
+    // Move it up one place with the up button; the preview follows
+    page.clickColumnsButton("up");
+    page.getSelectedColumns().then((selected) => {
+      expect(selected[selected.length - 2]).to.equal("Business Number");
+    });
+
+    // Cancel discards everything: the table does not show the column
+    page.cancelColumnsMenu();
+    page.getVisibleHeaderTitles().then((titles) => {
+      expect(titles, "Cancel leaves the table unchanged").not.to.include("Business Number");
+    });
+
+    // Add it again, move it to the top, and Save: the table shows it first
+    page.openColumnsMenu().selectColumnsItem("Business Number").clickColumnsButton("add");
+    page.getSelectedColumns().then((selected) => {
+      Cypress._.times(selected.length - 1, () => page.clickColumnsButton("up"));
+    });
+    page.getColumnsPreview().then((preview) => {
+      expect(preview[0]).to.equal("Business Number");
+    });
+    page.saveColumnsMenu();
+    page.getVisibleHeaderTitles().then((titles) => {
+      expect(titles[0], "Saved order is applied to the table").to.equal("Business Number");
+    });
+
+    // Remove it with the < button and Save: the table no longer shows it
+    page.openColumnsMenu().selectColumnsItem("Business Number").clickColumnsButton("remove");
+    page.saveColumnsMenu();
+    page.getVisibleHeaderTitles().then((titles) => {
+      expect(titles).not.to.include("Business Number");
+    });
+
+    // Leave the list in its default state for later specs
+    page.resetToDefaultView();
   });
 
   it("Verify Logout", () => {

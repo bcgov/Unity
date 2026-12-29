@@ -189,6 +189,8 @@ if ($.fn.dataTable !== undefined && $.fn.dataTable.Api) {
  * @param {string} [options.externalFilterButtonId='btn-toggle-filter'] - ID of external filter button element
  * @param {boolean} [options.disableColumnSelect=false] - Disable column visibility toggle
  * @param {string} [options.columnSelectButtonText='Columns'] - Text or HTML for the column visibility button
+ * @param {'dropdown'|'manager'} [options.columnSelectMode='dropdown'] - 'dropdown' keeps the colvisAlpha toggle list; 'manager' opens the colManager dialog (show/hide + drag reorder + preview)
+ * @param {Object} [options.columnManagerText] - Localized text overrides for the colManager dialog (see DEFAULT_TEXT in plugins/columnManager.js)
  * @param {Array<Object>} [options.listColumnDefs] - Additional columnDefs configurations
  * @param {Function} [options.onStateSaveParams] - Hook for additional state save parameters
  * @param {Function} [options.onStateLoadParams] - Hook for additional state load parameters
@@ -228,6 +230,8 @@ function initializeDataTable(options) {
         externalFilterButtonId='btn-toggle-filter',
         disableColumnSelect = false,
         columnSelectButtonText = 'Columns',
+        columnSelectMode = 'dropdown',
+        columnManagerText = {},
         listColumnDefs,
         onStateSaveParams, //External hooks for save/load/loaded
         onStateLoadParams,
@@ -250,7 +254,7 @@ function initializeDataTable(options) {
     let defaultSortOrder = getDefaultSortOrder(tableColumns, defaultSortColumn);
 
     // Prepare action buttons
-    let updatedActionButtons = prepareActionButtons(actionButtons, useNullPlaceholder, disableColumnSelect, columnSelectButtonText);
+    let updatedActionButtons = prepareActionButtons(actionButtons, useNullPlaceholder, disableColumnSelect, columnSelectButtonText, columnSelectMode, columnManagerText);
 
     // Add CSS to prevent initial column squishing
     addDataTableFixCSS();
@@ -662,9 +666,11 @@ function restoreColumnFilterState(columnHeader, displayIdx, settings, data, dtAp
  * @param {boolean} useNullPlaceholder - Whether to use csvNoPlaceholder extension
  * @param {boolean} disableColumnSelect - Whether to disable column visibility toggle
  * @param {string} [columnSelectButtonText='Columns'] - Text or HTML for the column visibility button
+ * @param {string} [columnSelectMode='dropdown'] - 'dropdown' (colvisAlpha) or 'manager' (colManager dialog)
+ * @param {Object} [columnManagerText] - Localized text overrides for the colManager dialog
  * @returns {Array<Object>} Processed button configurations
  */
-function prepareActionButtons(actionButtons, useNullPlaceholder, disableColumnSelect, columnSelectButtonText = 'Columns') {
+function prepareActionButtons(actionButtons, useNullPlaceholder, disableColumnSelect, columnSelectButtonText = 'Columns', columnSelectMode = 'dropdown', columnManagerText = {}) {
     let updatedActionButtons = actionButtons.map((button) => {
         if (useNullPlaceholder && button.extend === 'csv') {
             return { ...button, extend: 'csvNoPlaceholder' };
@@ -674,11 +680,12 @@ function prepareActionButtons(actionButtons, useNullPlaceholder, disableColumnSe
 
     if (!disableColumnSelect) {
         updatedActionButtons.push({
-            extend: 'colvisAlpha',
+            extend: columnSelectMode === 'manager' ? 'colManager' : 'colvisAlpha',
             text: columnSelectButtonText,
             className: 'custom-table-btn flex-none btn btn-secondary',
             columns: ':not(.notexport):not([data-name="select"])',
             columnText: function (dt, idx, title) { return title; },
+            i18n: columnManagerText,
         });
     }
 

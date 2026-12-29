@@ -124,11 +124,6 @@ table.dataTable tbody tr {
     border-radius:inherit;
 }
 
-.dt-button-collection.shift-left {
-    left: unset !important; 
-    right: 0px !important;
-}
-
 .action-bar-date-controls .search-action-bar {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
