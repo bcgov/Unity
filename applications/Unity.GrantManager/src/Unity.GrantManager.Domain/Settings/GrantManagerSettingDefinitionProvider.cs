@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Unity.GrantManager.Localization;
+using Unity.Modules.Shared.Constants;
 using Unity.Payments.Settings;
 using Volo.Abp.Localization;
 using Volo.Abp.Settings;
@@ -71,6 +73,38 @@ public class GrantManagerSettingDefinitionProvider : SettingDefinitionProvider
             SettingsConstants.Retention.ExceptionLogRetentionDays,
             SettingsConstants.DefaultExceptionLogRetentionDays.ToString(),
             includeGlobalProvider: true);
+
+        AddOffHoursAccessSettingDefinitions(context);
+    }
+
+    private static void AddOffHoursAccessSettingDefinitions(ISettingDefinitionContext context)
+    {
+        var settings = new Dictionary<string, string>
+        {
+            { SettingsConstants.OffHoursAccess.RecordingEnabled, bool.TrueString },
+            { SettingsConstants.OffHoursAccess.RegularHoursStart, "06:00" },
+            { SettingsConstants.OffHoursAccess.RegularHoursEnd, "18:00" },
+            { SettingsConstants.OffHoursAccess.WorkingDays, "Monday,Tuesday,Wednesday,Thursday,Friday" },
+            { SettingsConstants.OffHoursAccess.WeeklyReportEnabled, bool.TrueString },
+            { SettingsConstants.OffHoursAccess.ReportDay, nameof(DayOfWeek.Monday) },
+            { SettingsConstants.OffHoursAccess.ReportTime, "08:00" },
+            { SettingsConstants.OffHoursAccess.ReportRecipients, BackgroundJobConstants.BackgroundJobEmail },
+            { SettingsConstants.OffHoursAccess.ReportedUntil, string.Empty },
+            { SettingsConstants.OffHoursAccess.ReportScheduleChangedAt, string.Empty }
+        };
+
+        foreach (var (name, defaultValue) in settings)
+        {
+            // Hidden from clients: every signed-in browser receives client-visible settings
+            context.Add(new SettingDefinition(
+                    name,
+                    defaultValue,
+                    L($"Setting:{name}.DisplayName"),
+                    L($"Setting:{name}.Description"),
+                    isVisibleToClients: false,
+                    isInherited: false)
+                .WithProviders(DefaultValueSettingValueProvider.ProviderName, GlobalSettingValueProvider.ProviderName));
+        }
     }
 
     private static void AddBackgroundJobSettingDefinition(ISettingDefinitionContext currentContext)

@@ -30,6 +30,7 @@
         <abp-script src="/Pages/AISetup/Index.js" />
         <abp-script src="/Pages/EndpointManagement/Endpoints/Index.js" />
         <abp-script src="/Pages/Settings/ExceptionLogs/Index.js" />
+        <abp-script src="/Pages/Settings/UnityAdmin/AccessLogs.js" />
     </abp-script-bundle>
 }
 
@@ -44,5 +45,6 @@
 </div>
 
 @await Html.PartialAsync("_RetentionSettings", Model)
+@await Html.PartialAsync("_OffHoursAccessSettings", Model)
 @await Html.PartialAsync("_AuditLogs", Model)
 

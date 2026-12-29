@@ -73,6 +73,7 @@ public partial class IndexModel
         if (!ModelState.IsValid)
         {
             await LoadAdminPageStateAsync();
+            await LoadOffHoursAccessSettingsAsync(offHoursAccessSettingsManager);
             return Page();
         }
 

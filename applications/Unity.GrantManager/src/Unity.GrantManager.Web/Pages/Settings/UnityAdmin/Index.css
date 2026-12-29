@@ -30,6 +30,7 @@
 #ai-prompts-div,
 #ai-setup-div,
 #endpoints-div,
+#access-logs-div,
 #exception-logs-div {
     width: calc(100% - 221px);
     min-width: 0;
@@ -38,7 +39,8 @@
     flex: none;
 }
 
-#audit-log-settings-div {
+#audit-log-settings-div,
+#off-hours-access-settings-div {
     width: calc(100% - 221px);
     min-width: 0;
     margin-left: 221px;
@@ -129,6 +131,7 @@
 #ai-prompts-div,
 #ai-setup-div,
 #endpoints-div,
+#access-logs-div,
 #exception-logs-div {
     max-height: none;
     overflow: visible;
@@ -290,8 +293,10 @@
     #ai-prompts-div,
     #ai-setup-div,
     #endpoints-div,
+    #access-logs-div,
     #exception-logs-div,
-    #audit-log-settings-div {
+    #audit-log-settings-div,
+    #off-hours-access-settings-div {
         width: 100%;
         max-width: 100%;
         margin-left: 0;
@@ -306,4 +311,11 @@
     .reconciliation-filter-inputs {
         flex-wrap: wrap;
     }
+}
+
+.access-logs-action-bar .access-logs-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 10px;
 }

@@ -27,3 +27,10 @@
         @await Html.PartialAsync("../ExceptionLogs/_ExceptionLogs")
     </div>
 }
+
+@if (Model.ShowAccessLogs)
+{
+    <div id="access-logs-div" class="input-area card mb-3 access-logs hide">
+        @await Html.PartialAsync("_AccessLogs")
+    </div>
+}

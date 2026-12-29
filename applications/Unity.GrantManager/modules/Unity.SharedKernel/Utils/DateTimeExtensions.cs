@@ -6,7 +6,9 @@ namespace Unity.Modules.Shared.Utils;
 public static class DateTimeExtensions
 {
     // BC Pacific timezone: PST/PDT depending on time of year.
-    private const string WindowsPacificId = "America/Vancouver"; // FIX DST
+    // BC stays on UTC-7 all year from 2026. On Windows, .NET maps "America/Vancouver" to the US Pacific zone,
+    // which still changes its clocks, so the BC zone must be requested by its Windows name.
+    private const string WindowsPacificId = "British Columbia Standard Time";
     private const string IanaPacificId = "America/Vancouver";
     private static readonly Lazy<TimeZoneInfo> VancouverTimeZone = new(GetPacificTimeZone, isThreadSafe: true);
 
@@ -14,6 +16,11 @@ public static class DateTimeExtensions
     private const string WindowsMountainId = "Mountain Standard Time";
     private const string IanaMountainId = "America/Edmonton";
     private static readonly Lazy<TimeZoneInfo> MountainTimeZone = new(GetMountainTimeZone, isThreadSafe: true);
+
+    /// <summary>
+    /// The time zone used for BC Pacific time.
+    /// </summary>
+    public static TimeZoneInfo PacificTimeZone => VancouverTimeZone.Value;
 
     /// <summary>
     /// Formats a nullable <see cref="DateTime"/> value as an ISO 8601-compliant UTC timestamp.

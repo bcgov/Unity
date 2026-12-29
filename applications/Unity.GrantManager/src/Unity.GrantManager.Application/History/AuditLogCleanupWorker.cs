@@ -4,10 +4,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Quartz;
 using System.Threading;
+using Unity.GrantManager.AccessLogs;
 using Unity.GrantManager.Applications;
 using Unity.GrantManager.Logs;
 using Unity.GrantManager.Settings;
 using Unity.Modules.Shared.Utils;
+using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
@@ -69,6 +71,7 @@ public class AuditLogCleanupWorker : UnityQuartzBackgroundWorkerBase, ITransient
         {
             var cutoffDate = DateTime.UtcNow.AddDays(-retentionDays);
             await CleanupAuditLogsAsync(cutoffDate, cancellationToken);
+            await CleanupOffHoursAccessLogsAsync(cutoffDate, cancellationToken);
         }
 
         if (exceptionRetentionDays > SettingsConstants.IndefiniteRetentionDays)
@@ -87,6 +90,19 @@ public class AuditLogCleanupWorker : UnityQuartzBackgroundWorkerBase, ITransient
             if (deleted > 0)
             {
                 Logger.LogInformation("Deleted {DeletedAuditLogCount} audit logs older than {CutoffDate:yyyy-MM-dd}", deleted, cutoffDate);
+            }
+        }, cancellationToken);
+    }
+
+    // One host database table holds all tenants, so a single pass also covers tenants that no longer exist
+    private async Task CleanupOffHoursAccessLogsAsync(DateTime cutoffDate, CancellationToken cancellationToken)
+    {
+        await CleanupInScopeAsync(null, null, async serviceProvider =>
+        {
+            using (serviceProvider.GetRequiredService<IDataFilter>().Disable<IMultiTenant>())
+            {
+                await serviceProvider.GetRequiredService<IOffHoursAccessLogRepository>()
+                    .DeleteOlderThanAsync(cutoffDate, cancellationToken);
             }
         }, cancellationToken);
     }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using Unity.AI.Domain;
 using Unity.AI.EntityFrameworkCore;
+using Unity.GrantManager.AccessLogs;
 using Unity.GrantManager.Applicants;
 using Unity.GrantManager.GrantApplications;
 using Unity.GrantManager.Locality;
@@ -52,6 +53,7 @@ public class GrantManagerDbContext :
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
     public DbSet<AIGenerationRequest> AIGenerationRequests { get; set; }
     public DbSet<ExceptionLog> ExceptionLogs { get; set; }
+    public DbSet<OffHoursAccessLog> OffHoursAccessLogs { get; set; }
 
     // Unity.AI entities
     public DbSet<AIPrompt> AIPrompts { get; set; }
@@ -292,6 +294,22 @@ public class GrantManagerDbContext :
             b.HasIndex(x => new { x.NotificationType, x.CreationTime });
             b.HasIndex(x => x.CorrelationId);
             b.HasIndex(x => x.TicketReference);
+        });
+
+        modelBuilder.Entity<OffHoursAccessLog>(b =>
+        {
+            b.ToTable(GrantManagerConsts.DbTablePrefix + "OffHoursAccessLogs", GrantManagerConsts.DbSchema);
+
+            b.ConfigureByConvention();
+
+            b.Property(x => x.TenantName).HasMaxLength(OffHoursAccessLogConsts.MaxTenantNameLength);
+            b.Property(x => x.UserName).IsRequired().HasMaxLength(OffHoursAccessLogConsts.MaxUserNameLength);
+            b.Property(x => x.ClientIpAddress).HasMaxLength(OffHoursAccessLogConsts.MaxClientIpAddressLength);
+            b.Property(x => x.WorkingDays).IsRequired().HasMaxLength(OffHoursAccessLogConsts.MaxWorkingDaysLength);
+
+            // Administrators signed in to the host have no tenant, so null must count as a value here
+            b.HasIndex(x => new { x.UserId, x.TenantId, x.PeriodStart }).IsUnique().AreNullsDistinct(false);
+            b.HasIndex(x => x.PeriodStart);
         });
 
 

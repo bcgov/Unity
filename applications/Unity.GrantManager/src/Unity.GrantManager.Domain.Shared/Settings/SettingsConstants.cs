@@ -19,6 +19,22 @@
             public const string ExceptionLogRetentionDays = "GrantManager.Retention.ExceptionLogRetentionDays";
         }
 
+        public static class OffHoursAccess
+        {
+            public const string RecordingEnabled = "GrantManager.OffHoursAccess.RecordingEnabled";
+            public const string RegularHoursStart = "GrantManager.OffHoursAccess.RegularHoursStart";
+            public const string RegularHoursEnd = "GrantManager.OffHoursAccess.RegularHoursEnd";
+            public const string WorkingDays = "GrantManager.OffHoursAccess.WorkingDays";
+            public const string WeeklyReportEnabled = "GrantManager.OffHoursAccess.WeeklyReportEnabled";
+            public const string ReportDay = "GrantManager.OffHoursAccess.ReportDay";
+            public const string ReportTime = "GrantManager.OffHoursAccess.ReportTime";
+            public const string ReportRecipients = "GrantManager.OffHoursAccess.ReportRecipients";
+
+            // Maintained by the report worker, not by administrators
+            public const string ReportedUntil = "GrantManager.OffHoursAccess.ReportedUntil";
+            public const string ReportScheduleChangedAt = "GrantManager.OffHoursAccess.ReportScheduleChangedAt";
+        }
+
         public static class UserEmailSettings
         {
             public const string EmailBlockCommentTagging = "GrantManager.UserEmailSettings.EmailBlockCommentTagging";

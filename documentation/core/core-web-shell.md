@@ -46,6 +46,7 @@ UseAuthentication
 UseMultiTenancy
 UseUnitOfWork
 UseDynamicClaims
+UseMiddleware<OffHoursAccessMiddleware>
 UseAuthorization
 UseMiddleware<TimezoneMiddleware>
 UseMiniProfiler                      ← only when profiling is allowed
@@ -67,7 +68,7 @@ Four things are worth pulling out:
 
 ## Custom middleware
 
-`Web/Middleware/` holds eleven files, most of them concerned with exceptions.
+`Web/Middleware/` holds twelve files, most of them concerned with exceptions.
 
 | Component | Role |
 |---|---|
@@ -79,6 +80,7 @@ Four things are worth pulling out:
 | `GitHubBlameLookupService` / `IBlameLookupService` | Looks up who last changed the failing line, via GitHub GraphQL |
 | `ErrorCountingLoggerSink` | A Serilog sink feeding error counts |
 | `TimezoneMiddleware` | Establishes the request timezone |
+| `OffHoursAccessMiddleware` | Notes signed-in users who are active outside regular hours — see [core-background-and-ops.md](core-background-and-ops.md#off-hours-access) |
 | `OnboardingRedirectMiddleware` | Redirects users into tenant onboarding |
 | `AbpUserTenantAccessor` | Static helper to resolve the current tenant name — also used by the Payments module when building CAS invoice descriptions |
 
