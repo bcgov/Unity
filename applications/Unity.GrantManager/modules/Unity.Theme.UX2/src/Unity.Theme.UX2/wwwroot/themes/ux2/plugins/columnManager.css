@@ -1,0 +1,173 @@
+/* Column manager dialog (plugins/columnManager.js).
+   The modal shell (header, body, footer, buttons) comes from the global .modal-dialog and
+   .btn rules in layout.css; only the dual list and preview are styled here, using the same
+   theme tokens as form inputs (lists) and DataTables (selection highlight, preview header). */
+
+.unity-col-manager .ucm-dual {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    gap: var(--bc-layout-margin-small) 0.75rem;
+}
+
+.unity-col-manager .ucm-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.unity-col-manager .ucm-pane-heading {
+    margin-bottom: var(--bc-layout-margin-xsmall);
+}
+
+/* Same height as a default .form-control so the two lists line up */
+.unity-col-manager .ucm-pane-toolbar {
+    display: flex;
+    align-items: center;
+    min-height: calc(2.25rem + 4px);
+    margin-bottom: var(--bc-layout-margin-small);
+}
+
+.unity-col-manager .ucm-count {
+    color: var(--bc-colors-grey-text-300);
+}
+
+/* Lists look like the theme's inputs/selects (layout.css: input.form-control, .form-select) */
+.unity-col-manager .ucm-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--bc-layout-margin-xsmall) 0;
+    height: 18rem;
+    overflow-y: auto;
+    background-color: var(--bc-colors-white-primary-500);
+    border: 2px solid var(--bc-colors-blue-primary);
+    border-radius: var(--bc-layout-margin-small);
+}
+
+.unity-col-manager .ucm-list:hover {
+    box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.18);
+}
+
+.unity-col-manager .ucm-list:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.25rem rgba(46, 93, 215, 0.25);
+}
+
+.unity-col-manager .ucm-item {
+    display: flex;
+    align-items: center;
+    gap: var(--bc-layout-margin-small);
+    min-height: 28px;
+    padding: 0.125rem 0.75rem;
+    font-size: var(--bc-font-size-sm);
+    color: var(--bc-colors-grey-text-500);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.unity-col-manager .ucm-item:hover {
+    background-color: var(--bc-colors-grey-hover);
+}
+
+/* Same highlight as a selected DataTables row (unity-styles.css: tr.selected) */
+.unity-col-manager .ucm-item[aria-selected="true"] {
+    background-color: var(--bc-colors-grey-pressed);
+    color: var(--bc-colors-blue-primary-500);
+    font-weight: 700;
+}
+
+.unity-col-manager .ucm-list:focus .ucm-item.ucm-active {
+    outline: 2px solid var(--bc-colors-blue-primary);
+    outline-offset: -2px;
+}
+
+.unity-col-manager .ucm-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Grip bars only on the Selected list, where order matters (as in worksheet/scoresheet) */
+.unity-col-manager .ucm-grip {
+    display: none;
+    color: var(--bc-colors-grey-text-300);
+    cursor: grab;
+}
+
+.unity-col-manager .ucm-selected .ucm-grip {
+    display: inline-block;
+}
+
+/* Arrow buttons: themed .btn-secondary, icon-only */
+.unity-col-manager .ucm-buttons {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--bc-layout-margin-small);
+    padding-top: 3.5rem; /* centre against the lists, not their headings */
+}
+
+.unity-col-manager .ucm-buttons .btn {
+    width: 2.5rem;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.unity-col-manager .ucm-buttons .btn i {
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Same drag ghost as worksheet/scoresheet configuration */
+.unity-col-manager .blue-background {
+    background-color: lightblue;
+}
+
+/* Preview: mirrors the Application List header (layout.css: .dt-container table th / td) */
+.unity-col-manager .ucm-preview-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--bc-colors-grey-dividers);
+    border-radius: var(--bc-layout-margin-xsmall);
+}
+
+.unity-col-manager .ucm-preview {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: var(--bc-font-size-sm);
+}
+
+.unity-col-manager .ucm-preview th {
+    height: 40px;
+    padding: 0 0.75rem;
+    white-space: nowrap;
+    vertical-align: middle;
+    color: var(--bc-colors-grey-text-500);
+    font-weight: 800;
+    background-color: var(--bc--surface-color-brand-gray-30);
+    border-right: 1px solid #D1CFCD;
+}
+
+.unity-col-manager .ucm-preview td {
+    height: 28px;
+    padding: 0 0.75rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--bc-colors-grey-dividers);
+}
+
+.unity-col-manager .ucm-placeholder {
+    display: block;
+    height: 0.5rem;
+    min-width: 4rem;
+    border-radius: 0.2rem;
+    background-color: var(--bc--surface-color-brand-gray-20);
+}
+
+@media (max-width: 575.98px) {
+    .unity-col-manager .ucm-dual {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .unity-col-manager .ucm-list {
+        height: 12rem;
+    }
+}

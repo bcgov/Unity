@@ -424,6 +424,29 @@ $(function () {
                 signingAuthorityCellPhone: 'contact2CellPhone'
             },
             columnSelectButtonText: '<i class="fa-solid fa-list-check" aria-hidden="true"></i> Columns',
+            columnSelectMode: 'manager',
+            columnManagerText: {
+                title: l('ColumnManager:Title'),
+                instructions: l('ColumnManager:Instructions'),
+                keyboardHelp: l('ColumnManager:KeyboardHelp'),
+                availableHeading: l('ColumnManager:Available'),
+                selectedHeading: l('ColumnManager:Selected'),
+                searchPlaceholder: l('ColumnManager:SearchPlaceholder'),
+                displayedCount: l('ColumnManager:DisplayedCount'),
+                noMatches: l('ColumnManager:NoMatches'),
+                noneSelected: l('ColumnManager:NoneSelected'),
+                add: l('ColumnManager:Add'),
+                remove: l('ColumnManager:Remove'),
+                moveUp: l('ColumnManager:MoveUp'),
+                moveDown: l('ColumnManager:MoveDown'),
+                addedAnnouncement: l('ColumnManager:AddedAnnouncement'),
+                removedAnnouncement: l('ColumnManager:RemovedAnnouncement'),
+                movedAnnouncement: l('ColumnManager:MovedAnnouncement'),
+                previewHeading: l('ColumnManager:PreviewHeading'),
+                cancel: l('Common:Command:Cancel'),
+                save: l('Common:Command:Save'),
+                close: abp.localization.getResource('AbpUi')('Close')
+            },
             maxRowsPerPage: 10,
             defaultSortColumn: {
                 name: 'submissionDate',
@@ -1734,23 +1757,6 @@ $(function () {
         }
     });
 
-
-    /* Fix when selecting option 'Other Sector/Sub/Industry Description' in the dropdown column list */
-    $(document).on('click', '.dt-button-collection .buttons-columnVisibilitynull span', function () {
-        if ($(this).text().trim() === 'Other Sector/Sub/Industry Description') {
-            // Add a custom class to the open dropdown
-            $('.dt-button-collection').addClass('shift-left');
-        } else {
-            // Optionally remove the class if another button is clicked
-            $('.dt-button-collection').removeClass('shift-left');
-        }
-    });
-
-    $(document).on('click', function (e) {
-        if (!$(e.target).closest('.dt-button-collection').length) {
-            $('.dt-button-collection').removeClass('shift-left');
-        }
-    });
 
 });
 function payoutDefinition(approvedAmount, totalPaid) {

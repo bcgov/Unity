@@ -81,6 +81,46 @@ filterRow.clearFilters(); // Clear all filters
 
 ---
 
+## Column Buttons
+
+### colvisAlpha (default)
+
+**File:** `colvisAlpha.js`
+
+Dropdown of column visibility toggles in alphabetical order. This is what `initializeDataTable` adds by default (`columnSelectMode: 'dropdown'`).
+
+The file also registers `column().cleanTitle()`, which returns a column's header text without markup. `colvisAlpha` and `colManager` both use it so the two show identical names.
+
+### colManager
+
+**Files:** `columnManager.js`, `columnManager.css`
+
+Opens a "Personalize List Columns" dialog with two lists:
+
+- **Available** holds hidden columns, always in alphabetical order, with a search filter. **Selected** holds displayed columns in table order.
+- Click a column to select it. Ctrl/Cmd+click toggles a column and Shift+click selects a range.
+- To move columns between the lists, use the **›** / **‹** buttons, double-click, or drag. Dragging uses SortableJS with the same setup as worksheet/scoresheet configuration; Selected items show the grip bars.
+- To reorder Selected, use the **˄** / **˅** buttons or drag. Several selected columns move together.
+- Both lists are ARIA listboxes. The arrow keys, Home and End move through the list, Shift+arrow extends the selection, Space toggles, Enter moves to the other list, and Alt+Up/Down reorders Selected. Moves are announced to screen readers.
+- A "Columns Preview" shows the resulting header order and updates as you go.
+- Nothing changes until **Save**. **Cancel**, Esc or the close button discards all changes. Save is disabled when Selected is empty.
+- Saving calls `column().visible()` and `colReorder.order()`. Existing `column-visibility.dt` listeners and stateSave / saved views keep working unchanged.
+- Columns outside the `columns` selector (for example select or actions columns) keep their positions.
+
+Enable it through `initializeDataTable`:
+
+```javascript
+initializeDataTable({
+    // ...
+    columnSelectMode: 'manager',
+    columnManagerText: { title: l('ColumnManager:Title'), /* see DEFAULT_TEXT in columnManager.js */ }
+});
+```
+
+**Requirements:** Bootstrap 5 (`bootstrap.Modal`). SortableJS is optional. Load `/libs/sortablejs/Sortable.js` on the page to enable drag. Without it, the buttons, double-click and keyboard still work.
+
+---
+
 ## Button Extensions
 
 ### csvNoPlaceholder

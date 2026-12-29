@@ -50,9 +50,21 @@ export class ApplicationsListPage extends ApplicationsPage {
     columnTitles: ".dt-scroll-head span.dt-column-title",
   };
 
-  // Columns menu selectors
+  // Columns dialog selectors ("Personalize List Columns", themes/ux2/plugins/columnManager.js)
   private readonly columnsMenu = {
-    dropdownItem: "a.dropdown-item",
+    dialog: ".unity-col-manager.show",
+    dialogRoot: ".unity-col-manager",
+    item: ".unity-col-manager .ucm-item",
+    availableItem: ".unity-col-manager .ucm-available .ucm-item",
+    selectedItem: ".unity-col-manager .ucm-selected .ucm-item",
+    addButton: ".unity-col-manager .ucm-add",
+    removeButton: ".unity-col-manager .ucm-remove",
+    moveUpButton: ".unity-col-manager .ucm-up",
+    moveDownButton: ".unity-col-manager .ucm-down",
+    previewHeader: ".unity-col-manager .ucm-preview thead th",
+    saveButton: ".unity-col-manager .ucm-save",
+    cancelButton: ".unity-col-manager .ucm-cancel",
+    // DataTables dropdown overlay (Save View menu)
     buttonBackground: "div.dt-button-background",
   };
 
@@ -596,6 +608,9 @@ export class ApplicationsListPage extends ApplicationsPage {
       if ($body.find(this.columnsMenu.buttonBackground).length > 0) {
         cy.get(this.columnsMenu.buttonBackground).click({ force: true });
       }
+      if ($body.find(this.columnsMenu.dialog).length > 0) {
+        this.cancelColumnsMenu();
+      }
     });
     return this;
   }
@@ -623,7 +638,7 @@ export class ApplicationsListPage extends ApplicationsPage {
   }
 
   /**
-   * Open the Columns menu
+   * Open the Columns dialog ("Personalize List Columns")
    */
   openColumnsMenu(): this {
     cy.contains(
@@ -635,36 +650,38 @@ export class ApplicationsListPage extends ApplicationsPage {
       .should("be.visible")
       .click();
 
-    // Wait for dropdown to be fully populated
-    cy.get(this.columnsMenu.dropdownItem, {
+    // Wait for the dialog to be shown and both lists to be fully populated
+    cy.get(this.columnsMenu.dialog, { timeout: this.STANDARD_TIMEOUT }).should(
+      "be.visible",
+    );
+    cy.get(this.columnsMenu.item, {
       timeout: this.STANDARD_TIMEOUT,
     }).should("have.length.gt", 50);
     return this;
   }
 
+  /** Exact, case-insensitive match on a column item's label */
+  private columnLabelPattern(label: string): RegExp {
+    const escaped = label.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+    return new RegExp(`^\\s*${escaped}\\s*$`, "i");
+  }
+
   /**
-   * Click a column item in the Columns menu (case-insensitive)
+   * Toggle a column in the Columns dialog: double-click moves it between
+   * Available (hidden) and Selected (displayed).
    */
   clickColumnsItem(label: string): this {
-    cy.contains(this.columnsMenu.dropdownItem, label, {
+    cy.contains(this.columnsMenu.item, this.columnLabelPattern(label), {
       timeout: this.STANDARD_TIMEOUT,
-      matchCase: false,
     })
       .scrollIntoView()
-      .should("exist")
-      .then(($item) => {
-        if (Cypress.dom.isVisible($item)) {
-          cy.wrap($item).click();
-        } else {
-          // Some dropdown items are clipped by overflow containers; native click still triggers menu toggle reliably.
-          ($item[0] as HTMLElement).click();
-        }
-      });
+      .should("be.visible")
+      .dblclick();
     return this;
   }
 
   /**
-   * Toggle multiple columns (click each one)
+   * Toggle multiple columns (each one moves to the other list)
    */
   toggleColumns(columns: string[]): this {
     columns.forEach((column) => {
@@ -674,19 +691,77 @@ export class ApplicationsListPage extends ApplicationsPage {
   }
 
   /**
-   * Close the Columns menu
+   * Select (single click) a column item in the Columns dialog
    */
-  closeColumnsMenu(): this {
-    cy.get(this.columnsMenu.buttonBackground, {
+  selectColumnsItem(label: string): this {
+    cy.contains(this.columnsMenu.item, this.columnLabelPattern(label), {
       timeout: this.STANDARD_TIMEOUT,
     })
-      .should("exist")
-      .click({ force: true });
-
-    cy.get(this.columnsMenu.buttonBackground, {
-      timeout: this.STANDARD_TIMEOUT,
-    }).should("not.exist");
+      .scrollIntoView()
+      .click();
     return this;
+  }
+
+  /** Click the Add (›), Remove (‹), Move up (˄) or Move down (˅) button */
+  clickColumnsButton(button: "add" | "remove" | "up" | "down"): this {
+    const selector = {
+      add: this.columnsMenu.addButton,
+      remove: this.columnsMenu.removeButton,
+      up: this.columnsMenu.moveUpButton,
+      down: this.columnsMenu.moveDownButton,
+    }[button];
+    cy.get(selector).should("be.enabled").click();
+    return this;
+  }
+
+  /** Labels in the Available list, top to bottom */
+  getAvailableColumns(): Cypress.Chainable<string[]> {
+    return cy
+      .get(this.columnsMenu.availableItem)
+      .then(($els) => $els.toArray().map((el) => (el.textContent || "").trim()));
+  }
+
+  /** Labels in the Selected list, top to bottom */
+  getSelectedColumns(): Cypress.Chainable<string[]> {
+    return cy
+      .get(this.columnsMenu.selectedItem)
+      .then(($els) => $els.toArray().map((el) => (el.textContent || "").trim()));
+  }
+
+  /** Header labels shown in the Columns Preview */
+  getColumnsPreview(): Cypress.Chainable<string[]> {
+    return cy
+      .get(this.columnsMenu.previewHeader)
+      .then(($els) => $els.toArray().map((el) => (el.textContent || "").trim()));
+  }
+
+  /**
+   * Save the Columns dialog and wait for it to close
+   */
+  saveColumnsMenu(): this {
+    cy.get(this.columnsMenu.saveButton).should("be.enabled").click();
+    cy.get(this.columnsMenu.dialogRoot, { timeout: this.STANDARD_TIMEOUT }).should(
+      "not.exist",
+    );
+    return this;
+  }
+
+  /**
+   * Cancel the Columns dialog (discarding changes) and wait for it to close
+   */
+  cancelColumnsMenu(): this {
+    cy.get(this.columnsMenu.cancelButton).click();
+    cy.get(this.columnsMenu.dialogRoot, { timeout: this.STANDARD_TIMEOUT }).should(
+      "not.exist",
+    );
+    return this;
+  }
+
+  /**
+   * Close the Columns dialog, applying the changes (alias of saveColumnsMenu)
+   */
+  closeColumnsMenu(): this {
+    return this.saveColumnsMenu();
   }
 
   // ============ Grant Program Methods ============
