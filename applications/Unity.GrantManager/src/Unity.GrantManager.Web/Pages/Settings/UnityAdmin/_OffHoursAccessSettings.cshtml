@@ -18,7 +18,7 @@
             <div class="p-3">
                 @if (Model.OffHoursAccessMessage != null)
                 {
-                    <div class="alert alert-success" role="status">@Model.OffHoursAccessMessage</div>
+                    <output class="alert alert-success d-block">@Model.OffHoursAccessMessage</output>
                 }
                 @if (Model.OffHoursAccessError != null)
                 {
@@ -63,7 +63,7 @@
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-auto">
-                        <label asp-for="OffHoursAccess.ReportDay" class="form-label">@L["OffHoursAccess:ReportDay"]</label>
+                        <label for="OffHoursAccess_ReportDay" class="form-label">@L["OffHoursAccess:ReportDay"]</label>
                         <select id="OffHoursAccess_ReportDay" name="OffHoursAccess.ReportDay" class="form-select">
                             @foreach (var day in days)
                             {
