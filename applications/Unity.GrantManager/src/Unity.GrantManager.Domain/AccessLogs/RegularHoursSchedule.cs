@@ -72,12 +72,12 @@ public class RegularHoursSchedule
     {
         var local = date.ToDateTime(time, DateTimeKind.Unspecified);
 
-        // Clocks skip an hour in spring, so a boundary inside that hour does not exist
-        if (timeZone.IsInvalidTime(local))
-        {
-            local = local.AddHours(1);
-        }
+        var utc = Convert(local);
 
-        return TimeZoneInfo.ConvertTimeToUtc(local, timeZone);
+        // Clocks skip an hour in spring, so a boundary inside that hour does not exist and converts back to another time.
+        // TimeZoneInfo.IsInvalidTime does not detect this reliably on Linux.
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, timeZone) == local ? utc : Convert(local.AddHours(1));
+
+        DateTime Convert(DateTime value) => DateTime.SpecifyKind(value - timeZone.GetUtcOffset(value), DateTimeKind.Utc);
     }
 }
