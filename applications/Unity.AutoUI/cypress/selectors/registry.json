@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
   "mode": "report-only",
-  "generatedAt": "2026-12-23T15:37:23.927Z",
+  "generatedAt": "2026-12-29T17:56:38.644Z",
   "summary": {
-    "total": 404,
+    "total": 416,
     "matched": 177,
     "missing": 41,
-    "unverified": 85,
+    "unverified": 97,
     "exempt": 101,
     "syntax": {
-      "css": 404,
+      "css": 416,
       "xpath": 0
     }
   },
@@ -74,7 +74,7 @@
       "status": "unverified",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:231",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:243",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:81"
       ],
       "applicationMatches": []
@@ -268,7 +268,7 @@
       "missingTokens": [],
       "usedBy": [
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:450",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:62",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:74",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:195",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:280",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:321"
@@ -340,7 +340,7 @@
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:126",
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:96",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:646",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:67",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:79",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:194",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:270",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:308",
@@ -527,7 +527,7 @@
         "applications/Unity.AutoUI/cypress/e2e/basicEmail.cy.ts:97",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:641",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:656",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:68",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:80",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:193",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:262",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:305"
@@ -649,6 +649,150 @@
       "applicationMatches": []
     },
     {
+      "selector": ".unity-col-manager",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:56"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-add",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:60"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-available .ucm-item",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:58"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-cancel",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:66"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-down",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:63"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-item",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:57"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-preview thead th",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:64"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-remove",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:61"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-save",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:65"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-selected .ucm-item",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:59"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager .ucm-up",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:62"
+      ],
+      "applicationMatches": []
+    },
+    {
+      "selector": ".unity-col-manager.show",
+      "kind": "css",
+      "syntaxKind": "css",
+      "ownership": "unclassified",
+      "status": "unverified",
+      "missingTokens": [],
+      "usedBy": [
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:55"
+      ],
+      "applicationMatches": []
+    },
+    {
       "selector": ".unity-user-initials",
       "kind": "css",
       "syntaxKind": "css",
@@ -659,7 +803,7 @@
         "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:76",
         "applications/Unity.AutoUI/cypress/e2e/ApplicantProfile.cy.ts:80",
         "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:35",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:73",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:85",
         "applications/Unity.AutoUI/cypress/pages/LoginPage.ts:15",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:16",
         "applications/Unity.AutoUI/cypress_manyEmails/manyEmails.cy.ts:30",
@@ -2024,7 +2168,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:408",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:420",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:90"
       ],
       "applicationMatches": [
@@ -2932,8 +3076,8 @@
       "missingTokens": [],
       "usedBy": [
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:41",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:445",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:630"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:457",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:645"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/modules/Unity.AI/src/Unity.AI.Web/Pages/Prompts/Index.cshtml",
@@ -3000,7 +3144,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:433"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:445"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/modules/Unity.AI/src/Unity.AI.Web/Pages/Prompts/Index.cshtml",
@@ -3283,7 +3427,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:260",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:272",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:76",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:86"
       ],
@@ -3408,8 +3552,8 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:228",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:233",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:240",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:245",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:83"
       ],
       "applicationMatches": [
@@ -3603,6 +3747,7 @@
         "applications/Unity.GrantManager/modules/Unity.Reporting/src/Unity.Reporting.Web/Views/Shared/Components/ReportingConfigurationViewStatus/Default.cshtml",
         "applications/Unity.GrantManager/modules/Unity.TenantManagement/src/Unity.TenantManagement.Web/Pages/TenantManagement/Onboarding/Index.js",
         "applications/Unity.GrantManager/modules/Unity.Theme.UX2/src/Unity.Theme.UX2/wwwroot/themes/ux2/json-editor.js",
+        "applications/Unity.GrantManager/modules/Unity.Theme.UX2/src/Unity.Theme.UX2/wwwroot/themes/ux2/plugins/columnManager.js",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantInfo/Default.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListMerge.cshtml",
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Views/Shared/Components/ApplicantsActionBar/ListUnmerge.cshtml",
@@ -3891,7 +4036,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:61"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:73"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentApprovals/UpdatePaymentRequestStatus.cshtml",
@@ -3908,7 +4053,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:63"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:75"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/modules/Unity.Payments/src/Unity.Payments.Web/Pages/PaymentApprovals/UpdatePaymentRequestStatus.cshtml",
@@ -4235,7 +4380,7 @@
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:35",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:47",
         "applications/Unity.AutoUI/cypress/e2e/chefsdata.cy.ts:54",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:216",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:228",
         "applications/Unity.AutoUI/cypress/pages/ListPages.ts:46",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:103",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:936"
@@ -4271,7 +4416,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:75",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:87",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:84",
         "applications/Unity.AutoUI/cypress_manyEmails/manyEmails.cy.ts:55"
       ],
@@ -4645,7 +4790,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:74",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:86",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:63",
         "applications/Unity.AutoUI/cypress_manyEmails/manyEmails.cy.ts:40"
       ],
@@ -4716,7 +4861,7 @@
       "status": "matched",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:76"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:88"
       ],
       "applicationMatches": [
         "applications/Unity.GrantManager/src/Unity.GrantManager.Web/Pages/GrantPrograms/Index.cshtml",
@@ -4732,8 +4877,7 @@
       "missingTokens": [],
       "usedBy": [
         "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:147",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:55",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:82"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:94"
       ],
       "applicationMatches": []
     },
@@ -4819,16 +4963,16 @@
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:530",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:632",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsRightTabPage.ts:513",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:193",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:503",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:519",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:521",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:525",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:536",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:595",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:699",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:710",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:721",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:205",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:515",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:531",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:533",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:537",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:548",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:607",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:774",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:785",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:796",
         "applications/Unity.AutoUI/cypress/pages/BasePage.ts:87",
         "applications/Unity.AutoUI/cypress/pages/DashboardPage.ts:106",
         "applications/Unity.AutoUI/cypress/pages/DashboardPage.ts:31",
@@ -4883,7 +5027,7 @@
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:443",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:459",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:647",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:744",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:819",
         "applications/Unity.AutoUI/cypress/pages/NavigationPage.ts:96",
         "applications/Unity.AutoUI/cypress/pages/ReviewAssessmentPage.ts:415",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:273",
@@ -5046,7 +5190,7 @@
         "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:146",
         "applications/Unity.AutoUI/cypress/e2e/ApplicantsList.cy.ts:94",
         "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:42",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:81"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:93"
       ],
       "applicationMatches": []
     },
@@ -5120,7 +5264,7 @@
       "status": "exempt",
       "missingTokens": [],
       "usedBy": [
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:56"
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:68"
       ],
       "applicationMatches": []
     },
@@ -5994,7 +6138,7 @@
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:398",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:399",
         "applications/Unity.AutoUI/cypress/pages/ApplicationDetailsPage.ts:400",
-        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:295",
+        "applications/Unity.AutoUI/cypress/pages/ApplicationsListPage.ts:307",
         "applications/Unity.AutoUI/cypress/regression/ApprovalFlow.cy.ts:958"
       ],
       "applicationMatches": []

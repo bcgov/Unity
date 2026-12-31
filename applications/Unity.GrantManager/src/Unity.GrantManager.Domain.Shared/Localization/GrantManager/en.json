@@ -1055,6 +1055,23 @@
     "AccessLogs:Tenant": "Tenant",
     "AccessLogs:Host": "(host)",
     "AccessLogs:Period": "Off-hours period",
-    "AccessLogs:IpAddress": "Latest IP address"
+    "AccessLogs:IpAddress": "Latest IP address",
+    "ColumnManager:Title": "Personalize List Columns",
+    "ColumnManager:Instructions": "Select columns, then use the arrow buttons to add, remove or reorder them. You can also drag columns, or double-click a column to move it to the other list.",
+    "ColumnManager:KeyboardHelp": "Use the up and down arrow keys to move through the list, Shift plus an arrow key to extend the selection, Space to select or deselect, and Enter to move the selected columns to the other list. In the Selected list, use Alt plus the up or down arrow key to reorder.",
+    "ColumnManager:Available": "Available",
+    "ColumnManager:Selected": "Selected",
+    "ColumnManager:SearchPlaceholder": "Search available columns",
+    "ColumnManager:DisplayedCount": "{0} of {1} columns displayed",
+    "ColumnManager:NoMatches": "No columns match your search.",
+    "ColumnManager:NoneSelected": "Add at least one column to display.",
+    "ColumnManager:Add": "Add selected columns",
+    "ColumnManager:Remove": "Remove selected columns",
+    "ColumnManager:MoveUp": "Move selected columns up",
+    "ColumnManager:MoveDown": "Move selected columns down",
+    "ColumnManager:AddedAnnouncement": "{0} column(s) added",
+    "ColumnManager:RemovedAnnouncement": "{0} column(s) removed",
+    "ColumnManager:MovedAnnouncement": "{0} moved to position {1} of {2}",
+    "ColumnManager:PreviewHeading": "Columns Preview"
   }
 }

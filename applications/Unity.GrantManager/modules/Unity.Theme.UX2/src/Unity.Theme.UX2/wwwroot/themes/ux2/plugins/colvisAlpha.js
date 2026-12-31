@@ -13,6 +13,33 @@
  * ]
  */
 
+/**
+ * Returns a column's header text cleaned for display in column pickers
+ * (line breaks, embedded selects, HTML comments and markup removed).
+ * Shared by colvisAlpha and the colManager button so both show identical names.
+ *
+ * Usage: dt.column(idx).cleanTitle()
+ */
+DataTable.Api.register('column().cleanTitle()', function () {
+    return this.iterator('column', function (settings, idx) {
+        let title = new DataTable.Api(settings).column(idx).header().textContent;
+
+        title = title
+            .replaceAll('\n', ' ')
+            .replaceAll(/<br\s*\/?>/gi, ' ')
+            .replaceAll(/<select[^>]*>.*?<\/select>/gi, '')
+            .trim();
+
+        // Strip HTML comments if available
+        title = DataTable.Buttons?.stripHtmlComments?.(title) || title;
+
+        // Strip HTML if DataTable utility is available
+        title = DataTable.util?.stripHtml?.(title)?.trim() || title;
+
+        return title;
+    }, true)[0];
+});
+
 $.extend(DataTable.ext.buttons, {
     /**
      * Collection button that shows column visibility toggles in alphabetical order.
@@ -32,22 +59,8 @@ $.extend(DataTable.ext.buttons, {
                 
                 // Build array of {index, title} objects for sorting
                 let columnData = columns.map(function (idx) {
-                    let column = dt.column(idx);
-                    let title = column.header().textContent;
-                    
-                    // Clean up title text
-                    title = title
-                        .replaceAll('\n', ' ')
-                        .replaceAll(/<br\s*\/?>/gi, ' ')
-                        .replaceAll(/<select[^>]*>.*?<\/select>/gi, '')
-                        .trim();
-                    
-                    // Strip HTML comments if available
-                    title = DataTable.Buttons?.stripHtmlComments?.(title) || title;
-                    
-                    // Strip HTML if DataTable utility is available
-                    title = DataTable.util?.stripHtml?.(title)?.trim() || title;
-                    
+                    let title = dt.column(idx).cleanTitle();
+
                     // Apply custom columnText function if provided
                     title = conf.columnText?.(dt, idx, title) || title;
                     
