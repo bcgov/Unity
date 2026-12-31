@@ -17,6 +17,13 @@ public static class GrantManagerDomainErrorCodes
     public const string ProjectInfoZonesNotEnabled = "GrantManager:ProjectInfoZonesNotEnabled";
     public const string AttachmentResyncFailed = "GrantManager:AttachmentResyncFailed";
 
+    /* OFF-HOURS ACCESS */
+    public const string RegularHoursStartMustBeBeforeEnd = "GrantManager:RegularHoursStartMustBeBeforeEnd";
+    public const string RegularHoursWorkingDayRequired = "GrantManager:RegularHoursWorkingDayRequired";
+    public const string OffHoursReportRecipientRequired = "GrantManager:OffHoursReportRecipientRequired";
+    public const string OffHoursReportRecipientInvalid = "GrantManager:OffHoursReportRecipientInvalid";
+    public const string OffHoursReportNotSent = "GrantManager:OffHoursReportNotSent";
+
     /* TAGS */
     public const string TagNameAlreadyExists = "GrantManager:TagNameAlreadyExists";
     public const string TagNameUnchanged = "GrantManager:TagNameUnchanged";

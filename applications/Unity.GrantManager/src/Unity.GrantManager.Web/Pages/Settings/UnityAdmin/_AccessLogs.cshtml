@@ -1,0 +1,30 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Unity.GrantManager.Localization
+@inject IHtmlLocalizer<GrantManagerResource> L
+
+<div class="container-fluid px-0">
+    <div class="action-bar p-2 filter-search-action-bar access-logs-action-bar">
+        <div class="unity-page-titlebar">
+            <h4>@L["AccessLogs:Title"]</h4>
+        </div>
+        <div class="filter-search-action-bar_search-wrapper">
+            <label for="search-access-logs" class="visually-hidden">@L["AccessLogs:Search"]</label>
+            <input type="search" id="search-access-logs" placeholder="@L["AccessLogs:Search"].Value" class="tbl-search" />
+        </div>
+        <div class="access-logs-filters">
+            <div>
+                <label class="form-label" for="access-logs-from-date">@L["AccessLogs:FromDate"]</label>
+                <input type="date" id="access-logs-from-date" class="form-control" />
+            </div>
+            <div>
+                <label class="form-label" for="access-logs-to-date">@L["AccessLogs:ToDate"]</label>
+                <input type="date" id="access-logs-to-date" class="form-control" />
+            </div>
+        </div>
+        <div id="access-logs-buttons" class="dynamic-buttons-div button-gap-1"></div>
+    </div>
+    <p class="text-muted px-3 mb-2">@L["AccessLogs:Help"]</p>
+    <div class="p-3 pt-0">
+        <abp-table id="AccessLogsTable"></abp-table>
+    </div>
+</div>

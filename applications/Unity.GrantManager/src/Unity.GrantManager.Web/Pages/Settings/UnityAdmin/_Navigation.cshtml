@@ -1,4 +1,7 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Unity.GrantManager.Localization
 @model Unity.GrantManager.Web.Pages.Settings.UnityAdmin.IndexModel
+@inject IHtmlLocalizer<GrantManagerResource> L
 
 <div id="UnityAdminSideMenu" class="side-menu">
     <ul>
@@ -10,6 +13,9 @@
         </li>
         <li id="audit-log-settings-menu-item" class="nav-item btn btn-nav">
             Retention Settings
+        </li>
+        <li id="off-hours-access-settings-menu-item" class="nav-item btn btn-nav">
+            @L["OffHoursAccess:Title"]
         </li>
         @if (Model.ShowAIPrompts)
         {
@@ -32,6 +38,12 @@
         <li id="audit-logs-menu-item" class="nav-item btn btn-nav">
             Audit Logs
         </li>        
+        @if (Model.ShowAccessLogs)
+        {
+            <li id="access-logs-menu-item" class="nav-item btn btn-nav">
+                @L["AccessLogs:Title"]
+            </li>
+        }
         @if (Model.ShowExceptionLogs)
         {
             <li id="exception-logs-menu-item" class="nav-item btn btn-nav">

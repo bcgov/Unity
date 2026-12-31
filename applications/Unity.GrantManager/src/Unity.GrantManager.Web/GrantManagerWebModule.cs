@@ -144,6 +144,7 @@ public class GrantManagerWebModule : AbpModule
         context.Services.Configure<DbWarmupOptions>(configuration.GetSection(DbWarmupOptions.SectionName));
         context.Services.AddHostedService<GrantManagerDbWarmupService>();
         context.Services.AddHostedService<StatusWorkflowPermissionCacheCleanupService>();
+        context.Services.AddHostedService<OffHoursAccessRecordingService>();
 
         ConfgureFormsApiAuhentication(context);
         ConfigureAuthentication(context, configuration);
@@ -742,6 +743,7 @@ public class GrantManagerWebModule : AbpModule
 
         app.UseUnitOfWork();
         app.UseDynamicClaims();
+        app.UseMiddleware<OffHoursAccessMiddleware>();
         app.UseAuthorization();
         app.UseMiddleware<TimezoneMiddleware>();
         if (IsProfilingAllowed(env, configuration))

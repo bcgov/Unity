@@ -15,6 +15,8 @@ $(function () {
         auditLogsDiv: $('#audit-logs-div'),
         auditLogSettingsMenu: $('#audit-log-settings-menu-item'),
         auditLogSettingsDiv: $('#audit-log-settings-div'),
+        offHoursAccessSettingsMenu: $('#off-hours-access-settings-menu-item'),
+        offHoursAccessSettingsDiv: $('#off-hours-access-settings-div'),
         aiPromptsMenu: $('#ai-prompts-menu-item'),
         aiPromptsDiv: $('#ai-prompts-div'),
         aiSetupMenu: $('#ai-setup-menu-item'),
@@ -23,6 +25,8 @@ $(function () {
         endpointsDiv: $('#endpoints-div'),
         exceptionLogsMenu: $('#exception-logs-menu-item'),
         exceptionLogsDiv: $('#exception-logs-div'),
+        accessLogsMenu: $('#access-logs-menu-item'),
+        accessLogsDiv: $('#access-logs-div'),
         auditTable: $('#AuditLogsTable'),
         auditSearch: $('#audit-search'),
         auditEntityType: $('#audit-entity-type'),
@@ -50,6 +54,10 @@ $(function () {
         initializeAuditDateFilters();
         initializeAuditDataTable();
         loadAuditEntityTypes();
+
+        if (UIElements.offHoursAccessSettingsDiv.data('open')) {
+            UIElements.offHoursAccessSettingsMenu.trigger('click');
+        }
     }
 
     function bindUIElements() {
@@ -57,10 +65,12 @@ $(function () {
         UIElements.backgroundJobsMenu.on('click', menuItemClick);
         UIElements.auditLogsMenu.on('click', menuItemClick);
         UIElements.auditLogSettingsMenu.on('click', menuItemClick);
+        UIElements.offHoursAccessSettingsMenu.on('click', menuItemClick);
         UIElements.aiPromptsMenu.on('click', menuItemClick);
         UIElements.aiSetupMenu.on('click', menuItemClick);
         UIElements.endpointsMenu.on('click', menuItemClick);
         UIElements.exceptionLogsMenu.on('click', menuItemClick);
+        UIElements.accessLogsMenu.on('click', menuItemClick);
         UIElements.tenantFilter.on('change', handleTenantChange);
         UIElements.quickDateRange.on('change', handleQuickDateRangeChange);
         UIElements.submittedFromDate.on('change', handleCustomDateChange);
@@ -188,10 +198,12 @@ $(function () {
         UIElements.backgroundJobsMenu.removeClass('active');
         UIElements.auditLogsMenu.removeClass('active');
         UIElements.auditLogSettingsMenu.removeClass('active');
+        UIElements.offHoursAccessSettingsMenu.removeClass('active');
         UIElements.aiPromptsMenu.removeClass('active');
         UIElements.aiSetupMenu.removeClass('active');
         UIElements.endpointsMenu.removeClass('active');
         UIElements.exceptionLogsMenu.removeClass('active');
+        UIElements.accessLogsMenu.removeClass('active');
     }
 
     function hideAllContentSections() {
@@ -199,10 +211,12 @@ $(function () {
         UIElements.backgroundJobsDiv.addClass('hide');
         UIElements.auditLogsDiv.addClass('hide');
         UIElements.auditLogSettingsDiv.addClass('hide');
+        UIElements.offHoursAccessSettingsDiv.addClass('hide');
         UIElements.aiPromptsDiv.addClass('hide');
         UIElements.aiSetupDiv.addClass('hide');
         UIElements.endpointsDiv.addClass('hide');
         UIElements.exceptionLogsDiv.addClass('hide');
+        UIElements.accessLogsDiv.addClass('hide');
     }
 
     function menuItemClick(e) {
@@ -225,6 +239,8 @@ $(function () {
             }
         } else if ($(e.currentTarget).attr('id') === 'audit-log-settings-menu-item') {
             UIElements.auditLogSettingsDiv.removeClass('hide');
+        } else if ($(e.currentTarget).attr('id') === 'off-hours-access-settings-menu-item') {
+            UIElements.offHoursAccessSettingsDiv.removeClass('hide');
         } else if ($(e.currentTarget).attr('id') === 'ai-prompts-menu-item') {
             UIElements.aiPromptsDiv.removeClass('hide');
             adjustVisibleDataTables();
@@ -236,6 +252,9 @@ $(function () {
             adjustVisibleDataTables();
         } else if ($(e.currentTarget).attr('id') === 'exception-logs-menu-item') {
             UIElements.exceptionLogsDiv.removeClass('hide');
+            adjustVisibleDataTables();
+        } else if ($(e.currentTarget).attr('id') === 'access-logs-menu-item') {
+            UIElements.accessLogsDiv.removeClass('hide');
             adjustVisibleDataTables();
         }
     }

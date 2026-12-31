@@ -34,6 +34,7 @@ Unity's own host tables:
 | `InboxMessages`, `OutboxMessages` | The transactional outbox — see [`transactional-outbox-pattern.md`](../transactional-outbox-pattern.md) |
 | `AIGenerationRequests`, `AIPrompts`, `AIModels`, `AIOperations` | AI configuration and queue — see [`ai/ai-domain-model.md`](../ai/ai-domain-model.md) |
 | `ExceptionLogs` | Application exception log — see [core-background-and-ops.md](core-background-and-ops.md#exception-logging) |
+| `OffHoursAccessLogs` | Who was active outside regular hours — see [core-background-and-ops.md](core-background-and-ops.md#off-hours-access) |
 
 ### The tenant context composes the modules
 

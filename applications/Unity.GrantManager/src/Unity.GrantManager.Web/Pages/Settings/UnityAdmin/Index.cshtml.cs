@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Unity.GrantManager.AccessLogs;
 using Unity.GrantManager.Identity;
 using Unity.Modules.Shared.Permissions;
 using Unity.Modules.Shared.Specializations;
@@ -18,7 +19,8 @@ namespace Unity.GrantManager.Web.Pages.Settings.UnityAdmin
         IUserTenantAppService userTenantAppService,
         ICurrentTenant currentTenant,
         ISpecializationChecker specializationChecker,
-        ISettingProvider settingProvider) : GrantManagerPageModel
+        ISettingProvider settingProvider,
+        OffHoursAccessSettingsManager offHoursAccessSettingsManager) : GrantManagerPageModel
     {
         public List<string> Tenants { get; set; } = [];
 
@@ -29,11 +31,13 @@ namespace Unity.GrantManager.Web.Pages.Settings.UnityAdmin
         public bool ShowAISetup { get; set; }
         public bool ShowEndpoints { get; set; }
         public bool ShowExceptionLogs { get; set; }
+        public bool ShowAccessLogs { get; set; }
 
         public async Task OnGetAsync()
         {
             await LoadAdminPageStateAsync();
             await LoadRetentionSettingsAsync(settingProvider);
+            await LoadOffHoursAccessSettingsAsync(offHoursAccessSettingsManager);
         }
 
         private async Task LoadAdminPageStateAsync()
@@ -44,6 +48,7 @@ namespace Unity.GrantManager.Web.Pages.Settings.UnityAdmin
                 && (User.IsInRole(IdentityConsts.ITAdminRoleName) || User.IsInRole(IdentityConsts.ITOperationsRoleName));
             ShowEndpoints = !isOnboarding
                 && (User.IsInRole(IdentityConsts.ITAdminRoleName) || User.IsInRole(IdentityConsts.ITOperationsRoleName));
+            ShowAccessLogs = User.IsInRole(IdentityConsts.ITOperationsRoleName);
             ShowExceptionLogs = !isOnboarding && User.IsInRole(IdentityConsts.ITOperationsRoleName);
 
             IsRestricted = !string.IsNullOrEmpty(CurrentSelectedTenant);

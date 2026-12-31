@@ -1,0 +1,96 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Unity.GrantManager.Localization
+@model Unity.GrantManager.Web.Pages.Settings.UnityAdmin.IndexModel
+@inject IHtmlLocalizer<GrantManagerResource> L
+@{
+    // Monday first
+    var days = Enum.GetValues<DayOfWeek>().OrderBy(day => ((int)day + 6) % 7).ToArray();
+    string DayName(DayOfWeek day) => CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day);
+}
+
+<div id="off-hours-access-settings-div" class="input-area card mb-3 hide" data-open="@(Model.ShowOffHoursAccessSection ? "true" : "false")">
+    <div class="container-fluid px-0">
+        <div class="unity-page-titlebar">
+            <h4>@L["OffHoursAccess:Title"]</h4>
+        </div>
+        <form method="post" asp-page-handler="OffHoursAccess">
+            <div class="p-3">
+                @if (Model.OffHoursAccessMessage != null)
+                {
+                    <output class="alert alert-success d-block">@Model.OffHoursAccessMessage</output>
+                }
+                @if (Model.OffHoursAccessError != null)
+                {
+                    <div class="alert alert-danger" role="alert">@Model.OffHoursAccessError</div>
+                }
+                @if (Model.ShowOffHoursAccessSection)
+                {
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                }
+                <div class="form-check mb-2">
+                    <input asp-for="OffHoursAccess.RecordingEnabled" class="form-check-input" />
+                    <label asp-for="OffHoursAccess.RecordingEnabled" class="form-check-label">@L["OffHoursAccess:RecordingEnabled"]</label>
+                </div>
+                <p class="text-muted">@L["OffHoursAccess:RecordingEnabledHelp"]</p>
+                <div class="row g-3 mb-3">
+                    <div class="col-auto">
+                        <label asp-for="OffHoursAccess.RegularHoursStart" class="form-label">@L["OffHoursAccess:RegularHoursStart"]</label>
+                        <input asp-for="OffHoursAccess.RegularHoursStart" type="time" asp-format="{0:HH\:mm}" class="form-control" required />
+                    </div>
+                    <div class="col-auto">
+                        <label asp-for="OffHoursAccess.RegularHoursEnd" class="form-label">@L["OffHoursAccess:RegularHoursEnd"]</label>
+                        <input asp-for="OffHoursAccess.RegularHoursEnd" type="time" asp-format="{0:HH\:mm}" class="form-control" required />
+                    </div>
+                </div>
+                <fieldset class="mb-2">
+                    <legend class="form-label fs-6">@L["OffHoursAccess:WorkingDays"]</legend>
+                    @foreach (var day in days)
+                    {
+                        <div class="form-check form-check-inline">
+                            <input type="checkbox" class="form-check-input" id="off-hours-working-day-@day"
+                                   name="OffHoursAccess.WorkingDays" value="@day"
+                                   checked="@Model.OffHoursAccess.WorkingDays.Contains(day)" />
+                            <label class="form-check-label" for="off-hours-working-day-@day">@DayName(day)</label>
+                        </div>
+                    }
+                </fieldset>
+                <p class="text-muted">@L["OffHoursAccess:RegularHoursHelp"]</p>
+                <hr />
+                <div class="form-check mb-3">
+                    <input asp-for="OffHoursAccess.WeeklyReportEnabled" class="form-check-input" />
+                    <label asp-for="OffHoursAccess.WeeklyReportEnabled" class="form-check-label">@L["OffHoursAccess:WeeklyReportEnabled"]</label>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-auto">
+                        <label for="OffHoursAccess_ReportDay" class="form-label">@L["OffHoursAccess:ReportDay"]</label>
+                        <select id="OffHoursAccess_ReportDay" name="OffHoursAccess.ReportDay" class="form-select">
+                            @foreach (var day in days)
+                            {
+                                <option value="@day" selected="@(Model.OffHoursAccess.ReportDay == day)">@DayName(day)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <label asp-for="OffHoursAccess.ReportTime" class="form-label">@L["OffHoursAccess:ReportTime"]</label>
+                        <input asp-for="OffHoursAccess.ReportTime" type="time" asp-format="{0:HH\:mm}" class="form-control" required />
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label asp-for="OffHoursAccess.ReportRecipients" class="form-label">@L["OffHoursAccess:ReportRecipients"]</label>
+                    <input asp-for="OffHoursAccess.ReportRecipients" type="text" class="form-control" required />
+                    <div class="form-text">@L["OffHoursAccess:ReportRecipientsHelp"]</div>
+                </div>
+            </div>
+            <div class="border-top p-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fl fl-save me-1"></i>@L["Common:Command:Save"]
+                </button>
+            </div>
+        </form>
+        <form method="post" asp-page-handler="OffHoursTestReport" class="border-top p-3">
+            <button type="submit" class="btn btn-secondary">@L["OffHoursAccess:SendTestReport"]</button>
+            <div class="form-text">@L["OffHoursAccess:SendTestReportHelp"]</div>
+        </form>
+    </div>
+</div>

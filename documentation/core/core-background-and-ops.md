@@ -17,6 +17,7 @@ Quartz-based, all deriving from `QuartzBackgroundWorkerBase` and nearly all mark
 | `DateBasedScheduledNotificationJob` | `GrantManager.BackgroundJobs.DateBasedNotificationSchedule_Expression` | | Date-driven emails — see [`notifications/notifications-scheduled-notifications.md`](../notifications/notifications-scheduled-notifications.md) |
 | `InboxWorkerBase` / `OutboxWorkerBase` | | | The transactional outbox — see [`transactional-outbox-pattern.md`](../transactional-outbox-pattern.md) |
 | `GrantsPortalMessageCleanupWorker` | | | Prunes processed portal messages |
+| `OffHoursAccessReportWorker` | | `0 2/15 * * * ?` (fixed) | Sends the weekly off-hours report when it is due — see [Off-hours access](#off-hours-access) |
 
 ### Module workers
 
@@ -70,6 +71,20 @@ Three, following the Kubernetes convention:
 `ReadyHealthCheck` is the only one that touches a dependency, and it deliberately touches the cheapest meaningful one.
 
 `DataHealthCheckWorker` is unrelated to these — it is a scheduled data-integrity monitor, not a probe.
+
+## Off-hours access
+
+Records which signed-in users are active outside regular hours, and emails a weekly report. The settings (`GrantManager.OffHoursAccess.*`) are global, are edited in UnityAdmin, and are read and validated by `OffHoursAccessSettingsManager`. All times are BC Pacific time.
+
+1. `OffHoursAccessMiddleware` adds each off-hours request to `OffHoursActivityBuffer`, in memory, so requests never wait for the database.
+2. `OffHoursAccessRecordingService` runs on every web server. Once a minute it applies the current settings and saves the buffer. Activity that cannot be saved stays in the buffer.
+3. `OffHoursAccessLog` is a host-database entity with one row per user, tenant and off-hours period. Each row keeps the regular hours that applied, so changing them does not reinterpret old rows.
+
+`RegularHoursSchedule` defines the periods: a night runs from the end of one day to the start of the next, and the daytime of a non-working day is a period of its own.
+
+`OffHoursAccessReportService` covers the periods that ended since `ReportedUntil`, which only advances after a successful send. A missed or failed report is therefore retried, and nothing is skipped. After the report day or time is changed, the next report waits for the first scheduled time after the change (`ReportScheduleChangedAt`). Scheduled reports are never sent when `App:SelfUrl` is a loopback address.
+
+`AuditLogCleanupWorker` deletes the rows using the audit log retention period. `OffHoursAccessLogAppService` backs the Access Logs section of UnityAdmin, for IT Operations only.
 
 ## Exception logging
 
