@@ -925,4 +925,18 @@ $(function () {
     $(document).on('click', '#scoresheetDiscardAllBtn', function () {
         discardAllScoresheetSections();
     });
+
+    // Stop the mouse wheel and Up/Down arrow keys from silently changing
+    // numeric scoresheet answers. Blurring on wheel (rather than preventing
+    // default) lets the page keep scrolling while leaving the value untouched.
+    $(document).on('wheel', 'input.answer-number-input', function () {
+        if (document.activeElement === this) {
+            this.blur();
+        }
+    });
+    $(document).on('keydown', 'input.answer-number-input', function (e) {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+        }
+    });
 });

@@ -87,6 +87,13 @@ export class ReviewAssessmentPage extends BasePage {
     assessmentMainView: '#assessmentMainView',
   };
 
+  // Scoresheet (AssessmentScoresWidget) selectors
+  private readonly scoresheet = {
+    widgetArea: '#assessmentScoresWidgetArea',
+    expandAllButton: '#btn-expand-all',
+    numberInput: 'input.answer-number-input',
+  };
+
   constructor() {
     super();
   }
@@ -444,6 +451,84 @@ export class ReviewAssessmentPage extends BasePage {
     cy.get(this.assessment.completeAssessmentButton, { timeout: this.STANDARD_TIMEOUT })
       .should("not.be.disabled")
       .click({ force: true });
+    return this;
+  }
+
+  // ============ Scoresheet Methods ============
+
+  /**
+   * Expand every scoresheet section so its answer inputs are visible.
+   * No-op when the scoresheet has no Expand All button (no scoresheet assigned).
+   */
+  expandAllScoresheetSections(): this {
+    cy.get(this.scoresheet.widgetArea, { timeout: this.STANDARD_TIMEOUT }).then(
+      ($area) => {
+        if ($area.find(this.scoresheet.expandAllButton).length > 0) {
+          cy.get(this.scoresheet.expandAllButton).click({ force: true });
+        }
+      }
+    );
+    return this;
+  }
+
+  /**
+   * Yield the first enabled scoresheet Number answer input, or null when the
+   * scoresheet has none (the tenant's scoresheet may not include a Number question,
+   * or the current user is not the assessor).
+   */
+  getFirstEditableScoresheetNumberInput(): Cypress.Chainable<JQuery<HTMLElement> | null> {
+    return cy
+      .get(this.scoresheet.widgetArea, { timeout: this.STANDARD_TIMEOUT })
+      .then(($area) => {
+        const $inputs = $area.find(`${this.scoresheet.numberInput}:not(:disabled)`);
+        return $inputs.length > 0 ? $inputs.first() : null;
+      }) as Cypress.Chainable<JQuery<HTMLElement> | null>;
+  }
+
+  /**
+   * Verify the mouse wheel cannot change a focused scoresheet Number answer:
+   * the input must give up focus on wheel (so the browser scrolls the page
+   * instead of stepping the value) and its value must be unchanged.
+   */
+  verifyScoresheetNumberIgnoresMouseWheel($input: JQuery<HTMLElement>): this {
+    cy.wrap($input).scrollIntoView().focus().should("have.focus");
+    cy.wrap($input)
+      .invoke("val")
+      .then((original) => {
+        cy.wrap($input).trigger("wheel", { deltaY: -100, force: true });
+        cy.wrap($input).should("not.have.focus");
+        cy.wrap($input).trigger("wheel", { deltaY: 100, force: true });
+        cy.wrap($input).should("have.value", String(original ?? ""));
+      });
+    return this;
+  }
+
+  /**
+   * Verify the Up/Down arrow keys cannot step a scoresheet Number answer.
+   */
+  verifyScoresheetNumberIgnoresArrowKeys($input: JQuery<HTMLElement>): this {
+    cy.wrap($input)
+      .invoke("val")
+      .then((original) => {
+        // The handler must cancel the keydown, which is what stops the browser
+        // from stepping the value; synthetic events alone don't step it.
+        cy.wrap($input).then(($el) => {
+          ["ArrowUp", "ArrowDown"].forEach((key) => {
+            const event = new KeyboardEvent("keydown", {
+              key,
+              bubbles: true,
+              cancelable: true,
+            });
+            $el[0].dispatchEvent(event);
+            expect(event.defaultPrevented, `${key} keydown is cancelled`).to.be.true;
+          });
+        });
+        cy.wrap($input)
+          .focus()
+          .type("{uparrow}{uparrow}{downarrow}", { force: true })
+          .should("have.value", String(original ?? ""));
+        cy.wrap($input).blur();
+      });
     return this;
   }
 }

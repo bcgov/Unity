@@ -649,6 +649,21 @@ const APPLICATIONS_PATH = "GrantApplications";
     });
   });
 
+  it("Scoresheet number answers ignore mouse wheel and arrow keys", () => {
+    reviewPage.expandAllScoresheetSections();
+    reviewPage.getFirstEditableScoresheetNumberInput().then(($input) => {
+      if (!$input) {
+        cy.log(
+          "No editable Number question on this scoresheet - skipping scroll/arrow-key check",
+        );
+        return;
+      }
+      reviewPage
+        .verifyScoresheetNumberIgnoresMouseWheel($input)
+        .verifyScoresheetNumberIgnoresArrowKeys($input);
+    });
+  });
+
   it("Complete assessment from adjudication action bar", () => {
     clickAdjudicationActionIfEnabled(ADJUDICATION_ACTIONS.completeAssessment);
   });
